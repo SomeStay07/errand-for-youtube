@@ -52,7 +52,7 @@
     "message": "Fin del video. ¿Encontraste lo que buscabas?"
   },
   "endQuestionWithIntent": {
-    "message": "Venías a ver \"$TEXT$\". ¿Lo encontraste?",
+    "message": "Viniste por \"$TEXT$\". ¿Lo conseguiste?",
     "placeholders": {
       "text": {
         "content": "$1"
@@ -82,14 +82,22 @@
       }
     }
   },
-  "sectionWeek": {
-    "message": "Últimos 7 días"
+  "statusStrictLater": {
+    "message": "Errand está activo · estricto desde las $TIME$",
+    "placeholders": {
+      "time": {
+        "content": "$1"
+      }
+    }
+  },
+  "statusBroken": {
+    "message": "Errand está activo · algo falló"
   },
   "healthOk": {
-    "message": "No se encontraron problemas en esta página"
+    "message": "Sin problemas detectados en esta página"
   },
   "healthBroken": {
-    "message": "Parece que YouTube cambió algo. Errand no funciona en: $NAMES$. Puede seguir así hasta la próxima actualización de Errand.",
+    "message": "Parece que YouTube cambió algo. Errand no funciona en: $NAMES$.",
     "placeholders": {
       "names": {
         "content": "$1"
@@ -106,7 +114,7 @@
     "message": "comentarios"
   },
   "healthAutoplay": {
-    "message": "botón de reproducción automática"
+    "message": "detener la reproducción automática"
   },
   "healthHome": {
     "message": "página de inicio"
@@ -126,23 +134,29 @@
   "hideComments": {
     "message": "Ocultar comentarios"
   },
+  "optEndMode": {
+    "message": "Al final del video"
+  },
+  "endModeAsk": {
+    "message": "Preguntar si lo encontré"
+  },
+  "endModeStop": {
+    "message": "Solo detener"
+  },
+  "endModeYoutube": {
+    "message": "Reproducción automática"
+  },
   "hideMetrics": {
     "message": "Ocultar vistas, me gusta y suscriptores"
   },
   "hideThumbs": {
     "message": "Atenuar miniaturas hasta pasar el cursor"
   },
-  "optAutoplay": {
-    "message": "Sin reproducción automática"
-  },
-  "optEndPrompt": {
-    "message": "Preguntar al acabar un video"
-  },
   "sectionStrict": {
     "message": "Modo estricto"
   },
   "strictHint": {
-    "message": "Oculta el feed, los Shorts, las recomendaciones y los comentarios, sin botones para mostrarlos."
+    "message": "Oculta el feed, los Shorts, las recomendaciones y los comentarios, sin botones para verlos. Mientras está activo, desactivarlo tarda 10 segundos."
   },
   "strictWhen": {
     "message": "Cuándo"
@@ -154,7 +168,7 @@
     "message": "Siempre"
   },
   "modeRelaxed": {
-    "message": "Nunca"
+    "message": "Desactivado"
   },
   "strictFrom": {
     "message": "Desde"
@@ -184,10 +198,10 @@
     "message": "Shorts"
   },
   "shortsWatch": {
-    "message": "Como videos normales"
+    "message": "Ocultos, como videos"
   },
   "shortsBlock": {
-    "message": "Bloquear"
+    "message": "Ocultos, no se abren"
   },
   "exportSettings": {
     "message": "Exportar"
@@ -205,7 +219,7 @@
     "message": "Feed de YouTube"
   },
   "shortsShow": {
-    "message": "Mostrar"
+    "message": "Visibles"
   },
   "sectionMore": {
     "message": "Más"
@@ -249,6 +263,9 @@
   "welcomeChanges": {
     "message": "Qué cambia en YouTube"
   },
+  "welcomeCustom": {
+    "message": "Ninguna opción coincide con tus ajustes. Si eliges una, cambian Inicio, Shorts y Página del video; el modo estricto y \"Más\" quedan igual."
+  },
   "welcomeAsk1": {
     "message": "En Inicio verás \"¿Qué vienes a ver?\" en vez del feed."
   },
@@ -277,18 +294,12 @@
     "message": "Fija Errand desde el icono de extensiones de la barra. Ahí están los ajustes e \"Informar de un problema\"."
   },
   "errandsSummary": {
-    "message": "Recados hechos: $DONE$ · pestañas cerradas: $CLOSED$",
+    "message": "Recados hechos en los últimos 7 días: $DONE$",
     "placeholders": {
       "done": {
         "content": "$1"
-      },
-      "closed": {
-        "content": "$2"
       }
     }
-  },
-  "errandsHint": {
-    "message": "Hechos: el video terminó después de que escribieras qué venías a ver. Pestañas cerradas: luego hiciste clic en \"Cerrar pestaña\"."
   },
   "pauseButton": {
     "message": "Pausar 15 min"
@@ -313,13 +324,13 @@
     "message": "Reactivar"
   },
   "breakageLink": {
-    "message": "Registro de fallos"
+    "message": "Fallos conocidos y arreglos"
   },
   "intentFooter": {
-    "message": "Esto es Errand. Para cambiarlo, haz clic en el icono de extensiones de la barra y luego en Errand."
+    "message": "Esto es Errand. Para cambiarlo, haz clic en el icono de extensiones de la barra, luego en Errand y en \"Elegir otro aspecto\"."
   },
   "lookAgain": {
-    "message": "Cambiar cómo ves YouTube"
+    "message": "Elegir otro aspecto"
   },
   "titleOn": {
     "message": "Errand está activo"
@@ -361,7 +372,19 @@
     "message": "No disponible en modo estricto"
   },
   "welcomeReloadOpen": {
-    "message": "Recarga las pestañas de YouTube que ya tengas abiertas."
+    "message": "Recarga las pestañas de YouTube que ya tengas abiertas para que Errand funcione en ellas."
+  },
+  "welcomeReloadTabs": {
+    "message": "Recargar pestañas de YouTube ($COUNT$) para que Errand funcione",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "welcomeReloadDone": {
+    "message": "Listo"
   },
   "noteUpdated": {
     "message": "Errand se actualizó a la versión $VERSION$.",
@@ -389,13 +412,13 @@
     }
   },
   "intentFooterOpera": {
-    "message": "Esto es Errand. Para cambiarlo, haz clic en el icono de extensiones (un cubo) y luego en Errand."
+    "message": "Esto es Errand. Para cambiarlo, haz clic en el icono de extensiones (un cubo), luego en Errand y en \"Elegir otro aspecto\"."
   },
   "intentFooterYandex": {
-    "message": "Esto es Errand. Para cambiarlo, haz clic en el icono de Errand a la derecha de la barra de direcciones."
+    "message": "Esto es Errand. Para cambiarlo, haz clic en el icono de Errand a la derecha de la barra de direcciones y luego en \"Elegir otro aspecto\"."
   },
   "intentFooterAny": {
-    "message": "Esto es Errand. Para cambiarlo, abre Errand desde el menú de extensiones del navegador."
+    "message": "Esto es Errand. Para cambiarlo, abre Errand desde el menú de extensiones del navegador y haz clic en \"Elegir otro aspecto\"."
   },
   "welcomePinOpera": {
     "message": "Fija Errand desde el icono de extensiones (un cubo). Ahí están los ajustes e \"Informar de un problema\"."

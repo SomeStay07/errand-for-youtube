@@ -102,7 +102,24 @@
     shortsMode: ["watch", "block", "show"],
   };
 
+  const END_MODES = {
+    ask: { stopAutoplay: true, endPrompt: true },
+    stop: { stopAutoplay: true, endPrompt: false },
+    youtube: { stopAutoplay: false, endPrompt: false },
+  };
+
+  function endModeOf(settings) {
+    const s = mergeSettings(settings);
+    return Object.keys(END_MODES).find((mode) => END_MODES[mode].stopAutoplay === s.stopAutoplay && END_MODES[mode].endPrompt === s.endPrompt);
+  }
+
   function mergeSettings(stored) {
+    const out = readSettings(stored);
+    if (!out.stopAutoplay) out.endPrompt = false;
+    return out;
+  }
+
+  function readSettings(stored) {
     const s = stored && typeof stored === "object" ? stored : {};
     const out = { ...DEFAULTS, hide: { ...DEFAULTS.hide } };
     for (const [key, allowed] of Object.entries(CHOICES)) if (allowed.includes(s[key])) out[key] = s[key];
@@ -124,7 +141,7 @@
         for (const [name, on] of Object.entries(value || {})) if (Object.hasOwn(next.hide, name) && typeof on === "boolean") next.hide[name] = on;
         continue;
       }
-      const tried = mergeSettings({ ...next, [key]: value });
+      const tried = readSettings({ ...next, [key]: value });
       const clamped = key === "revealSeconds" && Number.isFinite(value);
       if (clamped || JSON.stringify(tried[key]) === JSON.stringify(value)) next[key] = tried[key];
     }
@@ -157,6 +174,14 @@
   function isSkipped(settings, date) {
     const left = settings.strictSkipUntil - date.getTime();
     return Number.isFinite(left) && left > 0 && left <= DAY_MS + 60 * 60 * 1000;
+  }
+
+  function strictLaterToday(settings, date) {
+    if (settings.mode !== "auto" || isStrict(settings, date) || isSkipped(settings, date)) return null;
+    const start = parseTime(settings.strictStart);
+    const now = date.getHours() * 60 + date.getMinutes();
+    if (start === null || start === toMinutes(settings.strictEnd) || start <= now) return null;
+    return settings.strictDays.includes(date.getDay()) ? settings.strictStart : null;
   }
 
   function nextStrictEnd(settings, date) {
@@ -218,6 +243,22 @@
 
   function homeRedirect(settings) {
     return HOME_TARGETS[settings.homeTarget] || null;
+  }
+
+  const CHAT_MIN_PX = 200;
+
+  function chatShown(page, height) {
+    return page === "watch" && height > CHAT_MIN_PX;
+  }
+
+  function landingVideo(referrer, firstPageInTab, videoId, stored) {
+    if (!videoId) return null;
+    if (!firstPageInTab) return stored === videoId ? videoId : null;
+    let host = "";
+    try {
+      host = referrer ? new URL(referrer).hostname : "";
+    } catch {}
+    return host === "youtube.com" || host.endsWith(".youtube.com") ? null : videoId;
   }
 
   function activeIntent(intent, now) {
@@ -452,7 +493,7 @@
   const NOTE_MAX_SHOWS = 3;
 
   function shouldShowRate(stats, rateNote, date, flags) {
-    if (flags?.warn || flags?.noteShown) return false;
+    if (flags?.warn || flags?.noteShown || flags?.paused) return false;
     const note = rateNote && typeof rateNote === "object" ? rateNote : {};
     if (note.done === true || (Number(note.shown) || 0) >= NOTE_MAX_SHOWS) return false;
     if (errandTotals(stats, date).done < 1) return false;
@@ -476,6 +517,10 @@
   function noteVersion(version) {
     const v = minorOf(version);
     return v ? `${v[0]}.${v[1]}` : null;
+  }
+
+  function autoplayOffOnUpdate(prev, stored) {
+    return isNoteworthyUpdate(prev, "0.4.0") && mergeSettings(stored).stopAutoplay === true;
   }
 
   function updateNote(prev, next) {
@@ -546,7 +591,10 @@
     changesUrl,
     mergeSettings,
     patchSettings,
+    END_MODES,
+    endModeOf,
     isStrict,
+    strictLaterToday,
     isSkipped,
     nextStrictEnd,
     parseTime,
@@ -558,6 +606,9 @@
     homeRedirect,
     hiddenParts,
     activeIntent,
+    landingVideo,
+    chatShown,
+    autoplayOffOnUpdate,
     searchUrl,
     canTakeFocus,
     LOG_LIMIT,

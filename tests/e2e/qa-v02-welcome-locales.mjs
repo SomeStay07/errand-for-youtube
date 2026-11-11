@@ -63,6 +63,39 @@ try {
         check(`B5 ${locale} pin step present, no raw key, ${m.pinAny ? "welcomePinAny" : "welcomePin fallback (welcomePinAny missing)"} in headless Chrome for Testing`, Boolean(m.pin?.trim()) && !/^welcomePin/.test(m.pin) && m.pin === expected, `key=${m.pinKey} "${m.pin}"`);
       }
     }
+    await page.evaluate(() => {
+      const L = globalThis.ErrandLib;
+      return chrome.storage.local.set({ settings: L.mergeSettings({ homeTarget: "subs", shortsMode: "block", hide: { comments: false, thumbs: true } }) });
+    });
+    await page.goto(`chrome-extension://${ctx.extId}/welcome.html?again`);
+    await sleep(600);
+    const c = await page.evaluate(() => {
+      const doc = document.documentElement;
+      const node = document.getElementById("custom");
+      if (!node) return null;
+      const r = node.getBoundingClientRect();
+      const style = getComputedStyle(node);
+      const lh = parseFloat(style.lineHeight) || 22;
+      return {
+        visible: Boolean(node.getClientRects().length),
+        rows: Math.round(r.height / lh),
+        text: node.textContent,
+        expected: chrome.i18n.getMessage("welcomeCustom"),
+        more: chrome.i18n.getMessage("sectionMore"),
+        color: style.color,
+        right: Math.round(r.right),
+        hScroll: doc.scrollWidth > doc.clientWidth,
+        overNode: node.scrollWidth > node.clientWidth + 1,
+        checked: document.querySelector('input[name="preset"]:checked')?.value ?? null,
+      };
+    });
+    const customShot = join(OUT, `B-welcome-${locale}-custom.png`);
+    await page.screenshot({ path: customShot, fullPage: true });
+    check(
+      `A3 ${locale} custom settings: the welcomeCustom line shows, ≤3 rows at 420px, no overflow, names "More" as in the popup`,
+      Boolean(c?.visible && c.expected && c.text === c.expected && c.rows <= 3 && !c.hScroll && !c.overNode && c.checked === null && c.text.includes(`"${c.more}"`)),
+      c ? `rows=${c.rows} right=${c.right} hScroll=${c.hScroll} overNode=${c.overNode} checked=${c.checked} color=${c.color} more="${c.more}" "${c.text}" → ${customShot}` : "no #custom",
+    );
     const popup = await ctx.context.newPage();
     await popup.setViewportSize({ width: 420, height: 900 });
     await popup.goto(`chrome-extension://${ctx.extId}/popup.html`);

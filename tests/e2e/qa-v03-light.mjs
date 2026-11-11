@@ -100,8 +100,9 @@ check("light watch: reveal countdown state readable (contrast >= 4.5)", countdow
 await shot("3c-reveal-countdown");
 await until(() => page.evaluate(() => document.documentElement.hasAttribute("data-er-reveal")), Boolean, 15000, 250);
 await sleep(1500);
-const revealed = await page.evaluate(() => ({ revealed: document.documentElement.hasAttribute("data-er-reveal"), related: [...document.querySelectorAll("#related yt-lockup-view-model, #related ytd-compact-video-renderer")].filter((n) => n.getClientRects().length).length }));
-check("light watch: reveal shows related", revealed.revealed && revealed.related > 0, revealed);
+const revealed = await page.evaluate(() => ({ revealed: document.documentElement.hasAttribute("data-er-reveal"), related: [...document.querySelectorAll("#related yt-lockup-view-model, #related ytd-compact-video-renderer")].filter((n) => n.getClientRects().length).length, served: Number.isFinite(document.querySelector("video.html5-main-video")?.duration), inDom: document.querySelectorAll("#related yt-lockup-view-model, #related ytd-compact-video-renderer").length }));
+if (!revealed.served && revealed.inDom === 0) check("light watch: reveal shows related", null, { ...revealed, why: "YouTube did not serve the video or its related list to the automated browser" });
+else check("light watch: reveal shows related", revealed.revealed && revealed.related > 0, revealed);
 await shot("3d-revealed");
 
 const popup = await context.newPage();
@@ -111,11 +112,56 @@ await popup.goto(`chrome-extension://${extId}/popup.html`);
 await popup.waitForSelector("#pauseButton", { state: "visible", timeout: 5000 }).catch(() => {});
 await sleep(500);
 const pop = {};
-for (const s of ["body", "#status", "#pauseButton", "h1, header", "label", "summary", "a"]) pop[s] = await popup.evaluate(LOOK, s);
+for (const s of ["body", "#status", "#pauseButton", "header", "label", "#homeTarget", "#endMode", "#strictStart", "summary", "a"]) pop[s] = await popup.evaluate(LOOK, s);
 const popBg = await popup.evaluate(() => getComputedStyle(document.body).backgroundColor);
+const brand = await popup.evaluate(() => {
+  const n = document.querySelector("h1");
+  return { text: n?.textContent, width: n?.getBoundingClientRect().width };
+});
 check("light popup: light background", /255, 255, 255|rgb\(2[3-5]\d, 2[3-5]\d, 2[3-5]\d\)/.test(popBg), popBg);
 check("light popup: texts contrast >= 4.5", Object.values(pop).filter((x) => x.present && x.visible).every((x) => x.contrast >= 4.5), pop);
+check("light popup: status is the headline, brand name kept for screen readers only", brand.text === "Errand" && brand.width <= 1 && parseFloat(await popup.evaluate(() => getComputedStyle(document.getElementById("status")).fontSize)) === 16, brand);
 await popup.screenshot({ path: join(OUT, "light-5-popup.png"), fullPage: true });
+
+const blank = await context.newPage();
+await blank.goto("about:blank");
+await blank.bringToFront();
+const [warnPopup] = await Promise.all([context.waitForEvent("page"), ctx.worker.evaluate((url) => chrome.tabs.create({ url, active: false }), `chrome-extension://${extId}/popup.html`)]);
+await warnPopup.waitForLoadState("load");
+await warnPopup.evaluate(async () => {
+  const [front] = await chrome.tabs.query({ active: true, currentWindow: true });
+  await chrome.storage.session.set({ health: { [front.id]: { page: "watch", missing: ["related", "comments"], ts: Date.now() } } });
+});
+await warnPopup.emulateMedia({ colorScheme: "light" });
+await warnPopup.setViewportSize({ width: 340, height: 700 });
+await warnPopup.reload();
+await sleep(600);
+const warnText = await warnPopup.evaluate(LOOK, "#health.warn > span");
+const warnLink = await warnPopup.evaluate(LOOK, "#health.warn a");
+const warnState = await warnPopup.evaluate(() => document.body.dataset.state);
+check("light popup '!': tinted card, text and links >= 4.5, data-state warn", warnText.visible && warnText.contrast >= 4.5 && warnLink.visible && warnLink.contrast >= 4.5 && warnState === "warn", { warnText, warnLink, warnState });
+await warnPopup.screenshot({ path: join(OUT, "light-6-popup-warn.png"), fullPage: true });
+await warnPopup.close();
+await blank.close();
+await popup.bringToFront();
+await popup.evaluate(() => chrome.storage.session.remove("health").then(() => chrome.storage.local.set({ pausedUntil: Date.now() + 10 * 60 * 1000 })));
+await popup.reload();
+await sleep(600);
+const resume = await popup.evaluate(LOOK, "#pauseButton");
+const pausedState = await popup.evaluate(() => document.body.dataset.state);
+check("light popup paused: Turn back on is a filled button, contrast >= 4.5", resume.visible && resume.contrast >= 4.5 && resume.bg !== "rgb(255,255,255)" && pausedState === "paused", { resume, pausedState });
+await popup.screenshot({ path: join(OUT, "light-7-popup-paused.png"), fullPage: true });
+await popup.evaluate(() => chrome.storage.local.remove("pausedUntil"));
+await popup.emulateMedia({ colorScheme: "light", forcedColors: "active" });
+await popup.reload();
+await sleep(600);
+const forced = await popup.evaluate(() => {
+  const dot = getComputedStyle(document.getElementById("status"), "::before");
+  const select = getComputedStyle(document.getElementById("homeTarget"));
+  return { forced: matchMedia("(forced-colors: active)").matches, dot: dot.backgroundColor, dotWidth: dot.width, text: getComputedStyle(document.body).color, selectBorder: `${select.borderTopWidth} ${select.borderTopStyle}` };
+});
+check("forced colors: the state dot uses CanvasText and the select keeps its edge", forced.forced && forced.dot === forced.text && forced.dotWidth === "8px" && forced.selectBorder === "1px solid", forced);
+await popup.screenshot({ path: join(OUT, "light-8-popup-forced.png"), fullPage: true });
 
 await finish(ctx, check);
 save("light.json");

@@ -97,7 +97,9 @@ const intent = await W.evaluate(() => chrome.storage.local.get("intent"));
 await page.screenshot({ path: join(OUT, "G-search-pill.png") });
 check("home question → search: intent stored, pill visible", intent.intent?.text === QUERY && s1.pill?.includes(QUERY), { pill: s1.pill, intent: intent.intent });
 const firstWatch = await page.evaluate(() => document.querySelector('ytd-video-renderer a#thumbnail[href^="/watch"], yt-lockup-view-model a[href^="/watch"]')?.getAttribute("href"));
-await page.goto(`https://www.youtube.com${firstWatch}`, { waitUntil: "domcontentloaded" });
+// Click, don't goto: since v0.4 (N1) a typed/pasted watch URL is a landing video and shows no pill.
+await page.locator(`ytd-video-renderer a#thumbnail[href="${firstWatch}"], yt-lockup-view-model a[href="${firstWatch}"]`).first().click();
+await page.waitForURL(/\/watch\?v=/, { timeout: 15000 }).catch(() => {});
 await page.waitForSelector("#er-pill a", { timeout: 15000 }).catch(() => {});
 const pw = await scan();
 const resultsPath = `/results?search_query=${encodeURIComponent(QUERY)}`;

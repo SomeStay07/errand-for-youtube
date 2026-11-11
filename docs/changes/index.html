@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>What changed in Errand</title>
-  <meta name="description" content="Changes you'll notice, version by version. When a YouTube change breaks something in Errand, the fix goes into the breakage log.">
+  <meta name="description" content="Changes you'll notice, version by version. When a YouTube change breaks something in Errand, the fix is listed on the Known breakages and fixes page.">
   <link rel="canonical" href="https://somestay07.github.io/errand-for-youtube/changes/">
   <link rel="alternate" hreflang="en" href="https://somestay07.github.io/errand-for-youtube/changes/">
   <link rel="alternate" hreflang="ru" href="https://somestay07.github.io/errand-for-youtube/ru/changes/">
@@ -23,7 +23,33 @@
   <main>
     <section class="hero">
       <h1>What changed in Errand</h1>
-      <p class="lead">Changes you'll notice, version by version. When a YouTube change breaks something in Errand, the fix goes into the <a href="../breakage/">Breakage log</a>.</p>
+      <p class="lead">Changes you'll notice, version by version. When a YouTube change breaks something in Errand, the fix is listed on the <a href="../breakage/">Known breakages and fixes</a> page.</p>
+    </section>
+    <section id="v0.4">
+      <h2>0.4.0</h2>
+      <ul>
+        <li>The menu has one "When a video ends" choice in place of two checkboxes. "Ask if I got it" is the default: autoplay stays off and Errand asks if you got what you came for. "Just stop" keeps autoplay off and asks nothing. With "YouTube's autoplay", YouTube's own toggle decides, and Errand asks nothing.</li>
+        <li>If Errand had turned YouTube's autoplay switch off, picking "YouTube's autoplay" turns it back on: right away in an open video tab, or on the next video you open.</li>
+        <li>If you had turned autoplay back on but kept the end question, the question used to sit over the next video while it started anyway. Errand now switches that setup to "YouTube's autoplay": autoplay works as before, and the question is gone. To get it back, pick "Ask if I got it": autoplay then stays off.</li>
+        <li>Open a video from a link outside YouTube, say from a chat or a course page, and the question at the end names that video. This works even if you typed what you came for in another tab. That video doesn't count as an errand, since you didn't type it.</li>
+        <li>Go back to Home within 3 hours of typing what you came for, and the box shows it, already selected. Enter takes you back to your results; typing replaces it. × on the "Here for" label clears it.</li>
+        <li>The Shorts options now say what happens: "Hidden, open as videos", "Hidden, don't open" and "Shown". They work as before.</li>
+        <li>The top of the menu now shows, in larger type, whether Errand is on, paused or in strict mode. When strict mode starts later today, the start time shows next to "Errand is on".</li>
+        <li>When a YouTube change breaks something, the status says "something broke" and the menu shows a short note: what stopped working, "Report it" and "Known breakages and fixes". It used to be a block of red text.</li>
+        <li>The 7-day count is one line at the bottom of the menu: "Errands done in the last 7 days". The number of closed tabs is no longer shown.</li>
+        <li>The store rating request now appears in the note at the top of the menu, so you no longer see two "Rate Errand" links at once.</li>
+        <li>In strict mode, a video page with nothing left in the right column is centered, without an empty strip on the right. The player keeps its size. Theater mode and playlists look as before.</li>
+        <li>Right after install, the welcome page has a button that reloads the YouTube tabs you already had open, so Errand starts working in them. Nothing reloads until you press it. To find those tabs, Errand reads the addresses of open www.youtube.com tabs. It doesn't store or send them.</li>
+        <li>"Choose another look" in the menu opens the look picker without the first-run steps.</li>
+        <li>The hint under the home question now names the last step too: Errand, then "Choose another look".</li>
+        <li>The strict mode hint says that while strict mode is on, turning it off takes 10 seconds.</li>
+        <li>Smaller fixes:
+          <ul>
+            <li>The end-of-video question no longer covers the player's control bar.</li>
+            <li>In YouTube's dark theme, the "Here for" label has a visible edge.</li>
+          </ul>
+        </li>
+      </ul>
     </section>
     <section id="v0.3">
       <h2>0.3.0</h2>
@@ -66,12 +92,12 @@
         <li>The menu shows how many errands you finished in the last 7 days.</li>
         <li>Subscriptions no longer show the "Most relevant" shelf when the feed is hidden.</li>
         <li>Fixed a false "!" on the icon on normal video pages. The "!" now clears by itself once the page looks right again.</li>
-        <li>The menu links to a public breakage log.</li>
+        <li>The menu links to a public list of known breakages and fixes.</li>
         <li>The countdown before recommendations appear no longer asks "Are you sure?".</li>
       </ul>
     </section>
   </main>
-  <footer><a href="../">Errand</a> · <a href="https://github.com/SomeStay07/errand-for-youtube">GitHub</a> · <a href="https://github.com/SomeStay07/errand-for-youtube/issues">Open an issue</a> · <a href="../breakage/">Breakage log</a></footer>
+  <footer><a href="../">Errand</a> · <a href="https://github.com/SomeStay07/errand-for-youtube">GitHub</a> · <a href="https://github.com/SomeStay07/errand-for-youtube/issues">Open an issue</a> · <a href="../breakage/">Known breakages and fixes</a></footer>
   <script>
     (function () {
       var pages = { ru: ["ru", "Русский"], es: ["es", "Español"], pt: ["pt-br", "Português"], de: ["de", "Deutsch"] };

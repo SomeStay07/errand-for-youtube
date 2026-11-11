@@ -18,8 +18,11 @@ const SUITES = {
     ["v02-update", { nt: /plain browser restart/ }],
     ["qa-v03-search-shelves", { nt: /precondition|shelf was present|shelf visible with/ }],
     ["v03-locale-shorts", { nt: /precondition/ }],
-    ["v03-watch-layout", { env: { MODES: "baseline,grid" }, nt: /precondition/ }],
+    ["v03-watch-layout", { env: { MODES: "baseline,grid,forced,side-rail" }, nt: /precondition/, timeoutMs: 45 * 60 * 1000 }],
     ["qa-v02-pages", { nt: /precondition/ }],
+    ["v04-home-errand", { nt: /precondition/ }],
+    ["v04-fixtures", { nt: /precondition|manual/ }],
+    ["v04-host-health", { nt: /precondition/ }],
     ["v02-health", { nt: /precondition/ }],
   ],
   release: [
@@ -49,7 +52,8 @@ const only = new Set((process.env.E2E_ONLY || "").split(",").filter(Boolean));
 const skip = new Set((process.env.E2E_SKIP || "").split(",").filter(Boolean));
 const plan = names.flatMap((n) => SUITES[n]).filter(([name]) => !only.size || only.has(name));
 
-const stale = distStale();
+const EXT = process.env.EXT || undefined;
+const stale = distStale(EXT);
 const commit = (() => {
   try {
     const head = execFileSync("git", ["rev-parse", "--short", "HEAD"], { cwd: ROOT }).toString().trim();
@@ -62,7 +66,7 @@ const commit = (() => {
 const SOURCES = sourceHash();
 console.log(`e2e gate: ${names.join(" + ")} · ${plan.length} scripts · commit ${commit} · sources ${SOURCES}`);
 if (stale.length) {
-  console.log(`FAIL dist/chrome is older than the sources (${stale.join(", ")}): run npm run build`);
+  console.log(`FAIL ${EXT || "dist/chrome"} is older than the sources (${stale.join(", ")}): run npm run build`);
   process.exit(1);
 }
 
@@ -75,7 +79,7 @@ for (const sig of ["SIGINT", "SIGTERM"]) {
   });
 }
 
-function run(name, env) {
+function run(name, env, timeoutMs = TIMEOUT_MS) {
   return new Promise((resolve) => {
     const started = Date.now();
     let out = "";
@@ -84,9 +88,9 @@ function run(name, env) {
     child.stdout.on("data", (d) => (out += d));
     child.stderr.on("data", (d) => (out += d));
     const timer = setTimeout(() => {
-      out += `\ngate: killed after ${TIMEOUT_MS} ms\n`;
+      out += `\ngate: killed after ${timeoutMs} ms\n`;
       child.kill("SIGTERM");
-    }, TIMEOUT_MS);
+    }, timeoutMs);
     child.on("close", (code, signal) => {
       clearTimeout(timer);
       current = null;
@@ -102,7 +106,7 @@ for (const [name, opts = {}] of plan) {
     console.log(`SKIP ${name}`);
     continue;
   }
-  const { code, out, seconds } = await run(name, opts.env || {});
+  const { code, out, seconds } = await run(name, opts.env || {}, opts.timeoutMs);
   writeFileSync(join(LOGS, `${name}.log`), out);
   const lines = out.split("\n");
   const result = /RESULT pass=(\d+) fail=(\d+) nt=(\d+)/.exec(out);
@@ -125,6 +129,6 @@ const count = (s) => rows.filter((r) => r.status === s).length;
 console.log(`\n${"script".padEnd(26)} result`);
 for (const r of rows) console.log(`${r.name.padEnd(26)} ${r.status.padEnd(5)} ${r.note}`);
 console.log(`\ne2e gate: ${count("PASS")} PASS, ${count("FAIL")} FAIL, ${count("SKIP")} SKIP · commit ${commit} · sources ${SOURCES} · logs in .e2e-out/gate/`);
-const after = distStale();
+const after = distStale(EXT);
 if (after.length) console.log(`WARN sources changed while the gate ran (${after.join(", ")}); results are for the build checked at the start`);
 process.exitCode = count("FAIL") ? 1 : 0;

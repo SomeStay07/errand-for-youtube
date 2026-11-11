@@ -40,6 +40,7 @@ const state = {
   health: undefined,
   updateNote: undefined,
   noteShown: false,
+  rateShown: false,
   log: [],
 };
 let renderTimer = 0;
@@ -121,15 +122,20 @@ function render() {
   else if (state.settings.mode === "auto") renderTimer = setTimeout(render, 60_000 - (Date.now() % 60_000) + 50);
 }
 
-function renderStatus({ strict, paused }) {
+function renderStatus({ now, strict, paused }) {
   const { settings } = state;
+  const later = L.strictLaterToday(settings, now);
+  const warn = !paused && Boolean(state.health?.missing.length);
   let text = t("statusNormal");
   if (settings.mode === "strict") text = t("statusStrictAlways");
   else if (strict) text = t("statusStrictUntil", L.clockOf(settings.strictEnd, LANG));
   else if (paused) text = t("statusPaused", L.clock(state.pausedUntil, LANG));
+  else if (warn) text = t("statusBroken") || text;
+  else if (later) text = t("statusStrictLater", L.clockOf(later, LANG));
   if ($("status").textContent !== text) $("status").textContent = text;
   $("schedule").hidden = settings.mode !== "auto";
-  if (state.health !== undefined) $("health").hidden = paused || (!state.health && !state.noteShown);
+  if (state.health !== undefined) $("health").hidden = paused || (!state.health && !state.noteShown && !state.rateShown);
+  document.body.dataset.state = paused ? "paused" : warn ? "warn" : strict ? "strict" : "on";
 }
 
 function renderPause({ now, strict, paused }) {
@@ -222,9 +228,14 @@ chrome.storage.onChanged.addListener((changes, area) => {
 });
 
 function renderStats(stats) {
-  const { done, closed } = L.errandTotals(stats, new Date());
+  const { done } = L.errandTotals(stats, new Date());
   $("week").hidden = done === 0;
-  if (done) $("summary").textContent = t("errandsSummary", done, closed);
+  if (done) $("week").textContent = t("errandsSummary", done);
+}
+
+function renderOk(node) {
+  node.className = "ok";
+  node.textContent = t("healthOk");
 }
 
 function renderRate(stats, rateNote, flags) {
@@ -232,17 +243,23 @@ function renderRate(stats, rateNote, flags) {
   const shown = (Number(rateNote?.shown) || 0) + 1;
   chrome.storage.local.set({ rateNote: { shown, done: false } });
   const finish = () => chrome.storage.local.set({ rateNote: { shown, done: true } });
-  const hint = $("weekHint");
+  const node = $("health");
   const link = el("a", { href: `${L.STORE_URL}/reviews`, target: "_blank", rel: "noopener" }, t("rateErrand"));
   link.addEventListener("click", finish);
   const close = el("button", { type: "button", class: "dismiss", "aria-label": t("noteDismiss"), title: t("noteDismiss") }, "×");
   close.addEventListener("click", () => {
     finish();
-    hint.textContent = t("errandsHint");
-    hint.tabIndex = -1;
-    hint.focus();
+    state.rateShown = false;
+    $("rate").hidden = false;
+    if (state.health) renderOk(node);
+    else node.hidden = true;
+    $("status").focus();
   });
-  hint.replaceChildren(t("noteRate"), " ", link, " ", close);
+  state.rateShown = true;
+  $("rate").hidden = true;
+  node.className = "note";
+  node.hidden = false;
+  node.replaceChildren(el("span", {}, t("noteRate"), " ", link), close);
 }
 
 function renderUpdateNote(node) {
@@ -250,8 +267,8 @@ function renderUpdateNote(node) {
   chrome.storage.local.set({ updateNote: { ...note, shown: (Number(note.shown) || 0) + 1 } });
   const link = el("a", { href: L.changesUrl(note.version, chrome.i18n.getMessage("@@ui_locale")), target: "_blank", rel: "noopener" }, t("noteUpdatedLink"));
   link.addEventListener("click", () => chrome.storage.local.remove("updateNote"));
-  node.className = "";
-  node.replaceChildren(t("noteUpdated", note.version), " ", link);
+  node.className = "note";
+  node.replaceChildren(el("span", {}, t("noteUpdated", note.version), " ", link));
 }
 
 async function renderHealth() {
@@ -263,22 +280,21 @@ async function renderHealth() {
   $("report").href = reportLink(entry);
   const node = $("health");
   state.noteShown = L.shouldShowUpdateNote(state.updateNote, { warn: Boolean(entry?.missing.length), paused });
-  node.hidden = paused || (!entry && !state.noteShown);
+  renderStatus(view());
   if (state.noteShown) {
     renderUpdateNote(node);
     return;
   }
   if (!entry) return;
   if (!entry.missing.length) {
-    node.className = "ok";
-    node.textContent = t("healthOk");
+    renderOk(node);
     return;
   }
   node.className = "warn";
   const names = entry.missing.map((key) => (HEALTH_KEYS[key] ? t(HEALTH_KEYS[key]) : key));
   const link = el("a", { href: reportLink(entry), target: "_blank", rel: "noopener" }, t("reportThis"));
   const known = el("a", { href: L.BREAKAGE_URL, target: "_blank", rel: "noopener" }, t("breakageLink"));
-  node.replaceChildren(t("healthBroken", new Intl.ListFormat(LANG).format(names)), " ", link, " · ", known);
+  node.replaceChildren(el("span", {}, t("healthBroken", new Intl.ListFormat(LANG).format(names))), el("span", { class: "note-links" }, link, " · ", known));
 }
 
 function reportLink(entry) {
@@ -303,10 +319,12 @@ function renderForm() {
     }
   }
 
-  for (const key of ["stopAutoplay", "endPrompt"]) {
-    $(key).checked = Boolean(settings[key]);
-    $(key).addEventListener("change", () => save({ [key]: $(key).checked }));
-  }
+  const endMode = $("endMode");
+  endMode.value = L.endModeOf(settings);
+  endMode.addEventListener("change", () => {
+    save({ ...L.END_MODES[endMode.value] });
+    endMode.value = L.endModeOf(state.settings);
+  });
 
   for (const key of ["homeTarget", "shortsMode", "mode", "strictStart", "strictEnd"]) {
     $(key).value = settings[key];
@@ -395,7 +413,7 @@ async function init() {
   state.strictOffAt = data.strictOffAt ?? null;
   $("lookAgain").addEventListener("click", (event) => {
     event.preventDefault();
-    chrome.tabs.create({ url: chrome.runtime.getURL("welcome.html") });
+    chrome.tabs.create({ url: chrome.runtime.getURL("welcome.html?again") });
   });
   chrome.runtime.sendMessage({ type: "sync" }).catch(() => {});
   $("pauseButton").addEventListener("click", onPauseClick);
@@ -406,7 +424,7 @@ async function init() {
   render();
   renderStats(data.stats || {});
   await renderHealth();
-  renderRate(data.stats || {}, data.rateNote, { warn: Boolean(state.health?.missing.length), noteShown: state.noteShown });
+  renderRate(data.stats || {}, data.rateNote, { warn: Boolean(state.health?.missing.length), noteShown: state.noteShown, paused: view().paused });
 }
 
 init();

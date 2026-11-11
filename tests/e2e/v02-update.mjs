@@ -1,6 +1,6 @@
 import { cpSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { launch, reporter, sleep, until, finish, distStale, OUT, EXT } from "./harness.mjs";
+import { launch, reporter, sleep, until, finish, distStale, searchVideoUrls, OUT, EXT } from "./harness.mjs";
 
 if (!process.env.E2E_GATE && !process.env.E2E_ALLOW_STALE && distStale().length) throw new Error(`${EXT} is older than the sources (${distStale().join(", ")}); run npm run build`);
 
@@ -78,6 +78,58 @@ const keptMinor = await kept(minor.data);
 const statsMinor = await ctx.worker.evaluate(() => chrome.storage.local.get("stats").then((d) => d.stats));
 check("A1 settings and stats from 0.1/0.2 survive the minor update", JSON.stringify(keptMinor) === JSON.stringify(keptPatch) && statsMinor?.[LEGACY_DAY]?.done === 3 && statsMinor[LEGACY_DAY].closed === 2, { keptMinor, stats: statsMinor?.[LEGACY_DAY] ?? null });
 check("S6 minor update 0.2.2 → 0.3.0 stores updateNote { version: '0.3', shown: 0 }", minor.data.updateNote?.version === "0.3" && minor.data.updateNote?.shown === 0, JSON.stringify(minor.data.updateNote));
+await ctx.worker.evaluate(() => chrome.storage.local.get("settings").then(({ settings }) => chrome.storage.local.remove("autoplayOff").then(() => chrome.storage.local.set({ settings: { ...settings, stopAutoplay: false, endPrompt: true } }))));
+const f1 = await update("0.4.0", "0.3.0", true);
+const raw = f1.data.settings;
+const merged = await ctx.worker.evaluate((st) => globalThis.ErrandLib.mergeSettings(st), raw);
+const { value: flagOff } = await until(() => read(ctx, ["autoplayOff"]), (d) => d?.autoplayOff !== undefined, 2000, 200);
+check("F1 update 0.3.0 → 0.4.0 with autoplay left to YouTube (stopAutoplay false): no autoplayOff flag", flagOff?.autoplayOff === undefined, flagOff);
+check("F1 a 0.3 profile with autoplay on and the prompt on updates to 0.4: read as (false, false), nothing rewritten at update", raw.stopAutoplay === false && raw.endPrompt === true && merged.stopAutoplay === false && merged.endPrompt === false && merged.homeTarget === "subs", { raw: [raw.stopAutoplay, raw.endPrompt], merged: [merged.stopAutoplay, merged.endPrompt] });
+
+const yt = await ctx.context.newPage();
+const [watchUrl] = await searchVideoUrls(yt, undefined, 2);
+await yt.goto(watchUrl, { waitUntil: "domcontentloaded" });
+await until(() => yt.evaluate(() => document.documentElement.dataset.erPage), (v) => v === "watch", 15000, 250);
+await sleep(3000);
+const ended = () => yt.evaluate(async () => {
+  document.getElementById("er-end")?.remove();
+  const v = document.querySelector("video.html5-main-video");
+  if (!v) return null;
+  v.dispatchEvent(new Event("ended"));
+  await new Promise((r) => setTimeout(r, 1500));
+  return Boolean(document.getElementById("er-end"));
+});
+const legacyPrompt = await ended();
+
+const popup = await ctx.context.newPage();
+await popup.goto(`chrome-extension://${ctx.extId}/popup.html`);
+await sleep(600);
+const shown = await popup.locator("#endMode").inputValue();
+await popup.selectOption("#homeTarget", "wl");
+await popup.selectOption("#homeTarget", "subs");
+const { value: saved } = await until(() => ctx.worker.evaluate(() => chrome.storage.local.get("settings").then(({ settings }) => settings)), (st) => st?.homeTarget === "subs" && st.endPrompt === false, 3000, 100);
+check("F1 after the update the popup shows Leave it to YouTube and the first save stores (false, false)", shown === "youtube" && saved?.stopAutoplay === false && saved?.endPrompt === false, { shown, stored: [saved?.stopAutoplay, saved?.endPrompt] });
+
+await ctx.worker.evaluate(() => chrome.storage.local.get("settings").then(({ settings }) => chrome.storage.local.set({ settings: { ...settings, stopAutoplay: true, endPrompt: true } })));
+await sleep(800);
+const controlPrompt = await ended();
+check("F1 content.js shows no end prompt on that profile (control: the same synthetic end shows it once the prompt is on)", controlPrompt === true ? legacyPrompt === false : null, { legacyPrompt, controlPrompt, url: watchUrl });
+
+await yt.close();
+await popup.close();
+await ctx.worker.evaluate(() => chrome.storage.local.remove(["autoplayOff", "settings"]));
+let defaultsCase = null;
+try {
+  await update("0.3.1", "0.4.0", false);
+  await ctx.worker.evaluate(() => chrome.storage.local.remove(["autoplayOff", "settings"]));
+  await update("0.4.1", "0.3.1", false);
+  const { value } = await until(() => read(ctx, ["autoplayOff", "settings"]), (d) => d?.autoplayOff === true, 3000, 200);
+  defaultsCase = value;
+} catch (e) {
+  defaultsCase = { error: String(e).slice(0, 200) };
+}
+check("F1 update 0.3.1 → 0.4.1 with default settings (none stored, stopAutoplay true): autoplayOff flag stored", defaultsCase?.error ? null : defaultsCase?.autoplayOff === true && defaultsCase.settings === undefined, defaultsCase?.error ? `precondition: could not load 0.3.1 over 0.4.0 to set up the case; ${defaultsCase.error}` : defaultsCase);
+
 check("A1 plain browser restart opens no welcome tab", null, "Chrome for Testing reinstalls --load-extension on every launch (reason 'install'), so a restart cannot be simulated here; manual check");
 await finish(ctx, check);
 save("A-update-results.json");

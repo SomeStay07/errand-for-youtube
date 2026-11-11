@@ -294,7 +294,7 @@ export async function launch({ name, locale = "en-US", extension = true, width =
   const profile = join(OUT, `profile-${name}`);
   if (!keep) rmSync(profile, { recursive: true, force: true });
   rmSync(join(profile, "DevToolsActivePort"), { force: true });
-  const args = [`--lang=${locale}`, ...(process.env.HEADED === "1" ? ["--window-position=-2000,0"] : ["--headless=new"]), "--disable-blink-features=AutomationControlled", "--use-mock-keychain", "--password-store=basic", "--remote-debugging-port=0", ...extra];
+  const args = [`--lang=${locale}`, ...(process.env.HEADED === "1" ? ["--window-position=-2000,0"] : ["--headless=new"]), "--disable-blink-features=AutomationControlled", "--use-mock-keychain", "--password-store=basic", "--remote-debugging-port=0", "--mute-audio", ...extra];
   if (extension) args.unshift(`--disable-extensions-except=${ext}`, `--load-extension=${ext}`);
   const context = await chromium.launchPersistentContext(profile, {
     executablePath: CHROME,

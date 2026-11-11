@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Was ist neu in Errand</title>
-  <meta name="description" content="Änderungen, die du bemerkst, Version für Version. Wenn ein YouTube-Update etwas in Errand kaputt macht, steht die Korrektur im Fehlerprotokoll.">
+  <meta name="description" content="Änderungen, die du bemerkst, Version für Version. Wenn ein YouTube-Update etwas in Errand kaputt macht, steht die Korrektur auf der Seite "Bekannte Fehler und Fixes".">
   <link rel="canonical" href="https://somestay07.github.io/errand-for-youtube/de/changes/">
   <link rel="alternate" hreflang="en" href="https://somestay07.github.io/errand-for-youtube/changes/">
   <link rel="alternate" hreflang="ru" href="https://somestay07.github.io/errand-for-youtube/ru/changes/">
@@ -23,7 +23,33 @@
   <main>
     <section class="hero">
       <h1>Was ist neu in Errand</h1>
-      <p class="lead">Änderungen, die du bemerkst, Version für Version. Wenn ein YouTube-Update etwas in Errand kaputt macht, steht die Korrektur im <a href="../../breakage/">Fehlerprotokoll</a> (auf Englisch).</p>
+      <p class="lead">Änderungen, die du bemerkst, Version für Version. Wenn ein YouTube-Update etwas in Errand kaputt macht, steht die Korrektur auf der Seite <a href="../../breakage/">Bekannte Fehler und Fixes</a> (auf Englisch).</p>
+    </section>
+    <section id="v0.4">
+      <h2>0.4.0</h2>
+      <ul>
+        <li>Im Menü sind zwei Häkchen zu einer Auswahl geworden: "Am Videoende". Standard ist "Fragen, ob gefunden": Autoplay bleibt aus, und Errand fragt, ob du gefunden hast, was du gesucht hast. Bei "Einfach anhalten" bleibt Autoplay auch aus, aber Errand fragt nichts. Bei "YouTube-Autoplay" entscheidet der Schalter im YouTube-Player, und Errand fragt nichts.</li>
+        <li>Hat Errand den Autoplay-Schalter von YouTube ausgeschaltet, schaltet es ihn bei "YouTube-Autoplay" wieder ein: sofort in einem offenen Video-Tab oder beim nächsten Video, das du öffnest.</li>
+        <li>Wenn du Autoplay wieder eingeschaltet, die Frage am Ende aber behalten hattest, lag die Frage über dem nächsten Video, das trotzdem startete. Errand stellt diese Kombination jetzt auf "YouTube-Autoplay" um: Autoplay läuft wie vorher, und die Frage ist weg. Willst du die Frage zurück, wähl "Fragen, ob gefunden": Dann bleibt Autoplay aus.</li>
+        <li>Öffnest du ein Video über einen Link von außerhalb von YouTube, etwa aus einem Chat oder von einer Kursseite, nennt die Frage am Ende dieses Video. Das gilt auch, wenn du in einem anderen Tab schon eingetippt hast, was du suchst. Es zählt nicht als erledigt, weil du es nicht eingetippt hast.</li>
+        <li>Gehst du innerhalb von 3 Stunden zur Startseite zurück, steht dort schon markiert, was du eingetippt hast. Mit Enter kommst du zurück zu deinen Ergebnissen, und wenn du tippst, ersetzt du den Text. Das × am Hinweis "Du suchst" löscht ihn.</li>
+        <li>Die Shorts-Optionen sagen jetzt, was passiert: "Ausgeblendet, als Video", "Ausgeblendet, gesperrt" und "Angezeigt". Sie funktionieren wie bisher.</li>
+        <li>Oben im Menü steht jetzt in größerer Schrift, ob Errand an ist, pausiert oder im strengen Modus läuft. Beginnt der strenge Modus heute noch, steht die Uhrzeit neben "Errand ist an".</li>
+        <li>Wenn ein YouTube-Update etwas kaputt macht, steht im Status "hier hakt etwas", und das Menü zeigt einen kurzen Hinweis: was nicht mehr funktioniert, "Melden" und "Bekannte Fehler und Fixes". Früher stand dort ein Block roter Text.</li>
+        <li>Die 7-Tage-Zahl ist jetzt eine Zeile unten im Menü: "In den letzten 7 Tagen erledigt". Die Zahl geschlossener Tabs zeigt das Menü nicht mehr.</li>
+        <li>Die Bitte um eine Store-Bewertung steht jetzt im Hinweis oben im Menü. Zwei Links "Errand bewerten" auf einmal gibt es nicht mehr.</li>
+        <li>Im strengen Modus steht eine Videoseite, deren rechte Spalte leer ist, jetzt mittig, ohne leeren Streifen rechts. Der Player behält seine Größe. Kinomodus und Playlists sehen aus wie bisher.</li>
+        <li>Direkt nach der Installation hat die Willkommensseite einen Button, der deine schon offenen YouTube-Tabs neu lädt, damit Errand dort läuft. Neu geladen wird erst, wenn du klickst. Um diese Tabs zu finden, liest Errand die Adressen offener www.youtube.com-Tabs. Es speichert und sendet sie nicht.</li>
+        <li>"Aussehen neu wählen" im Menü öffnet die Auswahl ohne die Schritte für den ersten Start.</li>
+        <li>Der Tipp unter der Frage auf der Startseite nennt jetzt auch den letzten Schritt: Errand, dann "Aussehen neu wählen".</li>
+        <li>Der Hinweis zum strengen Modus sagt jetzt, dass das Ausschalten 10 Sekunden dauert, solange er an ist.</li>
+        <li>Kleinere Korrekturen:
+          <ul>
+            <li>Die Frage am Videoende verdeckt die Steuerleiste des Players nicht mehr.</li>
+            <li>Im dunklen Design von YouTube hebt sich der Hinweis "Du suchst" jetzt vom Hintergrund ab.</li>
+          </ul>
+        </li>
+      </ul>
     </section>
     <section id="v0.3">
       <h2>0.3.0</h2>
@@ -66,11 +92,11 @@
         <li>Das Menü zeigt, wie oft du in den letzten 7 Tagen etwas erledigt hast.</li>
         <li>In den Abos fehlt jetzt die Leiste mit den relevantesten Videos, wenn der Feed ausgeblendet ist.</li>
         <li>Ein falsches "!" am Symbol auf normalen Videoseiten ist behoben. Das "!" verschwindet jetzt von selbst, sobald die Seite wieder stimmt.</li>
-        <li>Das Menü verlinkt ein öffentliches Fehlerprotokoll.</li>
+        <li>Das Menü verlinkt eine öffentliche Seite mit bekannten Fehlern und Fixes.</li>
         <li>Der Countdown, bevor Empfehlungen erscheinen, fragt nicht mehr, ob du dir sicher bist.</li>
       </ul>
     </section>
   </main>
-  <footer><a href="../../">Errand</a> · <a href="https://github.com/SomeStay07/errand-for-youtube">GitHub</a> · <a href="https://github.com/SomeStay07/errand-for-youtube/issues">Problem melden</a> · <a href="../../breakage/">Fehlerprotokoll (auf Englisch)</a></footer>
+  <footer><a href="../../">Errand</a> · <a href="https://github.com/SomeStay07/errand-for-youtube">GitHub</a> · <a href="https://github.com/SomeStay07/errand-for-youtube/issues">Problem melden</a> · <a href="../../breakage/">Bekannte Fehler und Fixes (auf Englisch)</a></footer>
 </body>
 </html>

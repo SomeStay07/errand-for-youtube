@@ -2,9 +2,15 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
+const os = require("node:os");
 
 const root = path.join(__dirname, "..");
-const locales = fs.readdirSync(path.join(root, "_locales"));
+const localeDirs = (dir) =>
+  fs
+    .readdirSync(dir, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory() && !entry.name.startsWith("."))
+    .map((entry) => entry.name);
+const locales = localeDirs(path.join(root, "_locales"));
 const read = (file) => fs.readFileSync(path.join(root, file), "utf8");
 const messages = Object.fromEntries(
   locales.map((loc) => [loc, JSON.parse(read(`_locales/${loc}/messages.json`))]),
@@ -24,6 +30,15 @@ function usedKeys() {
   keys.add("extNameShort");
   return keys;
 }
+
+test("files next to the locale folders, like .DS_Store, are not read as locales", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "errand-locales-"));
+  fs.mkdirSync(path.join(dir, "en"));
+  fs.writeFileSync(path.join(dir, ".DS_Store"), "");
+  fs.writeFileSync(path.join(dir, "notes.txt"), "");
+  assert.deepEqual(localeDirs(dir), ["en"]);
+  fs.rmSync(dir, { recursive: true });
+});
 
 test("every used key exists in every locale", () => {
   for (const key of usedKeys()) {

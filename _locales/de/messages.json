@@ -52,7 +52,7 @@
     "message": "Das war's. Gefunden, was du gesucht hast?"
   },
   "endQuestionWithIntent": {
-    "message": "Hast du \"$TEXT$\" gefunden?",
+    "message": "Du bist wegen \"$TEXT$\" hier. Erledigt?",
     "placeholders": {
       "text": {
         "content": "$1"
@@ -82,14 +82,22 @@
       }
     }
   },
-  "sectionWeek": {
-    "message": "Letzte 7 Tage"
+  "statusStrictLater": {
+    "message": "Errand ist an · strenger Modus ab $TIME$",
+    "placeholders": {
+      "time": {
+        "content": "$1"
+      }
+    }
+  },
+  "statusBroken": {
+    "message": "Errand ist an · hier hakt etwas"
   },
   "healthOk": {
     "message": "Auf dieser Seite keine Probleme gefunden"
   },
   "healthBroken": {
-    "message": "YouTube hat vielleicht etwas geändert. Errand funktioniert nicht bei: $NAMES$. Das kann bis zum nächsten Errand-Update so bleiben.",
+    "message": "YouTube hat vielleicht etwas geändert. Errand funktioniert nicht bei: $NAMES$.",
     "placeholders": {
       "names": {
         "content": "$1"
@@ -106,7 +114,7 @@
     "message": "Kommentare"
   },
   "healthAutoplay": {
-    "message": "Autoplay-Schalter"
+    "message": "Autoplay-Stopp"
   },
   "healthHome": {
     "message": "Startseite"
@@ -126,23 +134,29 @@
   "hideComments": {
     "message": "Kommentare ausblenden"
   },
+  "optEndMode": {
+    "message": "Am Videoende"
+  },
+  "endModeAsk": {
+    "message": "Fragen, ob gefunden"
+  },
+  "endModeStop": {
+    "message": "Einfach anhalten"
+  },
+  "endModeYoutube": {
+    "message": "YouTube-Autoplay"
+  },
   "hideMetrics": {
     "message": "Aufrufe, Likes, Abonnenten ausblenden"
   },
   "hideThumbs": {
     "message": "Thumbnails ausgrauen"
   },
-  "optAutoplay": {
-    "message": "Autoplay ausschalten"
-  },
-  "optEndPrompt": {
-    "message": "Am Videoende nachfragen"
-  },
   "sectionStrict": {
     "message": "Strenger Modus"
   },
   "strictHint": {
-    "message": "Blendet Feed, Shorts, Empfehlungen und Kommentare aus. Kein Button holt sie zurück."
+    "message": "Blendet Feed, Shorts, Empfehlungen und Kommentare aus. Kein Button zeigt sie. Läuft der Modus, dauert das Ausschalten 10 Sekunden."
   },
   "strictWhen": {
     "message": "Wann"
@@ -184,10 +198,10 @@
     "message": "Shorts"
   },
   "shortsWatch": {
-    "message": "Als normale Videos"
+    "message": "Ausgeblendet, als Video"
   },
   "shortsBlock": {
-    "message": "Blockieren"
+    "message": "Ausgeblendet, gesperrt"
   },
   "exportSettings": {
     "message": "Exportieren"
@@ -205,7 +219,7 @@
     "message": "YouTube-Feed"
   },
   "shortsShow": {
-    "message": "Anzeigen"
+    "message": "Angezeigt"
   },
   "sectionMore": {
     "message": "Mehr"
@@ -249,6 +263,9 @@
   "welcomeChanges": {
     "message": "Was sich auf YouTube ändert"
   },
+  "welcomeCustom": {
+    "message": "Keine Option passt zu deinen Einstellungen. Wählst du eine, ändern sich Startseite, Shorts und Videoseite, nicht aber strenger Modus und \"Mehr\"."
+  },
   "welcomeAsk1": {
     "message": "Statt des Feeds fragt die Startseite, was du suchst."
   },
@@ -277,18 +294,12 @@
     "message": "Pinn Errand über das Puzzle-Symbol in der Symbolleiste an. Dort findest du die Einstellungen und \"Problem melden\"."
   },
   "errandsSummary": {
-    "message": "Erledigt: $DONE$ · Tabs geschlossen: $CLOSED$",
+    "message": "In den letzten 7 Tagen erledigt: $DONE$",
     "placeholders": {
       "done": {
         "content": "$1"
-      },
-      "closed": {
-        "content": "$2"
       }
     }
-  },
-  "errandsHint": {
-    "message": "Erledigt: Ein Video lief nach deiner Eingabe zu Ende. Tabs geschlossen: Danach hast du \"Tab schließen\" gedrückt."
   },
   "pauseButton": {
     "message": "15 Min. Pause"
@@ -313,10 +324,10 @@
     "message": "Wieder einschalten"
   },
   "breakageLink": {
-    "message": "Fehlerprotokoll"
+    "message": "Bekannte Fehler und Fixes"
   },
   "intentFooter": {
-    "message": "Diese Frage kommt von Errand. Zum Ändern: Puzzle-Symbol in der Symbolleiste, dann Errand."
+    "message": "Diese Frage kommt von Errand. Zum Ändern: Puzzle-Symbol in der Symbolleiste, dann Errand, dann \"Aussehen neu wählen\"."
   },
   "lookAgain": {
     "message": "Aussehen neu wählen"
@@ -361,7 +372,19 @@
     "message": "Im strengen Modus nicht verfügbar"
   },
   "welcomeReloadOpen": {
-    "message": "Lad bereits offene YouTube-Tabs neu."
+    "message": "Lad bereits offene YouTube-Tabs neu, damit Errand dort läuft."
+  },
+  "welcomeReloadTabs": {
+    "message": "Offene YouTube-Tabs neu laden ($COUNT$), damit Errand dort läuft",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "welcomeReloadDone": {
+    "message": "Neu geladen"
   },
   "noteUpdated": {
     "message": "Errand wurde auf $VERSION$ aktualisiert.",
@@ -389,13 +412,13 @@
     }
   },
   "intentFooterOpera": {
-    "message": "Diese Frage kommt von Errand. Zum Ändern: Erweiterungssymbol (Würfel), dann Errand."
+    "message": "Diese Frage kommt von Errand. Zum Ändern: Erweiterungssymbol (Würfel), dann Errand, dann \"Aussehen neu wählen\"."
   },
   "intentFooterYandex": {
-    "message": "Diese Frage kommt von Errand. Zum Ändern: Errand-Symbol rechts neben der Adressleiste."
+    "message": "Diese Frage kommt von Errand. Zum Ändern: Errand-Symbol rechts neben der Adressleiste, dann \"Aussehen neu wählen\"."
   },
   "intentFooterAny": {
-    "message": "Diese Frage kommt von Errand. Zum Ändern: Errand im Erweiterungsmenü deines Browsers."
+    "message": "Diese Frage kommt von Errand. Zum Ändern: Errand im Erweiterungsmenü deines Browsers öffnen, dann \"Aussehen neu wählen\"."
   },
   "welcomePinOpera": {
     "message": "Pinn Errand über das Erweiterungssymbol (Würfel) an. Dort findest du die Einstellungen und \"Problem melden\"."

@@ -100,6 +100,40 @@ else {
   else pass(`live changes pages: ${changesPages.length} URLs return 200 with ${anchor}`);
 }
 
+const KIT = "store/publish-chrome.html";
+const KIT_PY = `import io, sys
+path = sys.argv[1]
+out = []
+class Sink(io.StringIO):
+    def write(self, s):
+        out.append(s)
+        return len(s)
+real = open
+def capture(file, mode="r", *args, **kwargs):
+    return Sink() if "w" in mode else real(file, mode, *args, **kwargs)
+exec(compile(real(path).read(), path, "exec"), {"__file__": path, "__name__": "__main__", "open": capture, "print": lambda *a, **k: None})
+sys.stdout.buffer.write("".join(out).encode("utf-8"))`;
+const cards = (page) => Object.fromEntries([...page.matchAll(/<b>([^<]*)<\/b>[\s\S]*?<textarea[^>]*>([\s\S]*?)<\/textarea>/g)].map((m) => [m[1], m[2]]));
+if (!existsSync(join(ROOT, "scripts/publish-kit.py"))) fail("scripts/publish-kit.py missing: the store kit can't be checked");
+else {
+  let fresh = null;
+  try {
+    fresh = execFileSync("python3", ["-I", "-c", KIT_PY, join(ROOT, "scripts/publish-kit.py")], { cwd: ROOT, stdio: ["ignore", "pipe", "pipe"] }).toString("utf8");
+  } catch (e) {
+    fail(`${KIT} not checked: scripts/publish-kit.py failed (${String(e.stderr || e.message).trim().split("\n").pop()})`);
+  }
+  if (fresh !== null) {
+    const kit = existsSync(join(ROOT, KIT)) ? read(KIT) : null;
+    if (kit === null) fail(`${KIT} missing: run npm run build`);
+    else if (kit === fresh) pass(`${KIT} matches store/listing/*.md and scripts/publish-kit.py`);
+    else {
+      const [now, want] = [cards(kit), cards(fresh)];
+      const diff = [...new Set([...Object.keys(now), ...Object.keys(want)])].filter((k) => now[k] !== want[k]);
+      fail(`${KIT} is out of date (${diff.length ? `differs in: ${diff.join(", ")}` : "page layout differs"}): run npm run build, the store kit would paste old text`);
+    }
+  }
+}
+
 const DIST = join(ROOT, "dist/chrome");
 const BUILD_FILES = [...(/const FILES = \[([^\]]*)\]/.exec(read("scripts/build.mjs"))?.[1] || "").matchAll(/"([^"]+)"/g)].map((m) => m[1]);
 const files = (rel) => {
@@ -150,7 +184,8 @@ else {
 }
 
 const id = /detail\/(?:[^/]+\/)?([a-p]{32})/.exec(STORE_URL || "")?.[1];
-if (id) {
+if (id && OFFLINE) info("store version NOT checked (--offline / CHECK_RELEASE_OFFLINE=1)");
+else if (id) {
   try {
     const url = `https://clients2.google.com/service/update2/crx?response=updatecheck&prodversion=130&acceptformat=crx3&x=id%3D${id}%26uc`;
     const xml = await (await fetch(url, { signal: AbortSignal.timeout(8000) })).text();

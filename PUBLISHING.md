@@ -26,7 +26,7 @@
    - **storage:** Saves the user's settings, the optional goal typed on the home page (deleted after 3 hours), weekly counts of opened videos and a short local log of filters that stopped working, in local extension storage. Nothing is transmitted.
    - **Host permission (https://www.youtube.com/\*):** The content script and CSS must run on YouTube pages to hide Shorts, the feed, recommendations and comments before the page draws, to add the extension's own buttons (show recommendations, close tab), and to check that its filters still match YouTube's layout. It runs on no other site; embeds are excluded.
    - **Remote code:** No, I am not using remote code.
-   - **Data usage:** не отмечать ни одной категории.
+   - **Data usage:** не отмечать ни одной категории. Решение Тимура от 2026-11-10: всё, что Errand хранит (настройки, ответ «что ищете», id видео во вкладке через sessionStorage с 0.4, адреса вкладок для кнопки перезагрузки), остаётся на устройстве и никуда не уходит; всё перечислено в `PRIVACY.md`. FAQ стора (§ 3) просит раскрывать и локальные данные; мы раскрываем их в политике, а не галочками. Не пересматривать без нового повода (письмо стора, отказ, новая передача данных).
    - Поставить все три галочки сертификации.
    - **Privacy policy URL:** `https://github.com/SomeStay07/errand-for-youtube/blob/main/PRIVACY.md` (или страница на сайте).
 5. Distribution: Public, все регионы. Submit for review (обычно от нескольких часов до нескольких дней).

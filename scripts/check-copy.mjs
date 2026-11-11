@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const GATE = join(ROOT, ".claude", "text-gate", "check-text.mjs");
 
-const strip = (html) =>
+export const strip = (html) =>
   html
     .replace(/<script[\s\S]*?<\/script>/g, "")
     .replace(/<style[\s\S]*?<\/style>/g, "")
@@ -16,88 +16,266 @@ const strip = (html) =>
     .replace(/&quot;/g, '"')
     .replace(/\n\s*\n+/g, "\n");
 
+const words = (list, flags = "iu") => new RegExp(`(?<![\\p{L}\\p{N}])(${list.join("|")})(?![\\p{L}\\p{N}])`, flags);
+
 const FORMAT = [
-  [/[\u2014\u2013]/, "long dash"],
-  [/[\u00ab\u00bb\u201e\u201c\u201d]/, "typographic quotes"],
-  [/\u2192/, "arrow"],
+  [/[—–]/, "long dash"],
+  [/[«»„“”]/, "typographic quotes"],
+  [/→/, "arrow"],
 ];
-const CLICHES = {
-  en: /\b(seamless(ly)?|effortless(ly)?|unlock|supercharge|game[- ]changer|take back control|reclaim|elevate|empower|delve|journey|transform(s|ing)?|revolutioni[sz]e|harness|look no further|say goodbye to|whether you're|in today's|more than just|it's not just)\b/i,
-  es: /(sin esfuerzo|revoluciona|desbloquea|potencia tu|siguiente nivel|recupera el control|transforma)/i,
-  pt_BR: /(sem esforço|revoluciona|desbloqueie|potencialize|próximo nível|retome o controle|transforme)/i,
-  de: /(nahtlos|mühelos|revolutionier|entfessel|nächste[ns]? Level|Kontrolle zurück|Reise)/i,
+export const EN_SLOP = [
+  "seamless\\p{L}*", "unlock\\p{L}*", "elevat\\p{L}*", "supercharg\\p{L}*", "take control", "take back control", "reclaim\\p{L}*", "say goodbye", "in today['’]s",
+  "effortless\\p{L}*", "powerful", "designed to", "game.?changer", "journey", "transform\\p{L}*", "empower\\p{L}*", "boost\\p{L}*", "ultimate", "amazing",
+  "focus on what matters", "peace of mind", "truly", "literally",
+];
+export const EN_SLOP_WARN = ["simply", "helps you", "perfect", "enjoy", "clutter", "no more", "really", "actually", "whether you"];
+export const EN_OWN_WORDS = ["distraction-free", "just works", "right there", "one place"];
+export const WORD_LISTS = {
+  en: [
+    [/\b(seamless(ly)?|effortless(ly)?|unlock|supercharge|game[- ]changer|take back control|reclaim|elevate|empower|delve|journey|transform(s|ing)?|revolutioni[sz]e|harness|look no further|say goodbye to|whether you['’]re|in today['’]s|more than just|it['’]s not just)\b/i, "cliche"],
+    [words(EN_SLOP), "cliche"],
+  ],
+  es: [
+    [/(sin esfuerzo|revoluciona|desbloquea|potencia tu|siguiente nivel|recupera el control|transforma)/i, "cliche"],
+    [words(["vídeos?", "puzles?", "cuenta atrás", "de serie", "ordenador(es)?", "vosotros", "vuestr[oa]s?", "coger"]), "Spain-only"],
+  ],
+  pt_BR: [
+    [/(sem esforço|revoluciona|desbloqueie|potencialize|próximo nível|retome o controle|transforme)/i, "cliche"],
+    [words(["não para o", "não para a", "somem com", "salvo no"]), "double reading"],
+  ],
+  de: [[/(nahtlos|mühelos|revolutionier|entfessel|nächste[ns]? Level|Kontrolle zurück|Reise)/i, "cliche"]],
 };
-const listingBody = (lang) => readFileSync(join(ROOT, `store/listing/${lang}.md`), "utf8").split(/\n## [^\n]*\n/)[1] || "";
-const allCaptions = JSON.parse(readFileSync(join(ROOT, "store/captions.json"), "utf8"));
-const multi = {};
-let failed = 0;
-for (const lang of ["en", "ru", "es", "pt_BR", "de"]) {
-  const msgs = JSON.parse(readFileSync(join(ROOT, `_locales/${lang}/messages.json`), "utf8"));
-  const cap = allCaptions[lang];
-  multi[`store/listing/${lang}.md`] = [lang, listingBody(lang)];
-  multi[`store/captions.json (${lang})`] = [lang, [cap.tagline, ...cap.screens.map(([, c]) => c), cap.tile, cap.marquee, cap.marqueeSub].filter(Boolean).join("\n")];
-  multi[`_locales/${lang}`] = [lang, Object.values(msgs).map((m) => m.message).join("\n")];
-}
-multi["docs/index.html"] = ["en", strip(readFileSync(join(ROOT, "docs/index.html"), "utf8"))];
-for (const page of ["hide-youtube-shorts", "youtube-without-recommendations", "alternatives", "hide-youtube-end-screen", "breakage", "bye", "changes"]) {
-  const file = join(ROOT, "docs", page, "index.html");
-  if (existsSync(file)) multi[`docs/${page}`] = ["en", strip(readFileSync(file, "utf8"))];
-}
-for (const [lang, dir] of [["es", "es"], ["pt_BR", "pt-br"], ["de", "de"]]) {
-  const file = join(ROOT, "docs", dir, "changes", "index.html");
-  if (existsSync(file)) multi[`docs/${dir}/changes`] = [lang, strip(readFileSync(file, "utf8"))];
-  else {
-    console.log(`FAIL docs/${dir}/changes missing`);
-    failed += 1;
-  }
-}
-for (const doc of ["README.md", "PRIVACY.md"]) multi[doc] = ["en", readFileSync(join(ROOT, doc), "utf8")];
-for (const [name, [lang, text]] of Object.entries(multi)) {
+WORD_LISTS.en.push([/\bnot (\w+ ){0,3}\w+, but (?!(it|you|i|we|they|he|she|there|that|this|errand|youtube)\b)/i, "not-X-but-Y"], [/(?<!["\w/])[\p{L}\p{N})]+!(?=\s|$)/u, "exclamation"]);
+export const WORD_WARNINGS = {
+  en: [[words(EN_SLOP_WARN), "often slop, reread"]],
+  es: [[words(["(he|has|ha|hemos|han) \\p{L}+(ado|ido)"]), "present perfect, neutral es uses the simple past for a finished event"]],
+};
+export const LONG_SENTENCE = 30;
+export const SCOPE = {
+  en: {
+    only: words(["only", "just", "solely"]),
+    never: words(["never", "no longer", "anymore", "again", "stop\\p{L}*"]),
+    none: words(["no", "none", "nothing", "nobody", "not", "\\p{L}+n't", "without", "neither", "nor", "never", "off"]),
+    always: words(["always", "every time", "each time"]),
+    all: words(["all", "every\\p{L}*", "each", "any\\p{L}*", "whole"]),
+  },
+  de: {
+    only: words(["nur", "bloß", "lediglich"]),
+    never: words(["nie", "niemals", "nicht mehr", "kein\\p{L}* mehr"]),
+    none: words(["kein\\p{L}*", "nichts", "niemand"]),
+    always: words(["immer", "stets", "jedes Mal"]),
+    all: words(["alle\\p{L}*", "jede\\p{L}*", "sämtlich\\p{L}*"]),
+  },
+  es: {
+    only: words(["solo", "sólo", "solamente", "únicamente"]),
+    never: words(["nunca", "jamás", "ya no"]),
+    none: words(["ningún", "ninguna", "ninguno", "nada", "nadie"]),
+    always: words(["siempre", "cada vez"]),
+    all: words(["todo", "toda", "todos", "todas", "cada", "cualquier\\p{L}*"]),
+  },
+  pt_BR: {
+    only: words(["só", "somente", "apenas"]),
+    never: words(["nunca", "jamais"]),
+    none: words(["nenhum", "nenhuma", "nada", "ninguém"]),
+    always: words(["sempre", "toda vez"]),
+    all: words(["todo", "toda", "todos", "todas", "cada", "qualquer"]),
+  },
+};
+export const CHANGES_PAGES = { en: "docs/changes", ru: "docs/ru/changes", es: "docs/es/changes", pt_BR: "docs/pt-br/changes", de: "docs/de/changes" };
+export const QUOTE_ALLOW = {
+  "*": ["!"],
+  en: ["People also watched", "Latest from"],
+  ru: ["Цель"],
+};
+
+export function lineHits(lang, line) {
   const hits = [];
-  text.split("\n").forEach((line, i) => {
-    for (const [re, label] of FORMAT) if (re.test(line)) hits.push(`${i + 1}: ${label}: ${line.trim().slice(0, 90)}`);
-    const cliche = CLICHES[lang] && line.match(CLICHES[lang]);
-    if (cliche) hits.push(`${i + 1}: cliche "${cliche[0]}": ${line.trim().slice(0, 90)}`);
-  });
-  console.log(`${hits.length ? "FAIL" : "ok  "} ${name} (format${CLICHES[lang] ? ", cliches" : ""})${hits.length ? `\n  ${hits.join("\n  ")}` : ""}`);
-  if (hits.length) failed += 1;
-}
-
-if (!existsSync(GATE)) {
-  console.log("check-text gate skipped: .claude/text-gate is not present on this machine");
-  console.log(failed ? `check:copy: ${failed} source(s) with errors` : "check:copy: clean");
-  process.exit(failed ? 1 : 0);
-}
-
-const listing = readFileSync(join(ROOT, "store/listing/ru.md"), "utf8").split(/\n## [^\n]*\n/)[1] || "";
-const captions = JSON.parse(readFileSync(join(ROOT, "store/captions.json"), "utf8")).ru;
-const messages = JSON.parse(readFileSync(join(ROOT, "_locales/ru/messages.json"), "utf8"));
-const sources = {
-  "store/listing/ru.md": listing,
-  "store/captions.json (ru)": [captions.tagline.replace(/<br>/g, " "), ...captions.screens.map(([, c]) => c)].join("\n"),
-  "_locales/ru": Object.values(messages).map((m) => m.message.replace(/\$\w+\$/g, "X")).join(".\n"),
-  "docs/ru/index.html": strip(readFileSync(join(ROOT, "docs/ru/index.html"), "utf8")),
-};
-for (const page of ["kak-ubrat-shorts-youtube", "youtube-bez-rekomendaciy", "kak-ubrat-konechnuyu-zastavku-youtube", "changes"]) {
-  const file = join(ROOT, "docs/ru", page, "index.html");
-  if (existsSync(file)) sources[`docs/ru/${page}`] = strip(readFileSync(file, "utf8"));
-}
-
-const dir = mkdtempSync(join(tmpdir(), "errand-copy-"));
-for (const [name, text] of Object.entries(sources)) {
-  const file = join(dir, `${name.replace(/[^\w.-]+/g, "_")}.txt`);
-  writeFileSync(file, text);
-  let out = "";
-  let code = 0;
-  try {
-    out = execFileSync(process.execPath, [GATE, file], { env: { ...process.env, CHECK_TEXT_NO_LT: "1" }, encoding: "utf8" });
-  } catch (error) {
-    out = String(error.stdout || "");
-    code = error.status || 1;
+  for (const [re, label] of FORMAT) if (re.test(line)) hits.push(label);
+  const labels = new Set();
+  for (const [re, label] of WORD_LISTS[lang] || []) {
+    const m = !labels.has(label) && line.match(re);
+    if (m) hits.push(`${label} "${m[0]}"`) && labels.add(label);
   }
-  const errors = out.split("\n").filter((line) => line.trim().startsWith("✕") && !/критичн/.test(line));
-  console.log(`${code ? "FAIL" : "ok  "} ${name}${errors.length ? `\n  ${errors.join("\n  ")}` : ""}`);
-  if (code) failed += 1;
+  return hits;
 }
-console.log(failed ? `check:copy: ${failed} source(s) with errors` : "check:copy: clean");
-process.exitCode = failed ? 1 : 0;
+
+export function lineWarnings(lang, line) {
+  const out = [];
+  for (const [re, label] of WORD_WARNINGS[lang] || []) {
+    const m = line.match(re);
+    if (m) out.push(`${label}: "${m[0]}"`);
+  }
+  for (const sentence of line.split(/(?<=[.!?])\s+/)) {
+    const count = sentence.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
+    if (count > LONG_SENTENCE) out.push(`long sentence (${count} words): ${sentence.trim().slice(0, 70)}`);
+  }
+  return out;
+}
+
+export function scopeAdds(lang, en, text) {
+  const table = SCOPE[lang];
+  if (!table || !text) return [];
+  return Object.entries(table).flatMap(([kind, re]) => {
+    const m = text.match(re);
+    return m && !SCOPE.en[kind].test(en) ? [`"${m[0]}" (${kind})`] : [];
+  });
+}
+
+const decode = (s) => s.replace(/&nbsp;/g, " ").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&");
+
+export function newestQuotes(html) {
+  const section = /<section id="v[\d.]+">([\s\S]*?)<\/section>/.exec(html);
+  if (!section) return null;
+  const quotes = [];
+  const unpaired = [];
+  for (const raw of section[1].split("\n")) {
+    const line = decode(raw.replace(/<[^>]+>/g, ""));
+    if ((line.match(/"/g) || []).length % 2) unpaired.push(line.trim().slice(0, 80));
+    for (const m of line.matchAll(/"([^"]+)"/g)) quotes.push(m[1]);
+  }
+  return { quotes, unpaired };
+}
+
+export function labelSet(messages) {
+  const labels = new Set();
+  for (const { message } of Object.values(messages)) {
+    labels.add(message);
+    for (const part of message.split(/\$\w+\$|\s·\s|\n/)) {
+      const label = part.trim().replace(/:$/, "").trim();
+      if (label) labels.add(label);
+    }
+  }
+  return labels;
+}
+
+export function staleQuotes(html, messages, lang) {
+  const found = newestQuotes(html);
+  if (!found) return { checked: 0, problems: ["no <section id=\"v…\"> found"] };
+  const labels = labelSet(messages);
+  const allow = new Set([...QUOTE_ALLOW["*"], ...(QUOTE_ALLOW[lang] || [])]);
+  const problems = [
+    ...found.quotes.filter((q) => !labels.has(q) && !allow.has(q)).map((q) => `not in _locales/${lang}: "${q}"`),
+    ...found.unpaired.map((line) => `unpaired straight quote: ${line}`),
+  ];
+  return { checked: found.quotes.length, problems };
+}
+
+const localeDirs = () =>
+  readdirSync(join(ROOT, "_locales"), { withFileTypes: true })
+    .filter((entry) => entry.isDirectory() && !entry.name.startsWith("."))
+    .map((entry) => entry.name);
+
+function main() {
+  const read = (rel) => readFileSync(join(ROOT, rel), "utf8");
+  const listingFile = (lang) => read(`store/listing/${lang}.md`);
+  const listingBody = (lang) => listingFile(lang).split(/\n## [^\n]*\n/)[1] || "";
+  const allCaptions = JSON.parse(read("store/captions.json"));
+  const captionText = (cap) => (cap ? [cap.tagline, ...(cap.screens || []).map(([, c]) => c), cap.tile, cap.marquee, cap.marqueeSub].filter(Boolean).join("\n") : "");
+  const gate = existsSync(GATE);
+  const langs = localeDirs();
+  const allMessages = Object.fromEntries(langs.map((lang) => [lang, JSON.parse(read(`_locales/${lang}/messages.json`))]));
+  const multi = {};
+  let failed = 0;
+  let warned = 0;
+  for (const lang of langs) {
+    if (existsSync(join(ROOT, `store/listing/${lang}.md`))) multi[`store/listing/${lang}.md`] = [lang, listingBody(lang)];
+    if (allCaptions[lang]) multi[`store/captions.json (${lang})`] = [lang, captionText(allCaptions[lang])];
+    multi[`_locales/${lang}`] = [lang, Object.values(allMessages[lang]).map((m) => m.message).join("\n")];
+  }
+  multi["docs/index.html"] = ["en", strip(read("docs/index.html"))];
+  for (const page of ["hide-youtube-shorts", "youtube-without-recommendations", "alternatives", "hide-youtube-end-screen", "breakage", "bye", "changes"]) {
+    const file = join(ROOT, "docs", page, "index.html");
+    if (existsSync(file)) multi[`docs/${page}`] = ["en", strip(readFileSync(file, "utf8"))];
+  }
+  for (const [lang, dir] of [["es", "es"], ["pt_BR", "pt-br"], ["de", "de"]]) {
+    const file = join(ROOT, "docs", dir, "changes", "index.html");
+    if (existsSync(file)) multi[`docs/${dir}/changes`] = [lang, strip(readFileSync(file, "utf8"))];
+    else {
+      console.log(`FAIL docs/${dir}/changes missing`);
+      failed += 1;
+    }
+  }
+  for (const doc of ["README.md", "PRIVACY.md"]) multi[doc] = ["en", read(doc)];
+
+  const coverage = (lang) => {
+    if (WORD_LISTS[lang]) return `format, ${[...new Set(WORD_LISTS[lang].map(([, label]) => label))].join(", ")}`;
+    if (lang === "ru") return gate ? "format only here; slop: text gate below" : "format only: text gate not on this machine, no slop check for ru";
+    return `format only: no slop list for ${lang}`;
+  };
+  for (const [name, [lang, text]] of Object.entries(multi)) {
+    const hits = [];
+    const warns = [];
+    text.split("\n").forEach((line, i) => {
+      for (const hit of lineHits(lang, line)) hits.push(`${i + 1}: ${hit}: ${line.trim().slice(0, 90)}`);
+      for (const w of lineWarnings(lang, line)) warns.push(`warn ${i + 1}: ${w}`);
+    });
+    console.log(`${hits.length ? "FAIL" : "ok  "} ${name} (${coverage(lang)})${[...hits, ...warns].length ? `\n  ${[...hits, ...warns].join("\n  ")}` : ""}`);
+    if (hits.length) failed += 1;
+    warned += warns.length;
+  }
+
+  for (const [lang, dir] of Object.entries(CHANGES_PAGES)) {
+    const file = join(ROOT, dir, "index.html");
+    if (!allMessages[lang] || !existsSync(file)) continue;
+    const { checked, problems } = staleQuotes(readFileSync(file, "utf8"), allMessages[lang], lang);
+    console.log(`${problems.length ? "FAIL" : "ok  "} ${dir} quotes (newest version, ${checked} quoted labels vs _locales/${lang})${problems.length ? `\n  ${problems.join("\n  ")}` : ""}`);
+    if (problems.length) failed += 1;
+  }
+
+  const en = allMessages.en || {};
+  const enListing = existsSync(join(ROOT, "store/listing/en.md")) ? listingFile("en").split("\n") : [];
+  for (const lang of langs.filter((l) => SCOPE[l] && l !== "en")) {
+    const pairs = Object.entries(en).map(([key, { message }]) => [`_locales ${key}`, message, allMessages[lang][key]?.message]);
+    const capEn = allCaptions.en || {};
+    const cap = allCaptions[lang] || {};
+    for (const field of ["tagline", "tile", "marquee", "marqueeSub"]) if (capEn[field]) pairs.push([`captions ${field}`, capEn[field], cap[field]]);
+    (capEn.screens || []).forEach(([, text], i) => pairs.push([`captions screens[${i}]`, text, cap.screens?.[i]?.[1]]));
+    const listing = existsSync(join(ROOT, `store/listing/${lang}.md`)) ? listingFile(lang).split("\n") : [];
+    if (listing.length === enListing.length) enListing.forEach((line, i) => !line.startsWith("#") && pairs.push([`store/listing/${lang}.md:${i + 1}`, line, listing[i]]));
+    else if (listing.length) console.log(`warn store/listing/${lang}.md has ${listing.length} lines, en.md ${enListing.length}: listing scope not compared`);
+    const warns = pairs.flatMap(([where, enText, text]) => scopeAdds(lang, enText, text).map((add) => `warn ${where}: ${lang} adds ${add}, EN has no such word: ${String(text).slice(0, 70)}`));
+    console.log(`ok   scope words ${lang} vs en (${pairs.length} pairs, warnings only)${warns.length ? `\n  ${warns.join("\n  ")}` : ""}`);
+    warned += warns.length;
+  }
+
+  const summary = () => `check:copy: ${failed ? `${failed} source(s) with errors` : "clean"}${warned ? `, ${warned} warning(s) to reread` : ""}`;
+  if (!gate) {
+    console.log("check-text gate skipped: .claude/text-gate is not present on this machine");
+    console.log(summary());
+    return failed;
+  }
+
+  const ru = allMessages.ru || JSON.parse(read("_locales/ru/messages.json"));
+  const captions = allCaptions.ru;
+  const sources = {
+    "store/listing/ru.md": listingBody("ru"),
+    "store/captions.json (ru)": [captions.tagline.replace(/<br>/g, " "), ...captions.screens.map(([, c]) => c)].join("\n"),
+    "_locales/ru": Object.values(ru).map((m) => m.message.replace(/\$\w+\$/g, "X")).join(".\n"),
+    "docs/ru/index.html": strip(read("docs/ru/index.html")),
+  };
+  for (const page of ["kak-ubrat-shorts-youtube", "youtube-bez-rekomendaciy", "kak-ubrat-konechnuyu-zastavku-youtube", "changes"]) {
+    const file = join(ROOT, "docs/ru", page, "index.html");
+    if (existsSync(file)) sources[`docs/ru/${page}`] = strip(readFileSync(file, "utf8"));
+  }
+
+  const dir = mkdtempSync(join(tmpdir(), "errand-copy-"));
+  for (const [name, text] of Object.entries(sources)) {
+    const file = join(dir, `${name.replace(/[^\w.-]+/g, "_")}.txt`);
+    writeFileSync(file, text);
+    let out = "";
+    let code = 0;
+    try {
+      out = execFileSync(process.execPath, [GATE, file], { env: { ...process.env, CHECK_TEXT_NO_LT: "1" }, encoding: "utf8" });
+    } catch (error) {
+      out = String(error.stdout || "");
+      code = error.status || 1;
+    }
+    const errors = out.split("\n").filter((line) => line.trim().startsWith("✕") && !/критичн/.test(line));
+    console.log(`${code ? "FAIL" : "ok  "} ${name}${errors.length ? `\n  ${errors.join("\n  ")}` : ""}`);
+    if (code) failed += 1;
+  }
+  console.log(summary());
+  return failed;
+}
+
+if (process.argv[1] && realpathSync(fileURLToPath(import.meta.url)) === realpathSync(process.argv[1])) process.exitCode = main() ? 1 : 0;

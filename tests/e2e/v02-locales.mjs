@@ -53,6 +53,14 @@ try {
       const ok = !m.hScroll && m.over.length === 0 && maxRows <= 3 && m.empty.length === 0 && m.dir === "ltr";
       check(`A6 ${locale} ${id}: no overflow at 420px, lines ≤3 rows`, ok, `ui=${m.ui} lang=${m.lang} dir=${m.dir} title="${m.title}" hScroll=${m.hScroll} overflowing=${JSON.stringify(m.over)} lineRows=${m.lines.map((l) => l.rows).join("/")} labelRows=${m.maxLabelRows} h1Rows=${m.h1Rows} buttonRows=${m.buttonRows} stepsRows=${m.stepsRows} empty=${m.empty.join(",")} → ${shot}`);
       if (id === "ask") check(`A6 ${locale} UI language applied`, m.ui.slice(0, 2) === locale.slice(0, 2), m.ui);
+      if (id === "ask") {
+        const s7 = await page.evaluate(() => {
+          const font = (node) => (node ? { size: getComputedStyle(node).fontSize, weight: getComputedStyle(node).fontWeight } : null);
+          const pin = document.getElementById("pin");
+          return { pin: font(pin), legend: font(document.querySelector("legend")), firstStep: document.querySelector(".steps > li")?.id ?? null, afterLines: document.getElementById("lines").nextElementSibling?.className ?? null };
+        });
+        check(`S7 ${locale} pin is step 1 right after the list, at the legend's weight, no larger than the legend`, s7.firstStep === "pin" && s7.afterLines === "steps" && parseFloat(s7.pin?.size) <= parseFloat(s7.legend?.size) && s7.pin?.weight === s7.legend?.weight, s7);
+      }
     }
     const popup = await ctx.context.newPage();
     await popup.setViewportSize({ width: 420, height: 900 });

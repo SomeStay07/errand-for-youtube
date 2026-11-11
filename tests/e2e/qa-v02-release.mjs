@@ -168,10 +168,11 @@ if (ONLY.includes("settings")) {
   await popup.goto(`chrome-extension://${ctx.extId}/popup.html`);
   await sleep(800);
   await page.bringToFront();
-  const boxes = await popup.locator("#hide input[type=checkbox], #stopAutoplay, #endPrompt").count();
+  const boxes = await popup.locator("#hide input[type=checkbox]").count();
   const t0 = Date.now();
   for (let round = 0; round < 4; round++) {
-    for (let i = 0; i < boxes; i++) await popup.locator("#hide input[type=checkbox], #stopAutoplay, #endPrompt").nth(i).click({ timeout: 3000 }).catch(() => {});
+    for (let i = 0; i < boxes; i++) await popup.locator("#hide input[type=checkbox]").nth(i).click({ timeout: 3000 }).catch(() => {});
+    for (const v of ["stop", "youtube", "ask"]) await popup.selectOption("#endMode", v);
     for (const v of ["block", "show", "watch"]) await popup.selectOption("#shortsMode", v);
     for (const v of ["subs", "feed", "wl", "ask"]) await popup.selectOption("#homeTarget", v);
   }
@@ -181,7 +182,7 @@ if (ONLY.includes("settings")) {
   const merged = { ...DEFAULTS, ...s, hide: { ...DEFAULTS.hide, ...(s?.hide || {}) } };
   const d = await dom();
   const b = await badge();
-  check(`settings churn: ${boxes * 4} toggles + 28 selects in ${churnMs} ms; stored settings back to defaults`, JSON.stringify(merged.hide) === JSON.stringify(DEFAULTS.hide) && merged.shortsMode === DEFAULTS.shortsMode && merged.homeTarget === DEFAULTS.homeTarget, { hide: merged.hide, shorts: merged.shortsMode, home: merged.homeTarget });
+  check(`settings churn: ${boxes * 4} toggles + 40 selects in ${churnMs} ms; stored settings back to defaults`, JSON.stringify(merged.hide) === JSON.stringify(DEFAULTS.hide) && merged.shortsMode === DEFAULTS.shortsMode && merged.homeTarget === DEFAULTS.homeTarget && merged.stopAutoplay === DEFAULTS.stopAutoplay && merged.endPrompt === DEFAULTS.endPrompt, { hide: merged.hide, shorts: merged.shortsMode, home: merged.homeTarget, end: [merged.stopAutoplay, merged.endPrompt] });
   check("settings churn: open watch tab matches final settings (related/comments hidden, one reveal, one comments button)", d.page === "watch" && !d.showRelated && !d.showComments && d.reveal === 1 && d.comments <= 1, d);
   check("settings churn: no '!' after settling", b.badge !== "!", b);
   await popup.locator("#hide input[type=checkbox]").first().click();

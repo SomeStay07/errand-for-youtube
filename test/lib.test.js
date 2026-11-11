@@ -370,11 +370,14 @@ test("store link points to Errand's Chrome Web Store item", () => {
   assert.equal(L.STORE_URL, "https://chromewebstore.google.com/detail/jhpaobkpbnidoaemnkojmkmnddoegdhg");
 });
 
-test("manifest asks for storage and nothing else", () => {
+test("manifest asks for storage and, as a host, only the site the content script already runs on", () => {
   const manifest = JSON.parse(require("node:fs").readFileSync(require("node:path").join(__dirname, "..", "manifest.json"), "utf8"));
   assert.deepEqual(manifest.permissions, ["storage"]);
   assert.equal(manifest.optional_permissions, undefined);
-  assert.equal(manifest.host_permissions, undefined);
+  assert.equal(manifest.optional_host_permissions, undefined);
+  const scriptHosts = [...new Set(manifest.content_scripts.flatMap((c) => c.matches))];
+  assert.deepEqual(manifest.host_permissions ?? [], (manifest.host_permissions ?? []).filter((h) => scriptHosts.includes(h)));
+  assert.ok((manifest.host_permissions ?? []).every((h) => h === "https://www.youtube.com/*"), JSON.stringify(manifest.host_permissions));
 });
 
 test("end prompt takes focus only from the page body or the player, never from a text field", () => {
@@ -615,6 +618,7 @@ test("shouldShowRate asks once enough errands are done, then never again", () =>
   assert.equal(L.shouldShowRate(five, { shown: 0, done: true }, date), false);
   assert.equal(L.shouldShowRate(five, null, date, { warn: true }), false);
   assert.equal(L.shouldShowRate(five, null, date, { noteShown: true }), false);
+  assert.equal(L.shouldShowRate(five, null, date, { paused: true }), false);
   assert.equal(L.shouldShowRate(days([[10, 3], [20, 2]]), null, date), false);
   assert.equal(L.shouldShowRate(undefined, undefined, date), false);
   assert.equal(L.shouldShowRate(five, "x", date, null), true);
@@ -798,6 +802,7 @@ test("settings from 0.1 and 0.2 load without losing choices or keeping stray key
     homeTarget: "subs",
     shortsMode: "block",
     stopAutoplay: false,
+    endPrompt: false,
     revealSeconds: 5,
   });
   const v02 = { ...v01, strictDays: [0, 6], strictSkipUntil: at(1, 17).getTime(), hide: { ...v01.hide, chat: true, metrics: true } };
@@ -1004,4 +1009,129 @@ test("reveal and comments buttons are wanted only on a watch page with the part 
   assert.equal(L.wantsButton("related", "watch", { ...state, paused: true }), false);
   assert.equal(L.wantsButton("related", "watch"), false);
   assert.equal(L.wantsButton("related", "watch", { hide: null }), false);
+});
+
+test("a video's end has three modes stored as the two autoplay and prompt booleans", () => {
+  assert.deepEqual(L.END_MODES, {
+    ask: { stopAutoplay: true, endPrompt: true },
+    stop: { stopAutoplay: true, endPrompt: false },
+    youtube: { stopAutoplay: false, endPrompt: false },
+  });
+  for (const [mode, pair] of Object.entries(L.END_MODES)) {
+    assert.equal(L.endModeOf(pair), mode, mode);
+    assert.deepEqual(L.mergeSettings(pair), { ...L.DEFAULTS, ...pair }, mode);
+  }
+  assert.equal(L.endModeOf(undefined), "ask");
+  assert.equal(L.endModeOf(L.DEFAULTS), "ask");
+});
+
+test("a prompt without autoplay off becomes Leave it to YouTube, the other pairs stay as stored", () => {
+  const pairs = [
+    [true, true, true, true],
+    [true, false, true, false],
+    [false, false, false, false],
+    [false, true, false, false],
+  ];
+  for (const [stopAutoplay, endPrompt, wantStop, wantPrompt] of pairs) {
+    const s = L.mergeSettings({ stopAutoplay, endPrompt });
+    assert.deepEqual([s.stopAutoplay, s.endPrompt], [wantStop, wantPrompt], `${stopAutoplay},${endPrompt}`);
+  }
+  assert.equal(L.endModeOf({ stopAutoplay: false, endPrompt: true }), "youtube");
+  assert.equal(L.endModeOf({ stopAutoplay: false }), "youtube");
+  const stored = L.mergeSettings({ stopAutoplay: false, endPrompt: true, homeTarget: "subs" });
+  assert.equal(L.patchSettings({ stopAutoplay: false, endPrompt: true }, { homeTarget: "subs" }).endPrompt, false);
+  assert.deepEqual(L.mergeSettings(JSON.parse(JSON.stringify(stored))), stored);
+});
+
+test("an end mode written as one patch lands whatever order its two keys come in", () => {
+  const from = { youtube: L.END_MODES.youtube, stop: L.END_MODES.stop, ask: L.END_MODES.ask };
+  for (const [a, start] of Object.entries(from)) {
+    for (const [b, pair] of Object.entries(L.END_MODES)) {
+      const forward = L.patchSettings(start, { stopAutoplay: pair.stopAutoplay, endPrompt: pair.endPrompt });
+      const reverse = L.patchSettings(start, { endPrompt: pair.endPrompt, stopAutoplay: pair.stopAutoplay });
+      assert.equal(L.endModeOf(forward), b, `${a} -> ${b}`);
+      assert.equal(L.endModeOf(reverse), b, `${a} -> ${b} reversed`);
+    }
+  }
+  assert.equal(L.patchSettings(L.END_MODES.youtube, { endPrompt: true }).endPrompt, false);
+});
+
+test("the presets pick ask, Leave it to YouTube and ask for the end of a video, and are still recognised", () => {
+  assert.deepEqual(
+    ["ask", "shorts", "subs"].map((id) => L.endModeOf(L.applyPreset(L.mergeSettings(), id))),
+    ["ask", "youtube", "ask"],
+  );
+  for (const id of ["ask", "shorts", "subs"]) {
+    for (const start of Object.values(L.END_MODES)) assert.equal(L.presetOf(L.applyPreset(L.mergeSettings(start), id)), id, id);
+  }
+});
+
+test("strictLaterToday names the start only when the schedule starts later today", () => {
+  const auto = (extra = {}) => L.mergeSettings({ mode: "auto", strictStart: "09:00", strictEnd: "18:00", strictDays: [1, 2, 3, 4, 5], ...extra });
+  assert.equal(L.strictLaterToday(auto(), at(1, 7, 30)), "09:00");
+  assert.equal(L.strictLaterToday(auto(), at(1, 8, 59)), "09:00");
+  assert.equal(L.strictLaterToday(auto(), at(1, 9)), null);
+  assert.equal(L.strictLaterToday(auto(), at(1, 12)), null);
+  assert.equal(L.strictLaterToday(auto(), at(1, 19)), null);
+  assert.equal(L.strictLaterToday(auto(), at(6, 7)), null);
+  assert.equal(L.strictLaterToday(auto(), at(0, 7)), null);
+  const night = auto({ strictStart: "22:00", strictEnd: "06:00", strictDays: [0, 1, 2, 3, 4, 5, 6] });
+  assert.equal(L.strictLaterToday(night, at(2, 20)), "22:00");
+  assert.equal(L.strictLaterToday(night, at(2, 7)), "22:00");
+  assert.equal(L.strictLaterToday(night, at(2, 3)), null);
+  assert.equal(L.strictLaterToday(night, at(2, 23)), null);
+  const weekdayNight = auto({ strictStart: "22:00", strictEnd: "06:00", strictDays: [1] });
+  assert.equal(L.strictLaterToday(weekdayNight, at(1, 20)), "22:00");
+  assert.equal(L.strictLaterToday(weekdayNight, at(2, 7)), null);
+  assert.equal(L.strictLaterToday(auto({ strictSkipUntil: at(1, 18).getTime() }), at(1, 8)), null);
+  assert.equal(L.strictLaterToday(auto({ strictStart: "09:00", strictEnd: "09:00" }), at(1, 8)), null);
+  assert.equal(L.strictLaterToday(L.mergeSettings({ mode: "relaxed" }), at(1, 7)), null);
+  assert.equal(L.strictLaterToday(L.mergeSettings({ mode: "strict" }), at(1, 7)), null);
+});
+
+test("landingVideo keeps the first video of a tab opened from outside YouTube, errand or not", () => {
+  assert.equal(L.landingVideo("https://t.me/somechat", true, "abc123"), "abc123");
+  assert.equal(L.landingVideo("https://www.google.com/", true, "abc123"), "abc123");
+  assert.equal(L.landingVideo("", true, "abc123"), "abc123");
+  assert.equal(L.landingVideo(undefined, true, "abc123"), "abc123");
+  assert.equal(L.landingVideo("https://www.youtube.com/results?search_query=x", true, "abc123"), null);
+  assert.equal(L.landingVideo("https://youtube.com/", true, "abc123"), null);
+  assert.equal(L.landingVideo("https://m.youtube.com/", true, "abc123"), null);
+  assert.equal(L.landingVideo("https://notyoutube.com/", true, "abc123"), "abc123");
+  assert.equal(L.landingVideo("https://t.me/x", false, "abc123"), null);
+  assert.equal(L.landingVideo("", false, "abc123"), null);
+  assert.equal(L.landingVideo("https://t.me/x", true, null), null);
+  assert.equal(L.landingVideo("https://t.me/x", true, ""), null);
+});
+
+test("landingVideo after a reload keeps the landing video only when the tab stored that same video", () => {
+  assert.equal(L.landingVideo("", false, "a", "a"), "a");
+  assert.equal(L.landingVideo("https://t.me/x", false, "a", "a"), "a");
+  assert.equal(L.landingVideo("", false, "a", "b"), null);
+  assert.equal(L.landingVideo("", false, "a", undefined), null);
+  assert.equal(L.landingVideo("", false, null, "a"), null);
+  assert.equal(L.landingVideo("https://www.youtube.com/", true, "a", "a"), null);
+});
+
+test("an update from before 0.4 remembers that Errand had turned YouTube's autoplay off, only if it was set to", () => {
+  assert.equal(L.autoplayOffOnUpdate("0.3.0", undefined), true);
+  assert.equal(L.autoplayOffOnUpdate("0.3.0", { stopAutoplay: true, endPrompt: true }), true);
+  assert.equal(L.autoplayOffOnUpdate("0.2.1", { stopAutoplay: true, endPrompt: false }), true);
+  assert.equal(L.autoplayOffOnUpdate("0.3.0", { stopAutoplay: false, endPrompt: false }), false);
+  assert.equal(L.autoplayOffOnUpdate("0.3.0", { stopAutoplay: false, endPrompt: true }), false);
+  assert.equal(L.autoplayOffOnUpdate("0.4.0", { stopAutoplay: true }), false);
+  assert.equal(L.autoplayOffOnUpdate("0.4.1", undefined), false);
+  assert.equal(L.autoplayOffOnUpdate(undefined, undefined), false);
+});
+
+test("chatShown: a live chat counts on watch pages only when it is open and taller than 200 px", () => {
+  assert.equal(L.chatShown("watch", 600), true);
+  assert.equal(L.chatShown("watch", 201), true);
+  assert.equal(L.chatShown("watch", 200), false);
+  assert.equal(L.chatShown("watch", 48), false);
+  assert.equal(L.chatShown("watch", 0), false);
+  assert.equal(L.chatShown("watch", undefined), false);
+  assert.equal(L.chatShown("watch", NaN), false);
+  assert.equal(L.chatShown("search", 600), false);
+  assert.equal(L.chatShown("home", 600), false);
 });

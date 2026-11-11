@@ -82,14 +82,22 @@
       }
     }
   },
-  "sectionWeek": {
-    "message": "Last 7 days"
+  "statusStrictLater": {
+    "message": "Errand is on · strict mode from $TIME$",
+    "placeholders": {
+      "time": {
+        "content": "$1"
+      }
+    }
+  },
+  "statusBroken": {
+    "message": "Errand is on · something broke"
   },
   "healthOk": {
     "message": "No problems found on this page"
   },
   "healthBroken": {
-    "message": "YouTube may have changed something. Errand isn't working on: $NAMES$. This can last until the next Errand update.",
+    "message": "YouTube may have changed something. Errand isn't working on: $NAMES$.",
     "placeholders": {
       "names": {
         "content": "$1"
@@ -106,7 +114,7 @@
     "message": "comments"
   },
   "healthAutoplay": {
-    "message": "autoplay switch"
+    "message": "stopping autoplay"
   },
   "healthHome": {
     "message": "home page"
@@ -126,23 +134,29 @@
   "hideComments": {
     "message": "Hide comments"
   },
+  "optEndMode": {
+    "message": "When a video ends"
+  },
+  "endModeAsk": {
+    "message": "Ask if I got it"
+  },
+  "endModeStop": {
+    "message": "Just stop"
+  },
+  "endModeYoutube": {
+    "message": "YouTube's autoplay"
+  },
   "hideMetrics": {
     "message": "Hide views, likes, subscribers"
   },
   "hideThumbs": {
     "message": "Dim thumbnails until hover"
   },
-  "optAutoplay": {
-    "message": "Turn off autoplay"
-  },
-  "optEndPrompt": {
-    "message": "Ask when a video ends"
-  },
   "sectionStrict": {
     "message": "Strict mode"
   },
   "strictHint": {
-    "message": "Hides the feed, Shorts, recommendations and comments, with no buttons to show them."
+    "message": "Hides the feed, Shorts, recommendations and comments, with no buttons to show them. While it's on, turning it off takes 10 seconds."
   },
   "strictWhen": {
     "message": "When"
@@ -184,10 +198,10 @@
     "message": "Shorts"
   },
   "shortsWatch": {
-    "message": "Open as normal videos"
+    "message": "Hidden, open as videos"
   },
   "shortsBlock": {
-    "message": "Block"
+    "message": "Hidden, don't open"
   },
   "exportSettings": {
     "message": "Export"
@@ -205,7 +219,7 @@
     "message": "YouTube's feed"
   },
   "shortsShow": {
-    "message": "Show"
+    "message": "Shown"
   },
   "sectionMore": {
     "message": "More"
@@ -249,6 +263,9 @@
   "welcomeChanges": {
     "message": "What changes on YouTube"
   },
+  "welcomeCustom": {
+    "message": "None of these match your settings. Picking one sets Home page, Shorts and Video page; Strict mode and \"More\" stay as they are."
+  },
   "welcomeAsk1": {
     "message": "Home asks what you came for, instead of the feed."
   },
@@ -277,18 +294,12 @@
     "message": "Pin Errand from the puzzle icon in the toolbar. Settings and \"Report a problem\" live there."
   },
   "errandsSummary": {
-    "message": "Errands done: $DONE$ · tabs closed: $CLOSED$",
+    "message": "Errands done in the last 7 days: $DONE$",
     "placeholders": {
       "done": {
         "content": "$1"
-      },
-      "closed": {
-        "content": "$2"
       }
     }
-  },
-  "errandsHint": {
-    "message": "Done: a video ended after you typed what you came for. Tabs closed: you then pressed Close tab."
   },
   "pauseButton": {
     "message": "Pause 15 min"
@@ -313,10 +324,10 @@
     "message": "Turn back on"
   },
   "breakageLink": {
-    "message": "Breakage log"
+    "message": "Known breakages and fixes"
   },
   "intentFooter": {
-    "message": "This is Errand. To change it, click the puzzle icon in the toolbar, then Errand."
+    "message": "This is Errand. To change it, click the puzzle icon in the toolbar, then Errand, then \"Choose another look\"."
   },
   "lookAgain": {
     "message": "Choose another look"
@@ -361,7 +372,19 @@
     "message": "Not available in strict mode"
   },
   "welcomeReloadOpen": {
-    "message": "Reload any YouTube tab you already have open."
+    "message": "Reload any YouTube tab you already have open, so Errand works there."
+  },
+  "welcomeReloadTabs": {
+    "message": "Reload open YouTube tabs ($COUNT$) so Errand works there",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "welcomeReloadDone": {
+    "message": "Reloaded"
   },
   "noteUpdated": {
     "message": "Errand updated to $VERSION$.",
@@ -389,13 +412,13 @@
     }
   },
   "intentFooterOpera": {
-    "message": "This is Errand. To change it, click the extensions icon (a cube), then Errand."
+    "message": "This is Errand. To change it, click the extensions icon (a cube), then Errand, then \"Choose another look\"."
   },
   "intentFooterYandex": {
-    "message": "This is Errand. To change it, click the Errand icon to the right of the address bar."
+    "message": "This is Errand. To change it, click the Errand icon to the right of the address bar, then \"Choose another look\"."
   },
   "intentFooterAny": {
-    "message": "This is Errand. To change it, open Errand from your browser's extensions menu."
+    "message": "This is Errand. To change it, open Errand from your browser's extensions menu, then \"Choose another look\"."
   },
   "welcomePinOpera": {
     "message": "Pin Errand from the extensions icon (a cube). Settings and \"Report a problem\" live there."

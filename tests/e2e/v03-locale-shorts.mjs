@@ -60,7 +60,8 @@ for (const hl of LANGS) {
     await page.goto("https://www.youtube.com/@MKBHD", { waitUntil: "domcontentloaded" });
     await page.waitForSelector("yt-tab-shape", { timeout: 20000 }).catch(() => {});
     const { value: showChannel } = await until(() => scan(label), (x) => x.shortsTab.some((t) => t.h > 0), 5000, 200);
-    check("F5 ja shortsMode=show: Shorts tab and chip visible", showChannel.shortsTab.some((t) => t.h > 0) && showSearch.shortsChip.some((c) => c.h > 0), { tab: showChannel.shortsTab, chip: showSearch.shortsChip });
+    check("F5 ja shortsMode=show: Shorts tab visible", showChannel.shortsTab.some((t) => t.h > 0), { tab: showChannel.shortsTab });
+    check("F5 ja shortsMode=show: Shorts chip visible", showSearch.shortsChip.length > 0 ? showSearch.shortsChip.some((c) => c.h > 0) : null, showSearch.shortsChip.length > 0 ? { chip: showSearch.shortsChip } : `precondition: YouTube rendered no "${label}" chip on the search page (${JSON.stringify(showSearch)})`);
     await setShorts("watch");
   }
 }

@@ -1,14 +1,51 @@
-import { existsSync, readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { existsSync, openSync, readSync, closeSync, readFileSync, readdirSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { shoot } from "./render.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const SHOTS = process.env.SHOTS || join(ROOT, "store/shots");
-const OUT = join(ROOT, "store/images");
+const OUT = process.env.OUT ? resolve(process.env.OUT) : join(ROOT, "store/images");
+const CHROME = process.env.CHROME_BIN || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const mark = readFileSync(join(ROOT, "assets/mark.svg"), "utf8");
 
 const COPY = JSON.parse(readFileSync(join(ROOT, "store/captions.json"), "utf8"));
+
+export const MAX_SCREENSHOTS = 5;
+export const CROP_LIMIT = 30;
+
+export function planScreens(screens, exists, max = MAX_SCREENSHOTS) {
+  const render = [];
+  const missing = [];
+  const dropped = [];
+  for (const [file, caption] of screens) {
+    if (!exists(file)) missing.push(file);
+    else if (render.length >= max) dropped.push(file);
+    else render.push({ file, caption, out: `screenshot-${render.length + 1}.png` });
+  }
+  return { render, missing, dropped };
+}
+
+export function coverCrop(image, box) {
+  const scale = Math.max(box.width / image.width, box.height / image.height);
+  const side = Math.max(0, Math.round((image.width - box.width / scale) / 2));
+  const bottom = Math.max(0, Math.round(image.height - box.height / scale));
+  return { top: 0, right: side, bottom, left: side };
+}
+
+export function cropWarnings(crop, limit = CROP_LIMIT) {
+  return ["left", "right"].filter((side) => crop[side] > limit).map((side) => ({ side, px: crop[side] }));
+}
+
+export function pngSize(file) {
+  const head = Buffer.alloc(24);
+  const fd = openSync(file, "r");
+  readSync(fd, head, 0, 24, 0);
+  closeSync(fd);
+  if (head.toString("latin1", 1, 4) !== "PNG") throw new Error(`${file} is not a PNG`);
+  return { width: head.readUInt32BE(16), height: head.readUInt32BE(20) };
+}
 
 const BASE_CSS = `
   * { box-sizing: border-box; margin: 0; }
@@ -34,6 +71,29 @@ function screenshotPage(caption, image) {
   </div></body></html>`;
 }
 
+const MEASURE = `<script>const s = document.querySelector(".shot"); document.body.dataset.box = s.clientWidth + "x" + s.clientHeight;</script></body>`;
+
+function measureBox(html, width, height) {
+  const dom = execFileSync(
+    CHROME,
+    [
+      "--headless=new",
+      "--use-mock-keychain",
+      "--password-store=basic",
+      "--disable-gpu",
+      "--hide-scrollbars",
+      "--force-device-scale-factor=1",
+      `--window-size=${width},${height}`,
+      "--dump-dom",
+      `data:text/html;base64,${Buffer.from(html.replace("</body>", MEASURE)).toString("base64")}`,
+    ],
+    { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], timeout: 60000 },
+  );
+  const found = dom.match(/data-box="(\d+)x(\d+)"/);
+  if (!found) throw new Error("could not measure the screenshot box");
+  return { width: Number(found[1]), height: Number(found[2]) };
+}
+
 const BG = pathToFileURL(join(ROOT, "store/art/bg-v1.png")).href;
 
 function tile(width, height, text, o) {
@@ -57,19 +117,57 @@ function tile(width, height, text, o) {
 const SMALL = { pad: 24, textW: 290, icon: 32, name: 22, slogan: 23, sub: 0, gap: 12, bgX: "-150px" };
 const LARGE = { pad: 96, textW: 760, icon: 84, name: 54, slogan: 58, sub: 30, gap: 28, bgX: "right" };
 
-for (const [locale, copy] of Object.entries(COPY)) {
-  if (process.env.ONLY && process.env.ONLY !== locale) continue;
-  if (!process.env.TILES_ONLY) copy.screens.forEach(([file, caption], index) => {
+let warnings = 0;
+function warn(text) {
+  warnings += 1;
+  console.warn(`WARNING ${text}`);
+}
+
+function renderScreens(locale, screens) {
+  const plan = planScreens(screens, (file) => existsSync(join(SHOTS, locale, file)));
+  for (const file of plan.missing) console.log(`skip ${locale}/${file} (no screenshot)`);
+  for (const file of plan.dropped) warn(`${locale}/${file} dropped: the store takes ${MAX_SCREENSHOTS} screenshots`);
+  for (const { file, caption, out } of plan.render) {
     const image = join(SHOTS, locale, file);
-    if (!existsSync(image)) {
-      console.log(`skip ${locale}/${file} (no screenshot yet)`);
-      return;
+    const html = screenshotPage(caption, image);
+    const box = measureBox(html, 1280, 800);
+    const size = pngSize(image);
+    const crop = coverCrop(size, box);
+    const target = join(OUT, locale, out);
+    shoot(html, 1280, 800, target);
+    console.log(`${target} <- ${locale}/${file} ${size.width}x${size.height} in ${box.width}x${box.height}, cut px: left ${crop.left} right ${crop.right} bottom ${crop.bottom}`);
+    const cut = cropWarnings(crop);
+    if (cut.length) {
+      const sides = cut.map(({ side, px }) => `${px} px off the ${side}`).join(", ");
+      warn(`${locale}/${file}: cover crop cuts ${sides} (limit ${CROP_LIMIT}); recapture at ${Math.round((size.height * box.width) / box.height)}x${size.height} or change the caption length`);
     }
-    const out = join(OUT, locale, `screenshot-${index + 1}.png`);
-    shoot(screenshotPage(caption, image), 1280, 800, out);
-    console.log(out);
-  });
-  if (locale !== "en") continue;
-  shoot(tile(440, 280, { slogan: copy.tile }, SMALL), 440, 280, join(OUT, locale, "promo-small-440x280.png"));
-  shoot(tile(1400, 560, { slogan: copy.marquee, sub: copy.marqueeSub }, LARGE), 1400, 560, join(OUT, locale, "promo-marquee-1400x560.png"));
+  }
+  const dir = join(OUT, locale);
+  if (!existsSync(dir)) return;
+  for (const name of readdirSync(dir)) {
+    const n = Number(name.match(/^screenshot-(\d+)\.png$/)?.[1]);
+    if (n > plan.render.length) warn(`${join(dir, name)} is left from an older set (this one has ${plan.render.length}); delete it before upload`);
+  }
+}
+
+function renderTiles(copy) {
+  const small = join(OUT, "en", "promo-small-440x280.png");
+  const marquee = join(OUT, "en", "promo-marquee-1400x560.png");
+  shoot(tile(440, 280, { slogan: copy.tile }, SMALL), 440, 280, small);
+  shoot(tile(1400, 560, { slogan: copy.marquee, sub: copy.marqueeSub }, LARGE), 1400, 560, marquee);
+  console.log(small);
+  console.log(marquee);
+}
+
+const isMain = process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1]);
+
+if (isMain) {
+  const tiles = Boolean(process.env.TILES || process.env.TILES_ONLY);
+  for (const [locale, copy] of Object.entries(COPY)) {
+    if (process.env.ONLY && process.env.ONLY !== locale) continue;
+    if (!process.env.TILES_ONLY) renderScreens(locale, copy.screens);
+    if (locale === "en" && tiles) renderTiles(copy);
+  }
+  if (!tiles) console.log("promo tiles not touched (TILES=1 renders them, TILES_ONLY=1 renders only them)");
+  console.log(`${warnings} warning(s)`);
 }

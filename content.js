@@ -10,12 +10,19 @@
   let waitingVisible = false;
   let lastHref = null;
   let navToken = 0;
+  const QUESTION_WAIT_MS = 3000;
+  let questionTimer = 0;
   let healthTimer = 0;
   let currentVideo = null;
   let pollTimer = 0;
   let heartbeatTimer = 0;
   let shownState = null;
+  let prefilled = null;
+  let landing;
+  let autoplayFlag = false;
+  let endCleanup = null;
   const mountGen = { related: 0, comments: 0 };
+  const LANDING_KEY = "errandLanding";
   const AUTOPLAY_BUTTON = 'button[data-tooltip-target-id="ytp-autonav-toggle-button"]';
   const SHORTS_LINK_ALLOWED = "#description, ytd-text-inline-expander, ytd-comments, ytd-multi-page-menu-renderer, tp-yt-iron-dropdown";
   const COMMENTS_PANEL = L.SELECTORS.commentsPanel;
@@ -50,7 +57,11 @@
     document.removeEventListener("yt-navigate-finish", onNavigate);
     document.removeEventListener("ended", onEnded, true);
     watchObserver?.disconnect();
+    endCleanup?.();
     for (const id of ["er-intent", "er-pill", "er-reveal", "er-comments", "er-end"]) document.getElementById(id)?.remove();
+    root.removeAttribute("data-er-chat");
+    clearTimeout(questionTimer);
+    root.removeAttribute("data-er-question-wait");
     document.addEventListener("yt-navigate-finish", () => {
       root.dataset.erPage = L.pageType(location.pathname);
     });
@@ -91,9 +102,32 @@
     root.toggleAttribute("data-er-no-autoplay", Boolean(settings.stopAutoplay) && !paused);
     if (paused) root.removeAttribute("data-er-autoplay-off");
     root.toggleAttribute("data-er-playlist", inList());
-    root.dataset.erPage = L.pageType(location.pathname);
+    const page = L.pageType(location.pathname);
+    const toHome = page === "home" && root.dataset.erPage !== "home";
+    root.dataset.erPage = page;
+    if (toHome) holdQuestion(); // same task as the attribute: no frame with the box over the old page
     renderPill(paused);
     return { hide, strict, paused };
+  }
+
+  // After a click to "/" YouTube keeps the previous page (video, results, subscriptions) on screen until the home
+  // page arrives (live 2026-11-11: 1.2–1.5 s). The question waits for it to go, by what is on screen rather than
+  // by YouTube's attributes, and for at most QUESTION_WAIT_MS: a YouTube change can bring back the overlap, never
+  // leave the home page without the question.
+  function oldPageShown() {
+    return [...document.querySelectorAll("ytd-page-manager > *")].some(
+      (page) => !page.matches('ytd-browse[page-subtype="home"]') && page.getClientRects().length > 0,
+    );
+  }
+
+  function holdQuestion(since = Date.now()) {
+    clearTimeout(questionTimer);
+    const home = L.pageType(location.pathname) === "home";
+    const waiting = home && oldPageShown() && Date.now() - since < QUESTION_WAIT_MS;
+    const waited = root.hasAttribute("data-er-question-wait");
+    root.toggleAttribute("data-er-question-wait", waiting);
+    if (waiting) questionTimer = setTimeout(() => holdQuestion(since), 50);
+    else if (home && waited) focusIntentBox(true);
   }
 
   function reconcileButtons(state, force = false) {
@@ -147,8 +181,9 @@
     const text = raw.trim();
     if (!text) return;
     const go = () => location.assign(L.searchUrl(text));
+    const ts = L.activeIntent(intent, Date.now()) === text ? intent.ts : Date.now();
     try {
-      chrome.storage.local.set({ intent: { text, ts: Date.now() } }).then(go, go);
+      chrome.storage.local.set({ intent: { text, ts } }).then(go, go);
     } catch {
       go();
     }
@@ -202,7 +237,7 @@
       } catch {}
     }
     let pill = document.getElementById("er-pill");
-    if (!text || root.dataset.erPage === "home" || paused) {
+    if (!text || root.dataset.erPage === "home" || paused || onLanding()) {
       pill?.remove();
       return;
     }
@@ -366,23 +401,52 @@
     });
   }
 
+  function setAutoplayFlag(on) {
+    if (autoplayFlag === on) return;
+    autoplayFlag = on;
+    try {
+      if (on) chrome.storage.local.set({ autoplayOff: true });
+      else chrome.storage.local.remove("autoplayOff");
+    } catch {}
+  }
+
   function stopAutoplay() {
     if (!settings.stopAutoplay || root.dataset.erPage !== "watch" || effective().paused) return;
     waitFor(`${AUTOPLAY_BUTTON}:not([style*="none"])`, (button) => {
+      if (!settings.stopAutoplay || effective().paused) return;
       const toggle = button.querySelector(".ytp-autonav-toggle-button");
-      if (toggle?.getAttribute("aria-checked") === "true") button.click();
+      const clicked = toggle?.getAttribute("aria-checked") === "true";
+      if (clicked) button.click();
       setTimeout(() => {
-        root.toggleAttribute("data-er-autoplay-off", toggle?.getAttribute("aria-checked") === "false");
+        const off = toggle?.getAttribute("aria-checked") === "false";
+        root.toggleAttribute("data-er-autoplay-off", off);
+        if (clicked && off) setAutoplayFlag(true);
+        restoreAutoplay();
       }, 300);
     });
   }
 
+  function restoreAutoplay() {
+    if (settings.stopAutoplay || !autoplayFlag || root.dataset.erPage !== "watch") return;
+    const owed = autoplayFlag;
+    waitFor(`${AUTOPLAY_BUTTON}:not([style*="none"])`, (button) => {
+      if (settings.stopAutoplay || !owed) return;
+      if (button.querySelector(".ytp-autonav-toggle-button")?.getAttribute("aria-checked") !== "false") return;
+      button.click();
+      setTimeout(syncAutoplayOff, 300);
+    });
+  }
+
   function autoplayChecked() {
-    return document.querySelector(`${AUTOPLAY_BUTTON} .ytp-autonav-toggle-button`)?.getAttribute("aria-checked");
+    return document.querySelector(`${AUTOPLAY_BUTTON}:not([style*="none"]) .ytp-autonav-toggle-button`)?.getAttribute("aria-checked");
   }
 
   function syncAutoplayOff() {
-    if (autoplayChecked() === "true") root.removeAttribute("data-er-autoplay-off");
+    if (autoplayChecked() !== "true") return;
+    root.removeAttribute("data-er-autoplay-off");
+    if (root.dataset.erPage !== "watch" || inList()) return;
+    if (settings.stopAutoplay && effective().paused) return;
+    setAutoplayFlag(false);
   }
 
   function cancelUpNext() {
@@ -390,19 +454,36 @@
     document.querySelector(".ytp-autonav-endscreen-upnext-cancel-button")?.click();
   }
 
-  function showEndPrompt(player) {
+  function onLanding() {
+    return Boolean(landing) && landing === currentVideo;
+  }
+
+  function landingTitle() {
+    if (!onLanding()) return null;
+    const title = Array.from((document.querySelector("ytd-watch-metadata h1")?.textContent || "").replace(/\s+/g, " ").trim());
+    return title.length > 80 ? `${title.slice(0, 79).join("").trimEnd()}…` : title.join("") || null;
+  }
+
+  function removeEndPrompt() {
+    endCleanup?.();
     document.getElementById("er-end")?.remove();
-    const text = L.activeIntent(intent, Date.now());
+  }
+
+  function showEndPrompt(player, landed) {
+    removeEndPrompt();
+    const text = landed ? null : L.activeIntent(intent, Date.now());
+    const errand = landed ? null : activeErrandId();
+    const came = landed || text;
     const dismiss = () => {
       const prompt = document.getElementById("er-end");
       const hadFocus = Boolean(prompt?.contains(document.activeElement));
-      prompt?.remove();
+      removeEndPrompt();
       if (hadFocus) player.focus({ preventScroll: true });
     };
     const actions = [
       el(
         "button",
-        { type: "button", class: "er-primary", onclick: () => send({ type: "close-tab", errand: activeErrandId() }) || dismiss() },
+        { type: "button", class: "er-primary", onclick: () => send({ type: "close-tab", errand }) || dismiss() },
         t("endClose"),
       ),
     ];
@@ -410,7 +491,7 @@
       actions.push(el("button", { type: "button", onclick: () => location.assign(L.searchUrl(text)) }, t("endBack")));
     }
     actions.push(el("button", { type: "button", onclick: dismiss }, t("endStay")));
-    const question = text ? t("endQuestionWithIntent", text) : t("endQuestion");
+    const question = came ? t("endQuestionWithIntent", came) : t("endQuestion");
     const onkeydown = (event) => {
       if (event.key !== "Escape") return;
       event.preventDefault();
@@ -418,9 +499,34 @@
       dismiss();
     };
     const prompt = el("div", { id: "er-end", role: "dialog", tabindex: "-1", "aria-label": question, onkeydown }, el("p", {}, question), el("div", { class: "er-actions" }, ...actions));
+    const fit = () => {
+      const bottom = controlBarInset(player);
+      if (bottom === null) prompt.style.removeProperty("--er-end-bottom");
+      else prompt.style.setProperty("--er-end-bottom", `${bottom}px`);
+    };
+    fit();
     const focusable = L.canTakeFocus(document.activeElement, document.body, player);
     player.append(prompt);
     if (focusable) prompt.focus({ preventScroll: true });
+    const refit = () => requestAnimationFrame(() => prompt.isConnected && fit());
+    const resize = new ResizeObserver(refit);
+    resize.observe(player);
+    const bar = player.querySelector(".ytp-chrome-bottom");
+    if (bar) resize.observe(bar);
+    document.addEventListener("fullscreenchange", refit);
+    endCleanup = () => {
+      resize.disconnect();
+      document.removeEventListener("fullscreenchange", refit);
+      endCleanup = null;
+    };
+  }
+
+  function controlBarInset(player) {
+    const bar = player.querySelector(".ytp-chrome-bottom")?.getBoundingClientRect();
+    const box = player.getBoundingClientRect();
+    if (!bar || bar.height <= 0) return null;
+    const inset = Math.ceil(box.bottom - bar.top);
+    return inset > 0 && inset < box.height / 2 ? inset : null;
   }
 
   function activeErrandId() {
@@ -436,11 +542,12 @@
     if (!alive()) return shutdown();
     if (effective().paused) return;
     syncAutoplayOff();
-    const errand = activeErrandId();
+    const landed = landingTitle();
+    const errand = landed ? null : activeErrandId();
     if (errand !== null) send({ type: "errand", kind: "done", id: errand });
     if (!settings.endPrompt || inList()) return;
     setTimeout(cancelUpNext, 300);
-    showEndPrompt(player);
+    showEndPrompt(player, landed);
   }
 
   function reportHealth(page, missing) {
@@ -531,17 +638,55 @@
       return;
     }
     currentVideo = video;
+    root.removeAttribute("data-er-chat");
+    landing = landing === undefined ? L.landingVideo(document.referrer, performance.getEntriesByType("navigation")[0]?.type === "navigate", video, storedLanding()) : landing === video ? landing : null;
+    keepLanding();
     navToken += 1;
     if (redirect()) return;
     const state = apply();
     if (root.dataset.erPage === "watch") watchListPanel();
-    document.getElementById("er-end")?.remove();
+    removeEndPrompt();
     reconcileButtons(state, true);
     root.removeAttribute("data-er-autoplay-off");
     stopAutoplay();
+    restoreAutoplay();
     setTimeout(tagShorts, 1500);
     scheduleHealth();
-    if (root.dataset.erPage === "home") document.querySelector("#er-intent input")?.focus();
+    if (root.dataset.erPage === "home") focusIntentBox();
+  }
+
+  function syncChat() {
+    const height = Math.max(0, ...[...document.querySelectorAll("ytd-live-chat-frame")].map((frame) => frame.getBoundingClientRect().height));
+    root.toggleAttribute("data-er-chat", L.chatShown(root.dataset.erPage, height));
+  }
+
+  function storedLanding() {
+    try {
+      return sessionStorage.getItem(LANDING_KEY);
+    } catch {
+      return null;
+    }
+  }
+
+  function keepLanding() {
+    try {
+      if (landing) sessionStorage.setItem(LANDING_KEY, landing);
+      else sessionStorage.removeItem(LANDING_KEY);
+    } catch {}
+  }
+
+  function focusIntentBox(late = false) {
+    const input = document.querySelector("#er-intent input");
+    if (!input) return;
+    const text = L.activeIntent(intent, Date.now());
+    if (text) input.value = text;
+    else if (prefilled !== null && input.value === prefilled) input.value = "";
+    prefilled = text;
+    if (root.hasAttribute("data-er-question-wait")) return; // holdQuestion focuses it once the old page is gone
+    // Shown late: don't take the cursor from a field the person has already started typing in.
+    if (late && document.activeElement !== input && document.activeElement?.matches("input, textarea, [contenteditable]:not([contenteditable='false'])")) return;
+    input.focus();
+    input.select();
   }
 
   function whenBody(callback) {
@@ -555,9 +700,7 @@
   }
 
   function onPlay(event) {
-    if (event.target instanceof HTMLVideoElement && event.target.classList.contains("html5-main-video")) {
-      document.getElementById("er-end")?.remove();
-    }
+    if (event.target instanceof HTMLVideoElement && event.target.classList.contains("html5-main-video")) removeEndPrompt();
   }
 
   function scheduleResume() {
@@ -572,8 +715,9 @@
   }
 
   function load() {
-    return chrome.storage.local.get(["settings", "intent", "pausedUntil"]).then((data) => {
+    return chrome.storage.local.get(["settings", "intent", "pausedUntil", "autoplayOff"]).then((data) => {
       settings = L.mergeSettings(data.settings);
+      autoplayFlag = data.autoplayOff === true;
       intent = data.intent ?? null;
       pausedUntil = data.pausedUntil ?? null;
       scheduleResume();
@@ -596,10 +740,14 @@
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area !== "local") return;
     if (changes.settings) {
+      const wasStopping = L.mergeSettings(changes.settings.oldValue).stopAutoplay;
       settings = L.mergeSettings(changes.settings.newValue);
       update();
+      if (settings.stopAutoplay && !wasStopping) stopAutoplay();
+      restoreAutoplay();
       scheduleHealth();
     }
+    if (changes.autoplayOff) autoplayFlag = changes.autoplayOff.newValue === true;
     if (changes.intent) {
       intent = changes.intent.newValue ?? null;
       renderPill();
@@ -625,6 +773,7 @@
       syncAutoplayOff();
     }
     tagShorts();
+    syncChat();
   }, 1000);
 
   window.addEventListener("pageshow", (event) => {

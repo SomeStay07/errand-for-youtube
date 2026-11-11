@@ -11,19 +11,19 @@ An alternative to Unhook, UnTrap and Remove YouTube Suggestions ([comparison](ht
 ## What it does
 
 - Home shows one question, "What are you here for?", instead of the feed. It can also open Subscriptions, Watch later or YouTube's feed.
-- Shorts are hidden on home, search, subscriptions, channel pages and the sidebar. Their links open in the normal player, or are blocked.
+- Shorts are hidden on home, search, subscriptions, channel pages and the sidebar. Their links open as normal videos with no endless scrolling, or are blocked. Playables, YouTube's games, are hidden on home and in the sidebar.
 - Video pages have no recommendations column. "Show recommendations" reveals it after 10 seconds. Comments are behind a button.
-- At the end of a video the next one doesn't start by itself, and the end screen, end cards and fullscreen "More videos" grid are hidden. Errand asks "Got what you came for?" and offers to close the tab.
+- At the end of a video the next one doesn't start by itself, and the end screen, end cards and fullscreen "More videos" grid are hidden. Errand asks "Got what you came for?" and offers to close the tab. The menu can also skip the question, or leave autoplay to YouTube.
 - With the default look, Mix tiles and empty-search suggestions are hidden too. Playlists and Mixes you open keep playing. Optional: live chat, the notification bell, view, like and subscriber counts, dimmed thumbnails.
 - "Just hide Shorts" on install hides only Shorts and leaves the rest of YouTube as it is.
 - Strict mode runs on a schedule and removes the "show" buttons during the hours you pick. Turning it off takes a 10-second wait, and on a schedule it skips only the current hours.
-- A 7-day count of errands done and of tabs closed with Close tab, stored only in your browser.
+- A 7-day count of errands done, stored only in your browser.
 - "Pause 15 min" for when you need the feed for a moment; it turns itself back on. Strict mode has no pause.
-- Errand checks home, search, subscriptions, channel and video pages for Shorts that slipped through. On home, search and video pages it also checks that it still finds what it hides. If either check fails, the icon shows "!". Fixes go into the [breakage log](https://somestay07.github.io/errand-for-youtube/breakage/).
+- If a YouTube change breaks Errand and its checks catch it, the icon shows "!" and the menu says what stopped working. Errand checks home, search, subscriptions, channel and video pages for Shorts that slipped through. On home, search and video pages it also looks for six parts it hides or changes: the home feed, search results, recommendations, comments, the autoplay button and the end screen. It skips any of these you've left as YouTube shows them. Fixes are listed on [Known breakages and fixes](https://somestay07.github.io/errand-for-youtube/breakage/).
 
 ## Privacy
 
-Errand makes no network requests and needs no account. The one exception is "Report a problem": it opens a Google Form whose link carries a few details about the problem (see PRIVACY.md). Permissions: `www.youtube.com` (to hide elements) and `storage` (settings). See [PRIVACY.md](PRIVACY.md).
+Errand makes no network requests and needs no account. The one exception is "Report a problem": it opens a Google Form whose link carries a few details about the problem (see PRIVACY.md). Permissions: `www.youtube.com` (to hide elements, and to reload the YouTube tabs you already had open when you press the button on the welcome page) and `storage` (settings). See [PRIVACY.md](PRIVACY.md).
 
 ## Install from source
 

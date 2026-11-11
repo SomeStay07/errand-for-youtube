@@ -48,6 +48,17 @@ html:not([data-er-show-related]):not([data-er-reveal]) :is(ytd-watch-flexy, ytd-
   display: none !important;
 }
 
+html[data-er-strict] ytd-watch-flexy[is-two-columns_]:has(> #columns > #secondary > #secondary-inner > #related):not([theater], [fullscreen], [split-scroll], [show-fixed-side-menu], [playlist]):not(:has(> #columns > #secondary > #secondary-inner > :not(#panels, #chat-container, #playlist[hidden], #inline-panels:is([hidden], :empty), #persistent-panel-container:empty, #donation-shelf:empty, #related), > #columns > #secondary > #secondary-inner > #panels > [visibility="ENGAGEMENT_PANEL_VISIBILITY_EXPANDED"])):is(html[data-er-hide-chat] *, :not(:has(> #columns > #secondary > #secondary-inner > #chat-container > ytd-live-chat-frame))) {
+  & #secondary {
+    display: none !important;
+  }
+
+  & #columns {
+    box-sizing: border-box !important;
+    padding-inline: calc(var(--ytd-watch-flexy-sidebar-width, 402px) / 2 + 8px) !important;
+  }
+}
+
 html:not([data-er-show-related]) ytd-search ytd-item-section-renderer > #contents > :is(ytd-shelf-renderer, ytd-horizontal-card-list-renderer) {
   display: none !important;
 }
@@ -133,7 +144,8 @@ html {
   --er-chip: rgba(0, 0, 0, 0.05);
 }
 
-html[dark] {
+html[dark],
+html[data-darkreader-scheme="dark"]:not([dark]) {
   --er-fg: #f1f1f1;
   --er-muted: #aaaaaa;
   --er-line: rgba(255, 255, 255, 0.24);
@@ -146,7 +158,8 @@ html[dark] {
   display: none;
 }
 
-html[data-er-page="home"]:not([data-er-show-home]) #er-intent {
+/* data-er-question-wait: the previous page is still on screen after a click to "/" (content.js holdQuestion). */
+html[data-er-page="home"]:not([data-er-show-home]):not([data-er-question-wait]) #er-intent {
   position: fixed;
   inset: 56px 0 0 0;
   z-index: 1000;
@@ -255,7 +268,20 @@ html[data-er-page="home"]:not([data-er-show-home]) #er-intent {
 }
 
 html[data-er-page="watch"] #er-pill {
+  left: auto;
+  right: 16px;
   bottom: 8px;
+}
+
+html[data-er-page="watch"][data-er-chat] #er-pill,
+html[data-er-page="watch"] body[dir="rtl"] #er-pill {
+  right: auto;
+  left: 16px;
+}
+
+html[data-er-page="watch"][data-er-chat] body[dir="rtl"] #er-pill {
+  left: auto;
+  right: 16px;
 }
 
 #er-pill a:hover,
@@ -276,6 +302,10 @@ html[data-er-page="watch"] #er-pill {
   cursor: pointer;
   border: 1px solid transparent;
   border-radius: 999px;
+}
+
+html[dark] #er-pill {
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14), 0 2px 10px rgba(0, 0, 0, 0.5);
 }
 
 @media (forced-colors: active) {
@@ -312,7 +342,7 @@ html[data-er-page="watch"] #er-pill {
 
 #er-end {
   position: absolute;
-  inset: 0;
+  inset: 0 0 var(--er-end-bottom, 60px) 0;
   z-index: 100;
   display: flex;
   flex-direction: column;

@@ -104,26 +104,35 @@ const autoplay = await page.evaluate((sel) => {
   return { button: Boolean(button), checked: button?.querySelector(".ytp-autonav-toggle-button")?.getAttribute("aria-checked") ?? null };
 }, HEALTH.autoplay);
 check("watch: autoplay toggle present and off", playable ? autoplay.button && autoplay.checked === "false" : null, playable ? autoplay : "YouTube did not serve the video to the automated browser; check in Timur's Chrome");
-if (playable) {
-  await page.evaluate(() => {
+const endPage = await context.newPage();
+await endPage.goto("https://www.youtube.com/watch?v=dQw4w9WgXcQ", { waitUntil: "domcontentloaded" });
+await consent(endPage);
+const { ok: endPlayable } = await until(() => endPage.evaluate(() => Number.isFinite(document.querySelector("video.html5-main-video")?.duration) && !document.getElementById("movie_player")?.classList.contains("ad-showing")), Boolean, 20000, 500);
+if (endPlayable) {
+  await endPage.evaluate(() => {
     const video = document.querySelector("video.html5-main-video");
+    window.__qaEnded = false;
+    video.addEventListener("ended", () => (window.__qaEnded = true), { once: true });
     video.muted = true;
     video.currentTime = Math.max(0, video.duration - 2);
     video.play();
   });
-  await page.waitForSelector("#er-end", { timeout: 20000 }).catch(() => {});
+  const { ok: ended } = await until(() => endPage.evaluate(() => window.__qaEnded === true || document.getElementById("movie_player")?.getPlayerState?.() === 0), Boolean, 25000, 250);
   await sleep(1500);
-  const end = await page.evaluate((sel) => {
+  const end = await endPage.evaluate((sel) => {
     const video = document.querySelector("video.html5-main-video");
+    const player = document.getElementById("movie_player");
     const screens = [...document.querySelectorAll(sel)];
-    return { reached: Boolean(video) && (video.ended || video.currentTime >= video.duration - 3), endscreen: screens.length, endscreenVisible: screens.some((n) => n.getClientRects().length > 0 && getComputedStyle(n).visibility !== "hidden" && getComputedStyle(n).display !== "none") };
+    return { playerState: player?.getPlayerState?.() ?? null, readyState: video?.readyState ?? null, currentTime: video?.currentTime, duration: video?.duration, ad: Boolean(player?.classList.contains("ad-showing")), endscreen: screens.length, endscreenVisible: screens.some((n) => n.getClientRects().length > 0 && getComputedStyle(n).visibility !== "hidden" && getComputedStyle(n).display !== "none") };
   }, HEALTH.endscreen);
-  await page.screenshot({ path: join(SHOTS, "4-end.png") });
-  check("end: prompt visible", end.reached ? await page.locator("#er-end").isVisible() : null, end);
-  check("end: endscreen present and hidden", end.reached ? end.endscreen > 0 && !end.endscreenVisible : null, end);
+  await endPage.screenshot({ path: join(SHOTS, "4-end.png") });
+  const why = { ...end, why: "the video did not fire 'ended' within 25 s (stalled seek or ad); check in Timur's Chrome" };
+  check("end: prompt visible", ended && !end.ad ? await endPage.locator("#er-end").isVisible() : null, ended ? end : why);
+  check("end: endscreen present and hidden", ended && !end.ad ? end.endscreen > 0 && !end.endscreenVisible : null, ended ? end : why);
 } else {
-  check("end: prompt and hidden endscreen", null, "needs playback; check in Timur's Chrome");
+  check("end: prompt and hidden endscreen", null, "YouTube did not serve dQw4w9WgXcQ without an ad to the automated browser; check in Timur's Chrome");
 }
+await endPage.close();
 
 if (shortsId) {
   const shortsPage = await context.newPage();

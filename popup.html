@@ -8,10 +8,9 @@
 <body>
   <header>
     <img src="icons/icon-48.png" alt="" width="28" height="28">
-    <div>
-      <h1 data-i18n="brandName"></h1>
-      <p id="status" aria-live="polite"></p>
-    </div>
+    <h1 class="sr-only" data-i18n="brandName"></h1>
+    <p id="status" aria-live="polite" tabindex="-1"></p>
+    <p id="health"></p>
   </header>
 
   <div id="pause" hidden>
@@ -19,8 +18,6 @@
   </div>
   <button type="button" id="strictOff" hidden></button>
   <p id="announce" class="sr-only" aria-live="polite"></p>
-
-  <p id="health"></p>
 
   <section>
     <label class="row"><span data-i18n="optHomeTarget"></span>
@@ -47,8 +44,13 @@
   <section>
     <h2 data-i18n="sectionHide"></h2>
     <div id="hide"></div>
-    <label class="row"><span data-i18n="optAutoplay"></span><input type="checkbox" id="stopAutoplay"></label>
-    <label class="row"><span data-i18n="optEndPrompt"></span><input type="checkbox" id="endPrompt"></label>
+    <label class="row"><span data-i18n="optEndMode"></span>
+      <select id="endMode">
+        <option value="ask" data-i18n="endModeAsk"></option>
+        <option value="stop" data-i18n="endModeStop"></option>
+        <option value="youtube" data-i18n="endModeYoutube"></option>
+      </select>
+    </label>
     <details>
       <summary data-i18n="sectionMore"></summary>
       <div id="more"></div>
@@ -78,16 +80,13 @@
     </div>
   </section>
 
-  <section id="week" hidden>
-    <h2 data-i18n="sectionWeek"></h2>
-    <p id="summary"></p>
-    <p class="hint" id="weekHint" data-i18n="errandsHint"></p>
-  </section>
-
-  <section class="links">
-    <a id="rate" target="_blank" rel="noopener" data-i18n="rateErrand"></a>
-    <a id="copyLink" aria-live="polite" data-i18n="copyLink"></a>
-  </section>
+  <footer>
+    <p id="week" class="muted" hidden></p>
+    <div class="links">
+      <a id="rate" target="_blank" rel="noopener" data-i18n="rateErrand"></a>
+      <a id="copyLink" aria-live="polite" data-i18n="copyLink"></a>
+    </div>
+  </footer>
 
   <script src="lib.js"></script>
   <script src="popup.js"></script>

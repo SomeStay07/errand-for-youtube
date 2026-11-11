@@ -127,6 +127,10 @@ chrome.runtime.onInstalled.addListener((details) => {
   if (details.reason === "update") {
     const note = L.updateNote(details.previousVersion, chrome.runtime.getManifest().version);
     if (note) chrome.storage.local.set({ updateNote: note });
+    enqueue(async () => {
+      const { settings } = await chrome.storage.local.get("settings");
+      if (L.autoplayOffOnUpdate(details.previousVersion, settings)) await chrome.storage.local.set({ autoplayOff: true });
+    });
   }
   enqueue(syncPauseBadge);
   enqueue(startPendingPause);
@@ -192,9 +196,8 @@ chrome.tabs.onRemoved.addListener((tabId) => {
   enqueue(() => dropHealth(tabId));
 });
 
-chrome.tabs.onUpdated.addListener((tabId, info, tab) => {
+chrome.tabs.onUpdated.addListener((tabId, info) => {
   if (info.status !== "loading") return;
-  if (/^https:\/\/www\.youtube\.com\//.test(info.url ?? tab.url ?? "")) return;
   enqueue(() => dropHealth(tabId));
 });
 

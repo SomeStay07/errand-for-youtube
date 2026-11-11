@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Novedades de Errand</title>
-  <meta name="description" content="Los cambios que vas a notar, versión a versión. Si un cambio de YouTube rompe algo de Errand, el arreglo queda anotado en el Registro de fallos.">
+  <meta name="description" content="Los cambios que vas a notar, versión a versión. Si un cambio de YouTube rompe algo de Errand, el arreglo queda anotado en la página Fallos conocidos y arreglos.">
   <link rel="canonical" href="https://somestay07.github.io/errand-for-youtube/es/changes/">
   <link rel="alternate" hreflang="en" href="https://somestay07.github.io/errand-for-youtube/changes/">
   <link rel="alternate" hreflang="ru" href="https://somestay07.github.io/errand-for-youtube/ru/changes/">
@@ -23,7 +23,33 @@
   <main>
     <section class="hero">
       <h1>Novedades de Errand</h1>
-      <p class="lead">Los cambios que vas a notar, versión a versión. Si un cambio de YouTube rompe algo de Errand, el arreglo queda anotado en el <a href="../../breakage/">Registro de fallos</a> (en inglés).</p>
+      <p class="lead">Los cambios que vas a notar, versión a versión. Si un cambio de YouTube rompe algo de Errand, el arreglo queda anotado en la página <a href="../../breakage/">Fallos conocidos y arreglos</a> (en inglés).</p>
+    </section>
+    <section id="v0.4">
+      <h2>0.4.0</h2>
+      <ul>
+        <li>En el menú, dos casillas pasan a ser una sola opción: "Al final del video". "Preguntar si lo encontré" viene por defecto: la reproducción automática sigue desactivada y Errand te pregunta si encontraste lo que buscabas. "Solo detener" también deja la reproducción automática desactivada, pero no pregunta nada. Con "Reproducción automática", decide el interruptor de YouTube y Errand no pregunta nada.</li>
+        <li>Si Errand había apagado el interruptor de reproducción automática de YouTube, al elegir "Reproducción automática" lo vuelve a activar. Lo hace enseguida si hay una pestaña con un video abierto o, si no, en el siguiente video que abras.</li>
+        <li>Si habías vuelto a activar la reproducción automática pero dejaste la pregunta del final, la pregunta quedaba encima del siguiente video mientras este empezaba igual. Ahora Errand cambia esa combinación a "Reproducción automática": funciona como antes y la pregunta desaparece. Para recuperarla, elige "Preguntar si lo encontré": así la reproducción automática vuelve a quedar desactivada.</li>
+        <li>Si abres un video desde un enlace de fuera de YouTube, por ejemplo de un chat o de la página de un curso, la pregunta del final nombra ese video. Pasa también si escribiste lo que buscabas en otra pestaña. No cuenta como recado, porque no lo escribiste tú.</li>
+        <li>Si vuelves a Inicio en las 3 horas siguientes a escribir lo que buscabas, el cuadro lo muestra ya seleccionado. Con Enter vuelves a tus resultados, y si escribes otra cosa, lo reemplazas. La × de la etiqueta "Buscas" lo borra.</li>
+        <li>Las opciones de Shorts ahora dicen qué pasa: "Ocultos, como videos", "Ocultos, no se abren" y "Visibles". Funcionan igual que antes.</li>
+        <li>Arriba del menú ahora se ve en letra más grande si Errand está activo, en pausa o en modo estricto. Si hoy el modo estricto empieza más tarde, la hora aparece junto a "Errand está activo".</li>
+        <li>Cuando un cambio de YouTube rompe algo, el estado dice "algo falló" y el menú muestra una nota breve: qué dejó de funcionar, "Informar" y "Fallos conocidos y arreglos". Antes era un bloque de texto en rojo.</li>
+        <li>El recuento de 7 días es una sola línea al pie del menú: "Recados hechos en los últimos 7 días". El número de pestañas cerradas ya no aparece.</li>
+        <li>La petición de valorar Errand en la tienda aparece ahora en la nota de arriba del menú, así que ya no ves dos enlaces "Valorar Errand" a la vez.</li>
+        <li>En modo estricto, una página de video con la columna derecha vacía se centra, sin una franja vacía a la derecha. El reproductor mantiene su tamaño. El modo cine y las listas de reproducción se ven como antes.</li>
+        <li>Justo después de instalar Errand, la página de bienvenida tiene un botón que recarga las pestañas de YouTube que ya tenías abiertas, para que Errand empiece a funcionar en ellas. No se recarga nada hasta que haces clic. Para encontrar esas pestañas, Errand lee las direcciones de las pestañas abiertas de www.youtube.com. No las guarda ni las envía.</li>
+        <li>"Elegir otro aspecto", en el menú, abre la selección sin los pasos de la primera vez.</li>
+        <li>La ayuda bajo la pregunta de Inicio ahora indica también el último paso: Errand y luego "Elegir otro aspecto".</li>
+        <li>La ayuda del modo estricto dice que, mientras está activo, desactivarlo tarda 10 segundos.</li>
+        <li>Arreglos menores:
+          <ul>
+            <li>La pregunta del final del video ya no tapa la barra de controles del reproductor.</li>
+            <li>Con el tema oscuro de YouTube, la etiqueta "Buscas" ya no se confunde con el fondo.</li>
+          </ul>
+        </li>
+      </ul>
     </section>
     <section id="v0.3">
       <h2>0.3.0</h2>
@@ -66,11 +92,11 @@
         <li>El menú muestra cuántos recados hiciste en los últimos 7 días.</li>
         <li>En Suscripciones ya no aparece la fila de videos más relevantes cuando el feed está oculto.</li>
         <li>Arreglado un "!" falso en el icono en páginas de video normales. Ahora el "!" se quita solo en cuanto la página vuelve a verse bien.</li>
-        <li>El menú enlaza al Registro de fallos, una página pública.</li>
+        <li>El menú enlaza a una página pública de fallos conocidos y arreglos.</li>
         <li>La espera antes de mostrar las recomendaciones ya no pide confirmación.</li>
       </ul>
     </section>
   </main>
-  <footer><a href="../../">Errand</a> · <a href="https://github.com/SomeStay07/errand-for-youtube">GitHub</a> · <a href="https://github.com/SomeStay07/errand-for-youtube/issues">Informar de un problema</a> · <a href="../../breakage/">Registro de fallos (en inglés)</a></footer>
+  <footer><a href="../../">Errand</a> · <a href="https://github.com/SomeStay07/errand-for-youtube">GitHub</a> · <a href="https://github.com/SomeStay07/errand-for-youtube/issues">Informar de un problema</a> · <a href="../../breakage/">Fallos conocidos y arreglos (en inglés)</a></footer>
 </body>
 </html>

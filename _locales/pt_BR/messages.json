@@ -52,7 +52,7 @@
     "message": "Acabou. Achou o que veio buscar?"
   },
   "endQuestionWithIntent": {
-    "message": "Você veio ver \"$TEXT$\". Achou?",
+    "message": "Você veio por \"$TEXT$\". Conseguiu?",
     "placeholders": {
       "text": {
         "content": "$1"
@@ -82,14 +82,22 @@
       }
     }
   },
-  "sectionWeek": {
-    "message": "Últimos 7 dias"
+  "statusStrictLater": {
+    "message": "O Errand está ativo · modo rígido às $TIME$",
+    "placeholders": {
+      "time": {
+        "content": "$1"
+      }
+    }
+  },
+  "statusBroken": {
+    "message": "O Errand está ativo · algo falhou"
   },
   "healthOk": {
     "message": "Nenhum problema encontrado nesta página"
   },
   "healthBroken": {
-    "message": "Parece que o YouTube mudou alguma coisa. O Errand não está funcionando em: $NAMES$. Isso pode durar até a próxima atualização do Errand.",
+    "message": "Parece que o YouTube mudou alguma coisa. O Errand não está funcionando em: $NAMES$.",
     "placeholders": {
       "names": {
         "content": "$1"
@@ -106,7 +114,7 @@
     "message": "comentários"
   },
   "healthAutoplay": {
-    "message": "botão de reprodução automática"
+    "message": "parar a reprodução automática"
   },
   "healthHome": {
     "message": "Início"
@@ -126,23 +134,29 @@
   "hideComments": {
     "message": "Ocultar comentários"
   },
+  "optEndMode": {
+    "message": "No fim do vídeo"
+  },
+  "endModeAsk": {
+    "message": "Perguntar se achei"
+  },
+  "endModeStop": {
+    "message": "Só parar"
+  },
+  "endModeYoutube": {
+    "message": "Reprodução automática"
+  },
   "hideMetrics": {
     "message": "Ocultar visualizações, curtidas e inscritos"
   },
   "hideThumbs": {
     "message": "Desbotar miniaturas até passar o mouse"
   },
-  "optAutoplay": {
-    "message": "Desativar reprodução automática"
-  },
-  "optEndPrompt": {
-    "message": "Perguntar quando o vídeo acabar"
-  },
   "sectionStrict": {
     "message": "Modo rígido"
   },
   "strictHint": {
-    "message": "Oculta o feed, os Shorts, as recomendações e os comentários, sem botões para mostrá-los."
+    "message": "Oculta o feed, os Shorts, as recomendações e os comentários, sem botões para mostrá-los. Com ele ativo, desligar leva 10 segundos."
   },
   "strictWhen": {
     "message": "Quando"
@@ -184,10 +198,10 @@
     "message": "Shorts"
   },
   "shortsWatch": {
-    "message": "Abrir no player normal"
+    "message": "Ocultos, como vídeos"
   },
   "shortsBlock": {
-    "message": "Bloquear"
+    "message": "Ocultos, não abrem"
   },
   "exportSettings": {
     "message": "Exportar"
@@ -205,7 +219,7 @@
     "message": "Feed do YouTube"
   },
   "shortsShow": {
-    "message": "Mostrar"
+    "message": "Visíveis"
   },
   "sectionMore": {
     "message": "Mais"
@@ -249,6 +263,9 @@
   "welcomeChanges": {
     "message": "O que muda no YouTube"
   },
+  "welcomeCustom": {
+    "message": "Nenhuma opção bate com suas configurações. Ao escolher uma, Início, Shorts e Página do vídeo mudam; o modo rígido e \"Mais\" ficam como estão."
+  },
   "welcomeAsk1": {
     "message": "O Início pergunta o que você veio ver, no lugar do feed."
   },
@@ -277,18 +294,12 @@
     "message": "Fixe o Errand pelo ícone de quebra-cabeça na barra de ferramentas. As configurações e \"Relatar um problema\" ficam lá."
   },
   "errandsSummary": {
-    "message": "Vídeos concluídos: $DONE$ · abas fechadas: $CLOSED$",
+    "message": "Vídeos concluídos nos últimos 7 dias: $DONE$",
     "placeholders": {
       "done": {
         "content": "$1"
-      },
-      "closed": {
-        "content": "$2"
       }
     }
-  },
-  "errandsHint": {
-    "message": "Vídeos concluídos: o vídeo acabou depois de você digitar o que veio ver. Abas fechadas: depois você clicou em \"Fechar aba\"."
   },
   "pauseButton": {
     "message": "Pausar 15 min"
@@ -313,10 +324,10 @@
     "message": "Ativar de novo"
   },
   "breakageLink": {
-    "message": "Registro de falhas"
+    "message": "Falhas conhecidas e correções"
   },
   "intentFooter": {
-    "message": "Esta pergunta é do Errand. Para mudar, clique no ícone de quebra-cabeça na barra de ferramentas e em Errand."
+    "message": "Esta pergunta é do Errand. Para mudar, clique no ícone de quebra-cabeça na barra de ferramentas, depois em Errand e em \"Escolher outro visual\"."
   },
   "lookAgain": {
     "message": "Escolher outro visual"
@@ -361,7 +372,19 @@
     "message": "Indisponível no modo rígido"
   },
   "welcomeReloadOpen": {
-    "message": "Recarregue as abas do YouTube já abertas."
+    "message": "Recarregue as abas do YouTube já abertas para o Errand funcionar nelas."
+  },
+  "welcomeReloadTabs": {
+    "message": "Recarregar as abas do YouTube ($COUNT$) para o Errand funcionar nelas",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "welcomeReloadDone": {
+    "message": "Pronto"
   },
   "noteUpdated": {
     "message": "Errand atualizado para a versão $VERSION$.",
@@ -389,13 +412,13 @@
     }
   },
   "intentFooterOpera": {
-    "message": "Esta pergunta é do Errand. Para mudar, clique no ícone de extensões (um cubo) e em Errand."
+    "message": "Esta pergunta é do Errand. Para mudar, clique no ícone de extensões (um cubo), depois em Errand e em \"Escolher outro visual\"."
   },
   "intentFooterYandex": {
-    "message": "Esta pergunta é do Errand. Para mudar, clique no ícone do Errand à direita da barra de endereço."
+    "message": "Esta pergunta é do Errand. Para mudar, clique no ícone do Errand à direita da barra de endereço e depois em \"Escolher outro visual\"."
   },
   "intentFooterAny": {
-    "message": "Esta pergunta é do Errand. Para mudar, abra o Errand no menu de extensões do navegador."
+    "message": "Esta pergunta é do Errand. Para mudar, abra o Errand no menu de extensões do navegador e clique em \"Escolher outro visual\"."
   },
   "welcomePinOpera": {
     "message": "Fixe o Errand pelo ícone de extensões (um cubo). As configurações e \"Relatar um problema\" ficam lá."

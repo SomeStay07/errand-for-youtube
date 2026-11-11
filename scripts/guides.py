@@ -26,11 +26,11 @@ www.youtube.com##.ytp-fullscreen-grid"""
 TEXT = {
     "en": {
         "lang": "en", "home": "../", "cta": "Add to Chrome", "free": "Free and open source, no account needed. Errand makes no network requests.",
-        "updated": "Updated November 2026", "guides": "Guides", "faq": "Questions", "report": "Open an issue", "translate": "Help translate", "breakage": "Breakage log",
+        "updated": "Updated November 2026", "guides": "Guides", "faq": "Questions", "report": "Open an issue", "translate": "Help translate", "breakage": "Known breakages and fixes",
     },
     "ru": {
         "lang": "ru", "home": "../", "cta": "Установить в Chrome", "free": "Бесплатно, код открыт, аккаунт не нужен. Errand не делает запросов в сеть.",
-        "updated": "Обновлено в ноябре 2026", "guides": "Инструкции", "faq": "Вопросы", "report": "Написать на GitHub", "translate": "Помочь с переводом", "breakage": "Журнал поломок (англ.)",
+        "updated": "Обновлено в ноябре 2026", "guides": "Инструкции", "faq": "Вопросы", "report": "Написать на GitHub", "translate": "Помочь с переводом", "breakage": "Известные поломки и починки (англ.)",
     },
 }
 
@@ -64,7 +64,7 @@ PAGES = [
 <p>These rules match YouTube's layout as of November 2026. When YouTube renames these page elements, filters stop working without telling you, and you have to update them yourself.</p>
 
 <h2>Option 2: an extension</h2>
-<p><a href="../">Errand</a> hides Shorts on the home page, in search, in subscriptions, on channel pages and in the sidebar. Links to Shorts open as normal videos with regular controls, or can be blocked completely. On home, search, subscriptions, channel and video pages it checks that no Shorts slipped through. If some did, its icon shows "!".</p>
+<p><a href="../">Errand</a> hides Shorts on the home page, in search, in subscriptions, on channel pages and in the sidebar. Links to Shorts open as normal videos with regular controls and no endless scrolling to the next one, or can be blocked completely. Playables, YouTube's games, are hidden on the home page and in the sidebar too. On home, search, subscriptions, channel and video pages it checks that no Shorts slipped through. If some did, its icon shows "!".</p>
 <p>If Shorts are all you want gone, pick "Just hide Shorts" when you install. The feed, recommendations, comments and the end screen stay the way YouTube shows them.</p>
 <p class="cta"><a class="button primary" href="{STORE['chrome']}">Add to Chrome</a></p>
 <p>Other extensions that hide Shorts: Unhook, UnTrap, Remove YouTube Suggestions, Control Panel for YouTube. See the <a href="../alternatives/">comparison</a>. The end of a video has its own guide: <a href="../hide-youtube-end-screen/">how to hide the YouTube end screen</a>.</p>
@@ -124,7 +124,7 @@ PAGES = [
 <table>
 <thead><tr><th>Extension</th><th>Price</th><th>Source code</th><th>Browsers</th><th>Last update</th><th>Best at</th></tr></thead>
 <tbody>
-<tr><td><a href="../">Errand</a></td><td>Free</td><td>Open, GPL-3.0</td><td>Chrome</td><td>November 2026, in the Chrome Web Store</td><td>Ending the visit: it asks what you came for and offers to close the tab. Shows "!" when a YouTube change breaks something Errand hides</td></tr>
+<tr><td><a href="../">Errand</a></td><td>Free</td><td>Open, GPL-3.0</td><td>Chrome</td><td>November 2026, in the Chrome Web Store</td><td>Ending the visit: it asks what you came for and offers to close the tab. Shows "!" if Shorts slip through or it can't find a part it checks after a YouTube change</td></tr>
 <tr><td>Unhook</td><td>Free</td><td>Closed</td><td>Chrome, Firefox, Edge</td><td>March 2026 (Chrome), April 2026 (Firefox)</td><td>Simple on/off switches for many page parts</td></tr>
 <tr><td>UnTrap</td><td>Free core features, paid upgrade</td><td>Closed</td><td>Chrome, Firefox, Edge, Safari (also iPhone and iPad)</td><td>October 2026</td><td>A very long list of settings, content filters, AI video summaries</td></tr>
 <tr><td>Remove YouTube Suggestions</td><td>Free core features, premium for a few dollars a month</td><td>Open, MPL-2.0</td><td>Chrome, Firefox</td><td>October 2026</td><td>Many options, including a schedule and a 10-second timer before settings change</td></tr>
@@ -143,10 +143,10 @@ PAGES = [
 </ul>
 
 <h2>Coming from Unhook</h2>
-<p>Most of Unhook's main switches have a match in Errand: the home feed, recommendations, Shorts, comments, the end screen and end cards, Mixes, live chat, the bell and autoplay. Errand starts from three presets instead of a list of switches, and the menu lets you change single parts later. Unhook can also hide things Errand doesn't touch, such as the video description or the top header. Settings don't carry over, so turn Unhook off while you try Errand.</p>
+<p>Most of Unhook's main switches have a match in Errand: the home feed, recommendations, Shorts, comments, the end screen and end cards, Mixes, live chat, the bell and autoplay. Errand starts from three presets instead of a list of switches. The default one hides the home feed, recommendations, comments and the end screen, stops autoplay, and keeps search and your subscriptions. "Subscriptions first" does the same but opens your subscriptions in place of home. "Just hide Shorts" leaves all of that as YouTube has it. The menu lets you change single parts later. Unhook can also hide things Errand doesn't touch, such as the video description or the top header. Settings don't carry over, so turn Unhook off while you try Errand.</p>
 
 <h2>Why Errand exists</h2>
-<p>Across about 4,000 reviews of extensions like these, the most common reason for a one-star rating was "stopped working after a YouTube update". Errand checks home, search, subscriptions, channel and video pages for Shorts that slipped through. On home, search and video pages it also checks that it still finds what it hides. If either check fails, its icon shows "!". Each breakage I learn about goes into the <a href="../breakage/">breakage log</a> with the dates it was found, fixed and live in the Chrome Web Store. Errand doesn't block requests or touch ads, so it's unlikely to set off YouTube's ad-blocker warning.</p>
+<p>Of about 4,000 Firefox Add-ons reviews of extensions like these, 545 gave one or two stars, and 55% of those said the extension stopped working after a YouTube change. If Errand notices that, its icon shows "!" and the menu says what stopped working. It checks home, search, subscriptions, channel and video pages for Shorts that slipped through. On home, search and video pages it also looks for six parts it hides or changes: the home feed, search results, recommendations, comments, the autoplay button and the end screen. It skips any of these you've left as YouTube shows them. Each breakage I learn about goes on the <a href="../breakage/">Known breakages and fixes</a> page with the dates it was found, fixed and live in the Chrome Web Store. Errand doesn't block requests or touch ads, so it's unlikely to set off YouTube's ad-blocker warning.</p>
 """,
         "faq": [
             ("Is Errand free?", "Yes, and its code is open under GPL-3.0."),
@@ -213,7 +213,7 @@ PAGES = [
 <p>Правила подходят к вёрстке YouTube на ноябрь 2026 года. Когда YouTube переименует эти элементы, фильтр перестанет работать без предупреждения, и обновлять его придётся самим.</p>
 
 <h2>Способ 2: расширение</h2>
-<p><a href="../">Errand</a> убирает Shorts с главной, из поиска, подписок, страниц каналов и меню. Ссылки на шортсы открываются как обычные видео с перемоткой или не открываются вовсе, как настроите. На главной, в поиске, подписках, на каналах и страницах видео расширение проверяет, не проскочили ли шортсы. Если проскочили, на значке появится "!".</p>
+<p><a href="../">Errand</a> убирает Shorts с главной, из поиска, подписок, страниц каналов и меню. Ссылки на шортсы открываются как обычные видео с перемоткой и без бесконечной прокрутки, или не открываются вовсе, как настроите. Игры YouTube (Playables) тоже скрыты на главной и в боковом меню. На главной, в поиске, подписках, на каналах и страницах видео расширение проверяет, не проскочили ли шортсы. Если проскочили, на значке появится "!".</p>
 <p>Если мешают только шортсы, при установке выберите "Просто убрать Shorts". Лента, рекомендации, комментарии и конечная заставка останутся такими, как их показывает YouTube.</p>
 <p>Ещё инструкции: <a href="../kak-ubrat-konechnuyu-zastavku-youtube/">как убрать конечную заставку YouTube</a>, <a href="../../alternatives/">сравнение с Unhook и другими (на английском)</a>.</p>
 <p class="cta"><a class="button primary" href="{STORE['chrome']}">Установить в Chrome</a></p>

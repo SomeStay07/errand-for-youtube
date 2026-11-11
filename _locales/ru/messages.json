@@ -52,7 +52,7 @@
     "message": "Видео закончилось. Нашли, что искали?"
   },
   "endQuestionWithIntent": {
-    "message": "Нашли \"$TEXT$\"?",
+    "message": "Вы пришли за \"$TEXT$\". Получилось?",
     "placeholders": {
       "text": {
         "content": "$1"
@@ -82,14 +82,22 @@
       }
     }
   },
-  "sectionWeek": {
-    "message": "За 7 дней"
+  "statusStrictLater": {
+    "message": "Errand включён · строгий режим с $TIME$",
+    "placeholders": {
+      "time": {
+        "content": "$1"
+      }
+    }
+  },
+  "statusBroken": {
+    "message": "Errand включён · здесь сбой"
   },
   "healthOk": {
     "message": "На этой странице проблем не нашлось"
   },
   "healthBroken": {
-    "message": "Похоже, YouTube что-то поменял, и часть Errand не работает: $NAMES$. Это может продлиться до следующего обновления Errand.",
+    "message": "Похоже, YouTube что-то поменял, и часть Errand не работает: $NAMES$.",
     "placeholders": {
       "names": {
         "content": "$1"
@@ -106,7 +114,7 @@
     "message": "комментарии"
   },
   "healthAutoplay": {
-    "message": "переключатель автовоспроизведения"
+    "message": "остановка автовоспроизведения"
   },
   "healthHome": {
     "message": "главная"
@@ -126,23 +134,29 @@
   "hideComments": {
     "message": "Скрывать комментарии"
   },
+  "optEndMode": {
+    "message": "В конце видео"
+  },
+  "endModeAsk": {
+    "message": "Спросить, получилось ли"
+  },
+  "endModeStop": {
+    "message": "Просто остановить"
+  },
+  "endModeYoutube": {
+    "message": "Автовоспроизведение"
+  },
   "hideMetrics": {
     "message": "Скрывать просмотры, лайки, подписчиков"
   },
   "hideThumbs": {
     "message": "Приглушать превью до наведения"
   },
-  "optAutoplay": {
-    "message": "Выключать автовоспроизведение"
-  },
-  "optEndPrompt": {
-    "message": "Спрашивать в конце видео"
-  },
   "sectionStrict": {
     "message": "Строгий режим"
   },
   "strictHint": {
-    "message": "Прячет ленту, Shorts, рекомендации и комментарии. Кнопок \"показать\" нет."
+    "message": "Прячет ленту, Shorts, рекомендации и комментарии. Кнопок \"показать\" нет. Пока он работает, выключить можно через 10 секунд."
   },
   "strictWhen": {
     "message": "Когда"
@@ -184,10 +198,10 @@
     "message": "Shorts"
   },
   "shortsWatch": {
-    "message": "В обычном плеере"
+    "message": "Скрыты, ссылки как видео"
   },
   "shortsBlock": {
-    "message": "Блокировать"
+    "message": "Скрыты, не откроются"
   },
   "exportSettings": {
     "message": "Экспорт"
@@ -205,7 +219,7 @@
     "message": "Лента YouTube"
   },
   "shortsShow": {
-    "message": "Показывать"
+    "message": "Показываются"
   },
   "sectionMore": {
     "message": "Ещё"
@@ -249,6 +263,9 @@
   "welcomeChanges": {
     "message": "Что поменяется на YouTube"
   },
+  "welcomeCustom": {
+    "message": "Настройки не совпадают ни с одним вариантом. Выбор поменяет главную, Shorts и страницу видео, а строгий режим и \"Ещё\" не тронет."
+  },
   "welcomeAsk1": {
     "message": "Вместо ленты на главной вопрос \"Что ищете?\""
   },
@@ -277,18 +294,12 @@
     "message": "Закрепите Errand через значок пазла на панели. Там же настройки и \"Сообщить о проблеме\"."
   },
   "errandsSummary": {
-    "message": "Дел сделано: $DONE$ · вкладок закрыто: $CLOSED$",
+    "message": "Сделано дел за 7 дней: $DONE$",
     "placeholders": {
       "done": {
         "content": "$1"
-      },
-      "closed": {
-        "content": "$2"
       }
     }
-  },
-  "errandsHint": {
-    "message": "Сделано: вы ответили, что ищете, и досмотрели видео. Закрыто: потом нажали \"Закрыть вкладку\"."
   },
   "pauseButton": {
     "message": "Пауза на 15 мин"
@@ -313,10 +324,10 @@
     "message": "Включить снова"
   },
   "breakageLink": {
-    "message": "Журнал поломок"
+    "message": "Известные поломки и починки"
   },
   "intentFooter": {
-    "message": "Этот вопрос задаёт Errand. Чтобы поменять главную, нажмите значок пазла, затем Errand."
+    "message": "Этот вопрос задаёт Errand. Чтобы поменять главную, нажмите значок пазла, затем Errand и \"Выбрать вид YouTube\"."
   },
   "lookAgain": {
     "message": "Выбрать вид YouTube"
@@ -361,7 +372,19 @@
     "message": "Недоступно в строгом режиме"
   },
   "welcomeReloadOpen": {
-    "message": "Перезагрузите уже открытые вкладки YouTube."
+    "message": "Перезагрузите уже открытые вкладки YouTube, чтобы Errand заработал в них."
+  },
+  "welcomeReloadTabs": {
+    "message": "Перезагрузить вкладки YouTube ($COUNT$), чтобы Errand заработал в них",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "welcomeReloadDone": {
+    "message": "Перезагружено"
   },
   "noteUpdated": {
     "message": "Errand обновился до $VERSION$.",
@@ -389,13 +412,13 @@
     }
   },
   "intentFooterOpera": {
-    "message": "Этот вопрос задаёт Errand. Чтобы поменять главную, нажмите значок расширений (кубик), затем Errand."
+    "message": "Этот вопрос задаёт Errand. Чтобы поменять главную, нажмите значок расширений (кубик), затем Errand и \"Выбрать вид YouTube\"."
   },
   "intentFooterYandex": {
-    "message": "Этот вопрос задаёт Errand. Чтобы поменять главную, нажмите значок Errand справа от Умной строки."
+    "message": "Этот вопрос задаёт Errand. Чтобы поменять главную, нажмите значок Errand справа от Умной строки, затем \"Выбрать вид YouTube\"."
   },
   "intentFooterAny": {
-    "message": "Этот вопрос задаёт Errand. Чтобы поменять главную, откройте Errand в меню расширений браузера."
+    "message": "Этот вопрос задаёт Errand. Чтобы поменять главную, откройте Errand в меню расширений браузера, затем \"Выбрать вид YouTube\"."
   },
   "welcomePinOpera": {
     "message": "Закрепите Errand через значок расширений (кубик). Там же настройки и \"Сообщить о проблеме\"."
