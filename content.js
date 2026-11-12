@@ -10,8 +10,21 @@
   let waitingVisible = false;
   let lastHref = null;
   let navToken = 0;
-  const QUESTION_WAIT_MS = 3000;
-  let questionTimer = 0;
+  let navAt = 0;
+  let shownKey = null;
+  let shownSearch = null;
+  let pagesTrusted = true;
+  let ambiguousNavs = 0;
+  let ambiguousAt = 0;
+  let redirecting = false;
+  let shownVideo = null;
+  let pageObserver = null;
+  let observedManager = null;
+  let observedPages = new WeakSet();
+  let playerVideo = null;
+  let stoppedVideo = null;
+  let stopTriedAt = 0;
+  let finishedHref = null;
   let healthTimer = 0;
   let currentVideo = null;
   let pollTimer = 0;
@@ -28,6 +41,11 @@
   const COMMENTS_PANEL = L.SELECTORS.commentsPanel;
   const COMMENTS = L.SELECTORS.comments;
   const SHORTS_GUIDE = 'ytd-guide-entry-renderer a[href^="/shorts"], ytd-mini-guide-entry-renderer a[href^="/shorts"]';
+  const NAV_EVENTS = ["yt-navigate-start", "yt-page-type-changed", "yt-navigate-finish"];
+  const onNavEvent = (event) => {
+    if (event?.type === "yt-navigate-finish") finishedHref = location.href;
+    sync();
+  };
   const FOOTER_KEYS = { default: "intentFooter", edge: "intentFooter", opera: "intentFooterOpera", yandex: "intentFooterYandex", any: "intentFooterAny" };
 
   function alive() {
@@ -54,14 +72,17 @@
     clearTimeout(healthTimer);
     clearTimeout(resumeTimer);
     navToken += 1;
-    document.removeEventListener("yt-navigate-finish", onNavigate);
+    for (const type of NAV_EVENTS) document.removeEventListener(type, onNavEvent);
+    window.removeEventListener("popstate", onNavEvent);
+    pageObserver?.disconnect();
     document.removeEventListener("ended", onEnded, true);
+    document.removeEventListener("play", onPlay, true);
+    document.removeEventListener("click", onClick, true);
+    window.removeEventListener("keydown", onKeydown, true);
     watchObserver?.disconnect();
     endCleanup?.();
     for (const id of ["er-intent", "er-pill", "er-reveal", "er-comments", "er-end"]) document.getElementById(id)?.remove();
     root.removeAttribute("data-er-chat");
-    clearTimeout(questionTimer);
-    root.removeAttribute("data-er-question-wait");
     document.addEventListener("yt-navigate-finish", () => {
       root.dataset.erPage = L.pageType(location.pathname);
     });
@@ -102,32 +123,8 @@
     root.toggleAttribute("data-er-no-autoplay", Boolean(settings.stopAutoplay) && !paused);
     if (paused) root.removeAttribute("data-er-autoplay-off");
     root.toggleAttribute("data-er-playlist", inList());
-    const page = L.pageType(location.pathname);
-    const toHome = page === "home" && root.dataset.erPage !== "home";
-    root.dataset.erPage = page;
-    if (toHome) holdQuestion(); // same task as the attribute: no frame with the box over the old page
     renderPill(paused);
     return { hide, strict, paused };
-  }
-
-  // After a click to "/" YouTube keeps the previous page (video, results, subscriptions) on screen until the home
-  // page arrives (live 2026-11-11: 1.2–1.5 s). The question waits for it to go, by what is on screen rather than
-  // by YouTube's attributes, and for at most QUESTION_WAIT_MS: a YouTube change can bring back the overlap, never
-  // leave the home page without the question.
-  function oldPageShown() {
-    return [...document.querySelectorAll("ytd-page-manager > *")].some(
-      (page) => !page.matches('ytd-browse[page-subtype="home"]') && page.getClientRects().length > 0,
-    );
-  }
-
-  function holdQuestion(since = Date.now()) {
-    clearTimeout(questionTimer);
-    const home = L.pageType(location.pathname) === "home";
-    const waiting = home && oldPageShown() && Date.now() - since < QUESTION_WAIT_MS;
-    const waited = root.hasAttribute("data-er-question-wait");
-    root.toggleAttribute("data-er-question-wait", waiting);
-    if (waiting) questionTimer = setTimeout(() => holdQuestion(since), 50);
-    else if (home && waited) focusIntentBox(true);
   }
 
   function reconcileButtons(state, force = false) {
@@ -152,6 +149,7 @@
       (onShorts && (settings.shortsMode === "block" ? "/" : L.shortsToWatch(location.pathname, location.search))) ||
       (L.pageType(location.pathname) === "home" && L.homeRedirect(settings));
     if (!target) return false;
+    redirecting = true;
     location.replace(target);
     return true;
   }
@@ -169,7 +167,8 @@
 
   function onKeydown(event) {
     if (!event.shiftKey || event.key.toLowerCase() !== "n" || event.metaKey || event.ctrlKey || event.altKey) return;
-    if (!settings.stopAutoplay || root.dataset.erPage !== "watch" || inList()) return;
+    // While a video loads, the page on screen can still be another one: block for the URL's video as well.
+    if (!settings.stopAutoplay || (root.dataset.erPage !== "watch" && L.pageType(location.pathname) !== "watch") || inList()) return;
     if (effective().paused) return;
     const target = event.target;
     if (target instanceof Element && target.closest("input, textarea, [contenteditable]")) return;
@@ -383,7 +382,7 @@
 
   function inList() {
     const watch = document.querySelector("ytd-watch-flexy, ytd-watch-grid");
-    return L.inList(location.search, watch ? watch.hasAttribute("playlist") : null);
+    return L.inList(shownSearch ?? location.search, watch ? watch.hasAttribute("playlist") : null);
   }
 
   let watchObserver = null;
@@ -416,9 +415,12 @@
       if (!settings.stopAutoplay || effective().paused) return;
       const toggle = button.querySelector(".ytp-autonav-toggle-button");
       const clicked = toggle?.getAttribute("aria-checked") === "true";
+      const video = playerVideo;
+      stopTriedAt = Date.now();
       if (clicked) button.click();
       setTimeout(() => {
         const off = toggle?.getAttribute("aria-checked") === "false";
+        if (off && video === playerVideo && !adShowing()) stoppedVideo = video;
         root.toggleAttribute("data-er-autoplay-off", off);
         if (clicked && off) setAutoplayFlag(true);
         restoreAutoplay();
@@ -455,7 +457,7 @@
   }
 
   function onLanding() {
-    return Boolean(landing) && landing === currentVideo;
+    return Boolean(landing) && landing === shownVideo;
   }
 
   function landingTitle() {
@@ -628,31 +630,134 @@
     ).length;
   }
 
-  function onNavigate() {
-    if (!alive()) return shutdown();
-    if (location.href === lastHref) return;
+  // What the URL decides, at once: redirects, the landing video, Shorts tabs. Returns false after a redirect.
+  function onRoute() {
     lastHref = location.href;
+    navAt = Date.now();
     const video = L.pageType(location.pathname) === "watch" ? L.watchVideoId(location.pathname, location.search) : null;
-    if (video && video === currentVideo) {
-      update();
+    if (!video || video !== currentVideo) currentVideo = video;
+    if (landing === undefined) {
+      landing = L.landingVideo(document.referrer, performance.getEntriesByType("navigation")[0]?.type === "navigate", video, storedLanding());
+      keepLanding();
+    }
+    if (redirect()) return false;
+    setTimeout(tagShorts, 1500);
+    return true;
+  }
+
+  // The one place that decides which page Errand acts on: the page YouTube shows (L.shownPage), with the
+  // video it shows. Everything visual reads data-er-page and runs again only when that changes.
+  function sync(initial = false) {
+    if (!alive()) return shutdown();
+    if (redirecting && location.href === lastHref) return; // a redirect is unloading this page
+    redirecting = false;
+    const routed = location.href !== lastHref;
+    if (routed && !onRoute()) return;
+    observePages();
+    const { page, src, video } = currentShown();
+    if (root.dataset.erPageSrc !== src) root.dataset.erPageSrc = src;
+    const key = `${page}:${video ?? ""}`;
+    if (key === shownKey) {
+      // Same kind of page at a new URL (another search, another channel; the same video with other params):
+      // nothing to swap on screen, but the new page gets its own filter check, as before.
+      if (routed && L.pageType(location.pathname) === page && (page !== "watch" || video === currentVideo)) {
+        shownSearch = location.search;
+        update();
+        if (page !== "watch") scheduleHealth();
+      }
+    } else {
+      shownKey = key;
+      shownSearch = location.search;
+      shownVideo = video;
+      // The landing video stops being one once another page or video is on screen (the end question after F5 is
+      // for that video only).
+      if (landing && landing !== video) {
+        landing = null;
+        keepLanding();
+      }
+      root.dataset.erPage = page;
+      onShownChange(initial);
+    }
+    syncPlayer();
+  }
+
+  // The player ignores the autoplay toggle while it is still loading the next video, which is after the watch
+  // page is already on screen. So the toggle waits for the video itself: video-id on the watch page, or
+  // yt-navigate-finish if YouTube ever drops that attribute.
+  function syncPlayer() {
+    if (root.dataset.erPage !== "watch") {
+      playerVideo = null;
+      stoppedVideo = null;
       return;
     }
-    currentVideo = video;
-    root.removeAttribute("data-er-chat");
-    landing = landing === undefined ? L.landingVideo(document.referrer, performance.getEntriesByType("navigation")[0]?.type === "navigate", video, storedLanding()) : landing === video ? landing : null;
-    keepLanding();
+    const loaded = shownWatch()?.getAttribute("video-id") || (finishedHref === location.href ? currentVideo : null);
+    if (!loaded || loaded === playerVideo) return;
+    playerVideo = loaded;
+    root.removeAttribute("data-er-autoplay-off");
+    stopAutoplay();
+    restoreAutoplay();
+  }
+
+  function shownWatch() {
+    const manager = observedManager?.isConnected ? observedManager : document.querySelector("ytd-page-manager");
+    return manager ? [...manager.children].find((node) => L.pageOf(node.tagName) === "watch" && !node.hasAttribute("hidden")) : null;
+  }
+
+  function onShownChange(initial) {
     navToken += 1;
-    if (redirect()) return;
     const state = apply();
     if (root.dataset.erPage === "watch") watchListPanel();
     removeEndPrompt();
     reconcileButtons(state, true);
-    root.removeAttribute("data-er-autoplay-off");
-    stopAutoplay();
-    restoreAutoplay();
-    setTimeout(tagShorts, 1500);
+    syncChat();
     scheduleHealth();
-    if (root.dataset.erPage === "home") focusIntentBox();
+    if (root.dataset.erPage === "home") focusIntentBox(!initial);
+  }
+
+  function currentShown() {
+    const manager = observedManager?.isConnected ? observedManager : document.querySelector("ytd-page-manager");
+    const children = manager ? [...manager.children] : [];
+    const { paused } = effective();
+    const shown = L.shownPage({
+      pages: children.map((node) => ({ tag: node.tagName, subtype: node.getAttribute("page-subtype"), hidden: node.hasAttribute("hidden") })),
+      urlPage: L.pageType(location.pathname),
+      prevPage: shownKey === null ? null : root.dataset.erPage,
+      sinceNav: Date.now() - navAt,
+      trusted: pagesTrusted,
+      // Back to a cached home shows it before the URL turns "/" and the home redirect runs.
+      homeBlocked: !paused && Boolean(L.homeRedirect(settings)) && L.pageType(location.pathname) !== "home",
+    });
+    // Two pages still shown after a navigation settled, on two different navigations: YouTube no longer hides old
+    // pages, so the URL is the better guide for this tab (one slow navigation alone doesn't decide it).
+    if (shown.ambiguous && Date.now() - navAt >= L.SETTLE_MS && ambiguousAt !== navAt) {
+      ambiguousAt = navAt;
+      ambiguousNavs += 1;
+      if (ambiguousNavs >= 2) {
+        pagesTrusted = false;
+        root.setAttribute("data-er-pages-untrusted", "");
+      }
+    }
+    if (shown.page !== "watch") return { ...shown, video: null };
+    const watch = shown.src === "dom" ? shownWatch() : null;
+    return { ...shown, video: watch?.getAttribute("video-id") || currentVideo };
+  }
+
+  // Wakes sync() the moment YouTube shows or hides a page, or swaps the video on the watch page.
+  function observePages() {
+    const manager = document.querySelector("ytd-page-manager");
+    if (!manager) return;
+    if (manager !== observedManager) {
+      pageObserver?.disconnect();
+      pageObserver = new MutationObserver(() => sync());
+      pageObserver.observe(manager, { childList: true });
+      observedManager = manager;
+      observedPages = new WeakSet();
+    }
+    for (const page of manager.children) {
+      if (observedPages.has(page)) continue;
+      pageObserver.observe(page, { attributes: true, attributeFilter: ["hidden", "page-subtype", "video-id"] });
+      observedPages.add(page);
+    }
   }
 
   function syncChat() {
@@ -682,7 +787,6 @@
     if (text) input.value = text;
     else if (prefilled !== null && input.value === prefilled) input.value = "";
     prefilled = text;
-    if (root.hasAttribute("data-er-question-wait")) return; // holdQuestion focuses it once the old page is gone
     // Shown late: don't take the cursor from a field the person has already started typing in.
     if (late && document.activeElement !== input && document.activeElement?.matches("input, textarea, [contenteditable]:not([contenteditable='false'])")) return;
     input.focus();
@@ -701,6 +805,26 @@
 
   function onPlay(event) {
     if (event.target instanceof HTMLVideoElement && event.target.classList.contains("html5-main-video")) removeEndPrompt();
+  }
+
+  // The player ignores the toggle while it loads a video or plays an ad. Until Errand has seen it off once for
+  // this video, try again every 2 s (the 1 s poll). After that the person's own choice stands.
+  function retryStopAutoplay() {
+    if (root.dataset.erPage !== "watch" || !playerVideo || effective().paused || adShowing() || Date.now() - stopTriedAt < 2000) return;
+    const checked = autoplayChecked();
+    if (settings.stopAutoplay) {
+      if (stoppedVideo === playerVideo) return;
+      if (checked === "false") stoppedVideo = playerVideo; // off and held 2 s since the last try, outside an ad
+      else if (checked === "true") stopAutoplay();
+    } else if (autoplayFlag && checked === "false") {
+      // "Leave it to YouTube": give back autoplay Errand turned off, also once the player is ready for it.
+      stopTriedAt = Date.now();
+      restoreAutoplay();
+    }
+  }
+
+  function adShowing() {
+    return Boolean(document.getElementById("movie_player")?.classList.contains("ad-showing"));
   }
 
   function scheduleResume() {
@@ -727,12 +851,14 @@
   load().then(() => {
     apply();
     if (redirect()) return;
-    document.addEventListener("yt-navigate-finish", onNavigate);
+    for (const type of NAV_EVENTS) document.addEventListener(type, onNavEvent);
+    window.addEventListener("popstate", onNavEvent);
     document.addEventListener("ended", onEnded, true);
     document.addEventListener("play", onPlay, true);
     whenBody(() => {
       mountIntentPanel();
-      onNavigate();
+      finishedHref ??= location.href; // a full load is finished; yt-navigate-finish may have fired before we listened
+      sync(true);
       watchListPanel();
     });
   });
@@ -766,11 +892,13 @@
   pollTimer = setInterval(() => {
     if (!alive()) return shutdown();
     if (document.hidden || lastHref === null) return;
-    if (location.href !== lastHref) onNavigate();
-    else {
+    const href = lastHref;
+    sync();
+    if (location.href === href) {
       keepRevealInPlace();
       keepCommentsInPlace();
       syncAutoplayOff();
+      retryStopAutoplay();
     }
     tagShorts();
     syncChat();
@@ -779,6 +907,7 @@
   window.addEventListener("pageshow", (event) => {
     if (!event.persisted || !alive() || lastHref === null) return;
     load().then(() => {
+      sync();
       update();
       scheduleHealth();
     });

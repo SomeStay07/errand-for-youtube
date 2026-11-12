@@ -203,6 +203,31 @@
     return "other";
   }
 
+  // The page YouTube shows. Its URL changes at the click, the page itself only when the data arrives (live
+  // 2026-11-11: up to ~2 s later, or ~1 s earlier than yt-navigate-finish). Each page is a child of ytd-page-manager;
+  // the old ones stay there [hidden]. Names match pageType, so screen and URL agree once a page has loaded.
+  const PAGE_TAGS = { "ytd-watch-flexy": "watch", "ytd-watch-grid": "watch", "ytd-search": "search", "ytd-shorts": "shorts" };
+  const BROWSE_PAGES = { home: "home", subscriptions: "subs", channels: "channel", playlist: "playlist", history: "library", you: "library", library: "library", playlists: "library" };
+  const SETTLE_MS = 3000;
+
+  function pageOf(tag, subtype) {
+    const name = String(tag).toLowerCase();
+    if (name === "ytd-browse") return BROWSE_PAGES[subtype] ?? null;
+    return PAGE_TAGS[name] ?? null;
+  }
+
+  // Falls back to the URL whenever the pages can't tell (none recognised, or several shown for longer than
+  // SETTLE_MS): a YouTube change can only bring back URL timing, never leave Errand on a wrong page for good.
+  function shownPage({ pages = [], urlPage, prevPage = null, sinceNav = 0, trusted = true, homeBlocked = false }) {
+    const shown = [...new Set(pages.filter((p) => !p.hidden).map((p) => pageOf(p.tag, p.subtype)).filter(Boolean))];
+    const ambiguous = shown.length > 1;
+    let result = { page: urlPage, src: "url", ambiguous };
+    if (trusted && shown.length === 1) result = { page: shown[0], src: "dom", ambiguous };
+    else if (trusted && ambiguous && shown.includes(prevPage) && sinceNav < SETTLE_MS) result = { page: prevPage, src: "dom", ambiguous };
+    if (result.page === "home" && homeBlocked && prevPage && result.src === "dom") result = { ...result, page: prevPage };
+    return trusted ? result : { page: urlPage, src: "url", ambiguous: false };
+  }
+
   function watchVideoId(pathname, search = "") {
     if (pathname === "/watch") return new URLSearchParams(search).get("v") || null;
     return /^\/live\/([\w-]+)\/?$/.exec(pathname)?.[1] || null;
@@ -599,6 +624,9 @@
     nextStrictEnd,
     parseTime,
     pageType,
+    pageOf,
+    shownPage,
+    SETTLE_MS,
     watchVideoId,
     isRealPlaylist,
     inList,

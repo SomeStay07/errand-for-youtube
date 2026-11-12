@@ -127,7 +127,7 @@ else {
     () => [...document.querySelectorAll("ytd-page-manager > *")].filter((p) => !p.matches('ytd-browse[page-subtype="home"]') && p.getClientRects().length).length,
   );
   const b7 = await box();
-  check("P9.7 logo on a watch page → /: the question is never drawn over the old watch page", o.samples > 100 && o.heldWhileHome > 10 && o.overlap === 0, { ...o, url: page.url() });
+  check("P9.7 logo on a watch page → /: the question is never drawn over the old watch page, which Errand still treats as the watch page", o.samples > 100 && o.watchAfterUrl > 10 && o.heldWhileHome === 0 && o.overlap === 0, { ...o, url: page.url() });
   check("P9.7 the question shows within 0.4 s of the old page leaving, and the settled home has no old page left", o.firstShownAt - o.lastWatchAt < 400 && settledOld === 0, { lastWatchAt: o.lastWatchAt, firstShownAt: o.firstShownAt, settledOld });
   check("P9.7 …then it shows with the errand selected and focused", b7.shown && selected(b7, "swift actors"), { b7, watchAfterUrl: o.watchAfterUrl });
 }

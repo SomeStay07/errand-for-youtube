@@ -740,6 +740,65 @@ test("pageType maps every YouTube path the content script cares about", () => {
   for (const [path, type] of Object.entries(table)) assert.equal(L.pageType(path), type, path);
 });
 
+test("pageOf names a ytd-page-manager child the way pageType names its URL", () => {
+  const table = [
+    ["YTD-WATCH-FLEXY", null, "watch"],
+    ["ytd-watch-grid", null, "watch"],
+    ["YTD-SEARCH", null, "search"],
+    ["YTD-SHORTS", null, "shorts"],
+    ["YTD-BROWSE", "home", "home"],
+    ["YTD-BROWSE", "subscriptions", "subs"],
+    ["YTD-BROWSE", "channels", "channel"],
+    ["YTD-BROWSE", "playlist", "playlist"],
+    ["YTD-BROWSE", "history", "library"],
+    ["YTD-BROWSE", "you", "library"],
+    ["YTD-BROWSE", "library", "library"],
+    ["YTD-BROWSE", "playlists", "library"],
+    ["YTD-BROWSE", null, null],
+    ["YTD-BROWSE", "trending", null],
+    ["YTD-SOMETHING-NEW", null, null],
+  ];
+  for (const [tag, subtype, type] of table) assert.equal(L.pageOf(tag, subtype), type, `${tag}[${subtype}]`);
+  // Same names as pageType, so the screen and the URL agree once a page has loaded.
+  const urlTypes = new Set(["/", "/watch", "/results", "/feed/subscriptions", "/@x", "/playlist", "/feed/history", "/shorts/abc123"].map(L.pageType));
+  for (const [tag, subtype, type] of table) if (type) assert.ok(urlTypes.has(type), `${tag}[${subtype}] → ${type}`);
+});
+
+test("shownPage follows the page on screen, not the URL", () => {
+  const P = (tag, subtype, hidden = false) => ({ tag, subtype, hidden });
+  const watch = P("YTD-WATCH-FLEXY", null);
+  const watchHidden = P("YTD-WATCH-FLEXY", null, true);
+  const home = P("YTD-BROWSE", "home");
+  const homeHidden = P("YTD-BROWSE", "home", true);
+  const search = P("YTD-SEARCH", null);
+  const searchHidden = P("YTD-SEARCH", null, true);
+  const base = { urlPage: "home", prevPage: "watch", sinceNav: 500, trusted: true, homeBlocked: false };
+
+  // Logo on a video: URL is "/" while YouTube still shows the video.
+  assert.deepEqual(L.shownPage({ ...base, pages: [watch, homeHidden] }), { page: "watch", src: "dom", ambiguous: false });
+  // YouTube swaps: the home page is shown.
+  assert.deepEqual(L.shownPage({ ...base, pages: [watchHidden, home] }), { page: "home", src: "dom", ambiguous: false });
+  // Results → video: the video is on screen before the URL catches up in Errand's eyes, and it wins.
+  assert.equal(L.shownPage({ ...base, urlPage: "search", prevPage: "search", pages: [searchHidden, watch] }).page, "watch");
+  // Before ytd-page-manager exists (document_start) or with nothing recognisable: the URL.
+  assert.deepEqual(L.shownPage({ ...base, pages: [] }), { page: "home", src: "url", ambiguous: false });
+  assert.deepEqual(L.shownPage({ ...base, pages: [P("YTD-SOMETHING-NEW", null)] }), { page: "home", src: "url", ambiguous: false });
+  // A browse page YouTube hasn't typed yet, or a subtype Errand doesn't know, is not a page.
+  assert.equal(L.shownPage({ ...base, pages: [watch, P("YTD-BROWSE", null)] }).page, "watch");
+  assert.deepEqual(L.shownPage({ ...base, urlPage: "other", pages: [watchHidden, P("YTD-BROWSE", "trending")] }), { page: "other", src: "url", ambiguous: false });
+  // Two pages shown at once: keep the previous one for a while, then the URL.
+  assert.deepEqual(L.shownPage({ ...base, pages: [watch, home] }), { page: "watch", src: "dom", ambiguous: true });
+  assert.deepEqual(L.shownPage({ ...base, pages: [watch, home], sinceNav: L.SETTLE_MS }), { page: "home", src: "url", ambiguous: true });
+  assert.deepEqual(L.shownPage({ ...base, prevPage: "search", pages: [watch, home] }), { page: "home", src: "url", ambiguous: true });
+  // Two pages of the same kind count once.
+  assert.equal(L.shownPage({ ...base, pages: [watch, P("YTD-WATCH-GRID", null)] }).page, "watch");
+  // Once YouTube stopped hiding old pages, the tab goes by the URL.
+  assert.deepEqual(L.shownPage({ ...base, trusted: false, pages: [watch, homeHidden] }), { page: "home", src: "url", ambiguous: false });
+  // Home target set (not paused): Back shows the cached home before the URL turns "/" and the redirect runs.
+  assert.equal(L.shownPage({ ...base, homeBlocked: true, urlPage: "watch", pages: [watchHidden, home] }).page, "watch");
+  assert.equal(L.shownPage({ ...base, homeBlocked: true, prevPage: null, pages: [home] }).page, "home");
+});
+
 test("watchVideoId reads the id from ?v= or from a /live/ path", () => {
   assert.equal(L.watchVideoId("/watch", "?v=abc123&t=5"), "abc123");
   assert.equal(L.watchVideoId("/watch", ""), null);

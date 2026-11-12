@@ -84,7 +84,9 @@ check("F3 no control bar found → 60 px fallback inset (live bar is 59 px)", fb
 check("F3 live: control bar visible and usable with the prompt (normal, theatre, fullscreen), seek/replay dismiss it", null, "manual: needs playback; check in Timur's Chrome");
 
 const msg = (key, ...subs) => W().evaluate(([k, a]) => chrome.i18n.getMessage(k, a), [key, subs]);
-const promptText = () =>
+// A second ad ("2 of 2") can start after openWatch's wait; Errand rightly shows no end question during an ad.
+const promptText = async () => (await adOver(), promptNow());
+const promptNow = () =>
   page.evaluate(() => {
     document.getElementById("er-end")?.remove();
     const player = document.getElementById("movie_player");

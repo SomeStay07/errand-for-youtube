@@ -21,6 +21,7 @@ const SUITES = {
     ["v03-watch-layout", { env: { MODES: "baseline,grid,forced,side-rail" }, nt: /precondition/, timeoutMs: 45 * 60 * 1000 }],
     ["qa-v02-pages", { nt: /precondition/ }],
     ["v04-home-errand", { nt: /precondition/ }],
+    ["v04-shown-page", { nt: /precondition/ }],
     ["v04-fixtures", { nt: /precondition|manual/ }],
     ["v04-host-health", { nt: /precondition/ }],
     ["v02-health", { nt: /precondition/ }],

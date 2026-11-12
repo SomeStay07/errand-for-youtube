@@ -99,10 +99,20 @@ check("O2 reveal: countdown is announced only on the first tick", ticks.length >
 await page.screenshot({ path: join(SHOTS, "3b-reveal-countdown.png") });
 
 const playable = await page.evaluate(() => Number.isFinite(document.querySelector("video.html5-main-video")?.duration));
+// The player ignores the toggle during an ad; Errand retries every 2 s once the video itself plays.
+let adSeen = false;
+const { value: adOver } = await until(
+  () => page.evaluate(() => !document.getElementById("movie_player")?.classList.contains("ad-showing")).then((over) => ((adSeen ||= !over), over)),
+  (x) => x,
+  45000,
+  500,
+);
+if (adOver) await sleep(3000);
 const autoplay = await page.evaluate((sel) => {
   const button = document.querySelector(sel);
-  return { button: Boolean(button), checked: button?.querySelector(".ytp-autonav-toggle-button")?.getAttribute("aria-checked") ?? null };
+  return { button: Boolean(button), checked: button?.querySelector(".ytp-autonav-toggle-button")?.getAttribute("aria-checked") ?? null, ad: document.getElementById("movie_player")?.classList.contains("ad-showing") ?? null };
 }, HEALTH.autoplay);
+autoplay.adSeen = adSeen;
 check("watch: autoplay toggle present and off", playable ? autoplay.button && autoplay.checked === "false" : null, playable ? autoplay : "YouTube did not serve the video to the automated browser; check in Timur's Chrome");
 const endPage = await context.newPage();
 await endPage.goto("https://www.youtube.com/watch?v=dQw4w9WgXcQ", { waitUntil: "domcontentloaded" });

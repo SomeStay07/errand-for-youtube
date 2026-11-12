@@ -158,8 +158,8 @@ html[data-darkreader-scheme="dark"]:not([dark]) {
   display: none;
 }
 
-/* data-er-question-wait: the previous page is still on screen after a click to "/" (content.js holdQuestion). */
-html[data-er-page="home"]:not([data-er-show-home]):not([data-er-question-wait]) #er-intent {
+/* data-er-page is the page YouTube shows, not the URL (content.js sync): no question over the previous page. */
+html[data-er-page="home"]:not([data-er-show-home]) #er-intent {
   position: fixed;
   inset: 56px 0 0 0;
   z-index: 1000;
