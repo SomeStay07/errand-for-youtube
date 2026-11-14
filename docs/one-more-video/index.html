@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>YouTube always has one more video. I built the off-ramp.</title>
+  <meta name="description" content="I went in for one tutorial and closed the tab ninety minutes later. The story of Errand for YouTube: home becomes a question, Shorts and recommendations disappear, and the end of a video offers to close the tab. Free and open source.">
+  <link rel="canonical" href="https://somestay07.github.io/errand-for-youtube/one-more-video/">
+  <link rel="icon" href="../assets/favicon.png">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="YouTube always has one more video. I built the off-ramp.">
+  <meta property="og:description" content="I went in for one tutorial and closed the tab ninety minutes later. The story of Errand for YouTube: home becomes a question, Shorts and recommendations disappear, and the end of a video offers to close the tab. Free and open source.">
+  <meta property="og:url" content="https://somestay07.github.io/errand-for-youtube/one-more-video/">
+  <meta property="og:image" content="https://somestay07.github.io/errand-for-youtube/assets/og-en.png">
+  <meta property="og:image:alt" content="Errand for YouTube">
+  <!-- Swap og:image for assets/og-article-en.png (1200x630) once it is exported. -->
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="../style.css">
+  <script type="application/ld+json">[{"@context": "https://schema.org", "@type": "TechArticle", "headline": "YouTube always has one more video. I built the off-ramp.", "description": "The story of Errand for YouTube: home becomes a question, Shorts and recommendations disappear, and the end of a video offers to close the tab. Free and open source.", "inLanguage": "en", "datePublished": "2026-11-14", "dateModified": "2026-11-14", "url": "https://somestay07.github.io/errand-for-youtube/one-more-video/", "image": "https://somestay07.github.io/errand-for-youtube/assets/og-en.png", "author": {"@type": "Person", "name": "Timur Cheberda", "url": "https://github.com/SomeStay07"}, "about": {"@type": "SoftwareApplication", "name": "Errand for YouTube", "url": "https://somestay07.github.io/errand-for-youtube/"}}, {"@context": "https://schema.org", "@type": "FAQPage", "inLanguage": "en", "mainEntity": [{"@type": "Question", "name": "Is it free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. The code is open under GPL-3.0 on GitHub."}}, {"@type": "Question", "name": "Does it block ads?", "acceptedAnswer": {"@type": "Answer", "text": "No. Use uBlock Origin for that; they work together."}}, {"@type": "Question", "name": "Does it work on my phone?", "acceptedAnswer": {"@type": "Answer", "text": "No. Extensions can't change the YouTube app, and Errand works only in browsers on a computer for now."}}, {"@type": "Question", "name": "What data does it collect?", "acceptedAnswer": {"@type": "Answer", "text": "Your settings, what you type on the home page and the errand counts stay in the extension's local storage, and it makes no network requests."}}]}]</script>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="../"><img src="../assets/icon.png" alt="" width="32" height="32"> Errand</a>
+    <nav><a href="https://github.com/SomeStay07/errand-for-youtube">GitHub</a></nav>
+  </header>
+  <main>
+    <article>
+      <section class="hero">
+        <p class="small">November 2026 · 8 min read</p>
+        <h1>YouTube always has one more video. I built the off-ramp.</h1>
+
+<p class="lead">I went to YouTube for one tutorial and closed the tab ninety minutes later. This is the story of the extension I wrote so that stops happening: what it does, what it refuses to do, and where it can break.</p>
+
+<!-- TODO-SHOT NEW-1: before/after home composite, 2560x800 full-width article figure. Capture stock YouTube home (signed-out or with the feed visible), then Errand home; place side by side with a 1px cream divider and labels "Home" / "Home with Errand" in the site's cream-on-green caption style (copy the screenshotPage() layout from scripts/store-images.mjs). Placeholder below: framed Errand home. -->
+<figure><img class="shot" src="../assets/screenshot-1.png" alt="YouTube home page with Errand: a question instead of the feed" width="1280" height="800" loading="lazy"><figcaption class="small">Home with Errand: no feed, one question. Placeholder until the before/after composite is built.</figcaption></figure>
+      </section>
+
+      <section>
+        <h2>The trap</h2>
+<p>It always starts as a plan. One video before bed. A tutorial at lunch. And it ends the same way, ninety minutes later, with the video you came for long finished.</p>
+<p>YouTube always has one more video. That sentence is not a complaint about willpower. It is a description of the product. YouTube's business is watch time, and the interface works toward it at the same moments every time:</p>
+<ul>
+<li>You open youtube.com to search for something, and the home feed loads first, tuned to what you watched before.</li>
+<li>You finish the video you came for, and the next one is already playing, or nine thumbnails cover the last ten seconds of it.</li>
+<li>You glance right of the player, and the column there offers variations on what you are watching, all night long.</li>
+</ul>
+<p>None of those is a decision you made. My last clock check during one evening session read 11:58. I closed the tab at 1:12. Nothing in between was memorable.</p>
+<p>The standard advice is discipline. Close the tab, go to bed. That advice treats the last click as if it happens in a neutral room. It happens inside a machine built to make the next click cheaper than standing up.</p>
+      </section>
+
+      <section>
+        <h2>The fixes that don't hold</h2>
+<p>I tried the built-in tools first. "Not interested" on a Shorts shelf hides it for a while, then it comes back. Pausing watch history empties home completely, and Shorts still appear in search and on channel pages. Turning off autoplay helps until you open a different browser or device, and the end screen still covers every ending.</p>
+<p>The power-user answer is uBlock Origin with element filters. In Firefox you paste lines like these:</p>
+<pre>www.youtube.com##ytd-rich-shelf-renderer[is-shorts]
+www.youtube.com##ytd-reel-shelf-renderer
+www.youtube.com##ytd-rich-item-renderer:has(a[href^="/shorts/"])</pre>
+<p>These work, and I used them for a long time. See <a href="../hide-youtube-shorts/">my Shorts filters guide</a> for the full list. The problem is rot. One day YouTube renames a page element, a line matches nothing, and Shorts creep back without telling you. You become the monitoring system. I got tired of discovering breakage by seeing it, so I wrote a tool that checks itself and tells me instead.</p>
+      </section>
+
+      <section>
+        <h2>The errand idea</h2>
+<p>The model is the errand. You go in for one thing, you come out with that thing, and you don't browse aisle nine on the way. That is the whole design of <a href="../">Errand for YouTube</a>. It is free, open source under GPL-3.0, and it runs only in your browser.</p>
+<p>It hides rather than blocks. The page is still YouTube's page; the extension removes parts of it and adds a couple of buttons. It makes zero network requests, which you can verify in the <a href="https://github.com/SomeStay07/errand-for-youtube">source</a> rather than take on faith. There is no account and no cloud copy of your settings. What you type and count stays in the extension's local storage. The permissions are www.youtube.com and storage, so it cannot read your mail or your history on other sites.</p>
+<p>It also counts. Errand keeps a running count of errands for the last seven days, the times you came, got your video and left. The count lives in the extension's local storage, same as everything else. There is no streak to protect and no leaderboard to climb; it is just a number that tells you whether the thing is working.</p>
+<p>With that said, here is how it handles each of the three moments.</p>
+<figure><img class="shot" src="../assets/home-en.png" alt="Errand home page asking What are you here for?" width="1280" height="800" loading="lazy"><figcaption class="small">Home with Errand: one question instead of a feed.</figcaption></figure>
+      </section>
+
+      <section>
+        <h2>Trap one: the feed becomes a question</h2>
+<p>Home is where the trance starts, so home changed the most. Instead of a feed, Errand asks: What are you here for? You type an answer, it goes to search, and you are where you meant to be. There is nothing on the page to browse.</p>
+<p>If the feed is part of your day, you can point home at Watch later or your subscriptions instead. And Errand opens with a choice of presets rather than a wall of switches. The default hides the feed, recommendations, comments and the end screen, and stops autoplay. "Subscriptions first" does the same but opens your subscriptions in place of home. "Just hide Shorts" is for people with exactly one problem: it leaves the feed, recommendations, comments, autoplay and the end screen as YouTube has them. Every part can be changed later from the menu.</p>
+<figure><img class="shot" src="../assets/screenshot-2.png" alt="Errand install welcome screen with three presets" width="1280" height="800" loading="lazy"><figcaption class="small">The first screen after install: three presets, including "Just hide Shorts".</figcaption></figure>
+      </section>
+
+      <section>
+        <h2>Trap two: Shorts</h2>
+<p>Shorts are the purest form of the one-more-video design, so they got their own treatment. Errand hides them in five places: the home shelf, search results with their filter chip, the subscriptions feed, channel pages and the left sidebar. Playables, YouTube's games, go too.</p>
+<p>A Shorts link still opens, as a normal video with regular controls. The scroll is gone; the content isn't. If someone sends you a Short you can watch it, and it ends when it ends.</p>
+<p>Why open Shorts instead of blocking them? Because blocking pretends the video doesn't exist. The vertical player is the trap; the video usually isn't, and a link from a friend is just a video that arrived in the wrong wrapper. Opening it flat removes the part that was engineered and keeps the part you actually wanted.</p>
+<figure><img class="shot" src="../assets/screenshot-3.png" alt="YouTube search results without a Shorts shelf" width="1280" height="800" loading="lazy"><figcaption class="small">Search results without the Shorts shelf.</figcaption></figure>
+      </section>
+
+      <section>
+        <h2>Trap three: the right column and the ending</h2>
+<p>On the watch page there is no recommendations column. In its place sits a button: "Show recommendations". Clicking it works, after a ten-second wait. That wait is the whole idea. Friction, not a wall. When I genuinely want the rabbit hole I can have it, but I have to mean it for ten seconds.</p>
+<!-- TODO-SHOT NEW-2: EN watch page with no recommendations column, 1280x800. Capture the same SwiftUI-tutorial video as the other shots, dark mode, EN locale, with the "Show recommendations" button exposed. Also save it to store/shots/en/ so future store refreshes can use it. Placeholder below: the Russian end-of-video shot. -->
+<figure><img class="shot" src="../assets/end-ru.png" alt="Watch page with Errand: no recommendations column" width="1280" height="800" loading="lazy"><figcaption class="small">The watch page with Errand: no recommendations column, a "Show" button in its place. Russian interface until the English capture lands.</figcaption></figure>
+<p>The ending got the most work, because the ending is where the evening dies. The next video does not start by itself. The end screen and end cards are hidden, and so is the "More videos" grid in fullscreen. Instead the page asks "Got what you came for?" and offers to close the tab. One click and the tab is gone. Playlists and Mixes keep playing if that is what you started; the off-ramp is for solo videos.</p>
+<p>The question card survives a reload, which I mention because my first version lost it. Press F5 at the end of a video and YouTube would draw its end screen right back over the page. Small holes like that are where a tool such as this leaks, so version 0.4.0 was mostly about closing them.</p>
+<!-- TODO-SHOT NEW-3: EN end-of-video, 1280x800. Video ended: the question card "Got what you came for?", a Close tab button, no end-screen tiles; pair with the end-ru.png style. Placeholder below: the Russian framed store shot. -->
+<figure><img class="shot" src="../assets/screenshot-4-ru.png" alt="End of a video with Errand: question card and Close tab" width="1280" height="800" loading="lazy"><figcaption class="small">End of a video: autoplay is off, the question card offers to close the tab. Russian interface until the English capture lands.</figcaption></figure>
+      </section>
+
+      <section>
+        <h2>Strict mode, and the honest part</h2>
+<p>A schedule makes the hiding harder to undo. Strict mode takes hours, say weekdays 9 to 6, and during those hours the "show" buttons disappear too. The feed and recommendations stay hidden, with nothing to wait out and click. Turning strict mode off mid-schedule costs the same ten-second wait as showing recommendations. Enough time to remember why you set it. For presenting or showing a video to a class, strict mode also takes "Always": no "show" buttons all day, and the ending can be set to simply stop.</p>
+<p>Now the honest part. Errand does not block ads. Use uBlock Origin for that; they work together. There is no phone version, because extensions cannot change the YouTube app. It works in browsers on a computer. It does not filter or rate videos, so it is not parental control; a strict schedule is a commitment device, not a cage.</p>
+<p>And it can break, like every extension of this kind, so it watches itself. When YouTube renames page elements, most such extensions fail silently and the one-star reviews arrive. Errand checks its own ground: home, search, subscriptions, channel and video pages, for Shorts that slipped through and for the parts it hides or changes. If it finds something, the toolbar icon grows a "!" and the menu says what stopped working. Each breakage I find goes on a <a href="../breakage/">public page</a> with three dates: found, fixed in code, live in the Chrome Web Store. The page has been empty so far. I don't expect that to last, and I won't quietly edit it when it changes.</p>
+<figure><img class="shot" src="../assets/screenshot-4.png" alt="The Errand popup menu with switches and strict mode" width="1280" height="800" loading="lazy"><figcaption class="small">The Errand menu: every switch in one place, strict mode at the bottom.</figcaption></figure>
+      </section>
+
+      <section>
+        <h2>Numbers, week one</h2>
+<p>Errand is a week old. The Chrome Web Store reports about five users. No ratings yet, so there is nothing to quote. In seven days it went from 0.1.0 to 0.4.0, and the interface speaks English, Russian, Spanish, Brazilian Portuguese and German. It makes zero network requests; that one is a property of the code, not a promise.</p>
+<p>Five users is a small number and I am not going to dress it up. It is also five people whose YouTube I rearranged, which is exactly the audience whose bug reports I want first.</p>
+      </section>
+
+      <section>
+        <h2>Install and the sixty-second setup</h2>
+<p class="cta"><a class="button primary" href="https://chromewebstore.google.com/detail/jhpaobkpbnidoaemnkojmkmnddoegdhg">Add to Chrome</a></p>
+<p>The setup is three steps. Install from the <a href="https://chromewebstore.google.com/detail/jhpaobkpbnidoaemnkojmkmnddoegdhg">Chrome Web Store</a>; Brave, Vivaldi and Yandex Browser install from the same place. Pick a preset on the first screen; the default gives you everything described above. Then open youtube.com and answer the question. That is the whole tour.</p>
+<p>The project lives on <a href="https://github.com/SomeStay07/errand-for-youtube">GitHub</a> under GPL-3.0. If YouTube changed something and Errand missed it, the icon shows "!" and the menu points to the breakage page. Bug reports and translations go to the <a href="https://github.com/SomeStay07/errand-for-youtube/issues">issue tracker</a>.</p>
+<p>Coming from Unhook? Most of its main switches have a match here. Settings don't carry over, and it helps to turn Unhook off while you try Errand, so it is clear which one hides what.</p>
+<p>Related reading: hiding Shorts without an extension, <a href="../youtube-without-recommendations/">YouTube without recommendations</a>, <a href="../hide-youtube-end-screen/">hiding the end screen</a>, and <a href="../alternatives/">how Unhook, UnTrap and the others compare</a>. What changed release by release is on the <a href="../changes/">changes page</a>.</p>
+      </section>
+
+      <section>
+        <h2>Questions</h2>
+        <h3>Is it free?</h3><p>Yes. The code is open under GPL-3.0 on GitHub.</p>
+        <h3>Does it block ads?</h3><p>No. Use uBlock Origin for that; they work together.</p>
+        <h3>Does it work on my phone?</h3><p>No. Extensions can&#x27;t change the YouTube app, and Errand works only in browsers on a computer for now.</p>
+        <h3>What data does it collect?</h3><p>Your settings, what you type on the home page and the errand counts stay in the extension&#x27;s local storage, and it makes no network requests.</p>
+        <p class="small">Free and open source, no account needed. Errand makes no network requests.</p>
+      </section>
+    </article>
+  </main>
+  <footer><a href="../">Errand</a> · <a href="https://github.com/SomeStay07/errand-for-youtube">GitHub</a> · <a href="https://github.com/SomeStay07/errand-for-youtube/issues">Open an issue</a> · <a href="https://github.com/SomeStay07/errand-for-youtube/issues">Help translate</a> · <a href="https://somestay07.github.io/errand-for-youtube/breakage/">Known breakages and fixes</a></footer>
+</body>
+</html>
