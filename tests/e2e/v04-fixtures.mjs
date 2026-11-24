@@ -408,6 +408,11 @@ const geometry = (names, optional = []) =>
         if (o.x >= 1 && o.y >= 1) out.hits.push({ sel, x: Math.round(o.x), y: Math.round(o.y) });
       }
     }
+    const player = rect("#movie_player");
+    if (player) {
+      const o = overlap(pill, { left: player.left - 8, top: player.top - 8, right: player.right + 8, bottom: player.bottom + 8 });
+      out.near = o.x >= 1 && o.y >= 1;
+    }
     const actions = rect("ytd-watch-metadata #actions");
     if (actions) {
       const o = overlap(pill, actions);
@@ -416,9 +421,9 @@ const geometry = (names, optional = []) =>
     return out;
   }, [names, optional]);
 const PLAYER_BOX = ["#movie_player .ytp-chrome-bottom", "#movie_player .ytp-right-controls"];
-const overPlayer = (g) => g.hits.some((h) => h.sel === "#movie_player");
+const overPlayer = (g) => g.near === true;
 const cornerOk = (g, side = "right") => (side === "right" ? g.pill.right === g.cw - 16 : g.pill.left === 16) && g.pill.bottom === g.ch - 8;
-const fitOk = (g, side = "right") => (g.shown ? g.hits.length === 0 && cornerOk(g, side) : overPlayer(g));
+const fitOk = (g, side = "right") => (g.shown ? g.hits.length === 0 && !overPlayer(g) && cornerOk(g, side) : overPlayer(g));
 const VIEWPORTS = [[1366, 513], [1366, 600], [1280, 720], [1440, 900]];
 const COVERED = ["ytd-watch-metadata h1", "ytd-watch-metadata #owner", "#movie_player"];
 const watchPath = await page.evaluate(() => location.pathname);
@@ -430,7 +435,7 @@ const toggleTheatre = async (on) => {
 const fitName = (mode, width, height) =>
   mode === "theatre" && width === 1366 && height === 600
     ? "A2 theatre 1366×600: the pill is hidden or clear of title, #owner, player and control bar"
-    : `A2 watch page from /results, ${mode}, ${width}×${height}: the pill, if visible, sits in its corner clear of title, #owner, player, control bar${mode === "default" ? ", Show recommendations" : ""}; hidden only while its corner overlaps the player`;
+    : `A2 watch page from /results, ${mode}, ${width}×${height}: the pill, if visible, sits in its corner clear of title, #owner, control bar${mode === "default" ? ", Show recommendations" : ""} and at least 8 px from the player; hidden only while its corner is within 8 px of the player`;
 for (const mode of ["default", "strict Always", "theatre"]) {
   if (mode === "strict Always") {
     await settingsApi(ctx).set({ mode: "strict" });
@@ -508,7 +513,7 @@ if (await theater()) {
   const { value: back, ok: hiddenBack } = await until(() => geometry(COVERED, PLAYER_BOX), (g) => !g.shown, 1000, 100);
   const name = "E1 theatre 1366×513: hidden at the top (corner over the player), shown in its corner within 1 s of scrolling the player away, hidden again back at the top";
   if (!top.pill || scrolled < scrollTarget - 2) check(name, null, `precondition: ${!top.pill ? "no pill" : `page did not scroll far enough (${scrolled} < ${scrollTarget})`}`);
-  else check(name, !top.shown && overPlayer(top) && shownDown && down.hits.length === 0 && cornerOk(down) && hiddenBack, { top: { shown: top.shown, hits: top.hits }, down: { shown: down.shown, pill: down.pill, hits: down.hits, ms: downMs }, back: { shown: back.shown, hits: back.hits } });
+  else check(name, !top.shown && overPlayer(top) && shownDown && down.hits.length === 0 && !overPlayer(down) && cornerOk(down) && hiddenBack, { top: { shown: top.shown, hits: top.hits }, down: { shown: down.shown, pill: down.pill, hits: down.hits, ms: downMs }, back: { shown: back.shown, hits: back.hits } });
   await page.evaluate(() => document.getElementById("qa-spacer")?.remove());
   await page.setViewportSize({ width: 1366, height: 600 });
   await toggleTheatre(false);
@@ -592,7 +597,7 @@ else {
   check(`A2 chat: visible live chat (${FAKE}) → data-er-chat, pill bottom-left`, on.attr && left(on), on);
   await sleep(500);
   const chatFit = await geometry(["#movie_player"], PLAYER_BOX);
-  check(`E1 chat (${FAKE}), 1366×600: the pill, if visible, sits bottom-left clear of the player and its control bar; hidden only while its corner overlaps the player`, chatFit.pill ? fitOk(chatFit, "left") : null, chatFit.pill ? chatFit : "precondition: no pill");
+  check(`E1 chat (${FAKE}), 1366×600: the pill, if visible, sits bottom-left at least 8 px from the player and its control bar; hidden only while its corner is within 8 px of the player`, chatFit.pill ? fitOk(chatFit, "left") : null, chatFit.pill ? chatFit : "precondition: no pill");
   await fakeChat(48);
   const { value: collapsed } = await until(chatState, (x) => !x.attr, 3000, 250);
   check("A2 chat: chat collapsed to 48 px → data-er-chat cleared, pill back bottom-right", !collapsed.attr && right(collapsed), collapsed);

@@ -298,10 +298,12 @@
     return HOME_TARGETS[settings.homeTarget] || null;
   }
 
+  const PILL_GAP_PX = 8;
+
   function pillCovers(pill, player) {
-    if (!pill || !player) return false;
-    const x = Math.min(pill.right, player.right) - Math.max(pill.left, player.left);
-    const y = Math.min(pill.bottom, player.bottom) - Math.max(pill.top, player.top);
+    if (!pill || !player || !(player.right > player.left && player.bottom > player.top)) return false;
+    const x = Math.min(pill.right, player.right + PILL_GAP_PX) - Math.max(pill.left, player.left - PILL_GAP_PX);
+    const y = Math.min(pill.bottom, player.bottom + PILL_GAP_PX) - Math.max(pill.top, player.top - PILL_GAP_PX);
     return x >= 1 && y >= 1;
   }
 
@@ -676,6 +678,7 @@
     landingVideo,
     chatShown,
     pillCovers,
+    PILL_GAP_PX,
     autoplayOffOnUpdate,
     searchUrl,
     canTakeFocus,

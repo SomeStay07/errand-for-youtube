@@ -1286,14 +1286,24 @@ test("strictStatus names the popup's strict status line, and nothing outside str
   assert.equal(L.strictStatus(L.mergeSettings({ mode: "strict" }), false), null);
 });
 
-test("pillCovers: the pill hides only when it overlaps the player by at least 1 px both ways", () => {
+test("pillCovers: the pill hides when it overlaps the player or sits within 8 px of it on both axes", () => {
   const player = { left: 0, top: 56, right: 1351, bottom: 536 };
-  assert.equal(L.pillCovers({ left: 1120, top: 465, right: 1335, bottom: 505 }, player), true);
-  assert.equal(L.pillCovers({ left: 1120, top: 527, right: 1335, bottom: 567 }, player), true);
-  assert.equal(L.pillCovers({ left: 1120, top: 535.5, right: 1335, bottom: 575 }, player), false);
-  assert.equal(L.pillCovers({ left: 1120, top: 552, right: 1335, bottom: 592 }, player), false);
-  assert.equal(L.pillCovers({ left: 1120, top: 449, right: 1335, bottom: 489 }, { left: 95, top: 68, right: 772, bottom: 449 }), false);
-  assert.equal(L.pillCovers({ left: 1120, top: 465, right: 1335, bottom: 505 }, { left: 0, top: 0, right: 0, bottom: 0 }), false);
+  const pill = (top, left = 1120, right = 1335) => ({ left, top, right, bottom: top + 40 });
+  assert.equal(L.pillCovers(pill(465), player), true);
+  assert.equal(L.pillCovers(pill(527), player), true);
+  assert.equal(L.pillCovers(pill(535.5), player), true);
+  assert.equal(L.pillCovers(pill(536), player), true);
+  assert.equal(L.pillCovers(pill(543), player), true);
+  assert.equal(L.pillCovers(pill(544), player), false);
+  assert.equal(L.pillCovers(pill(552), player), false);
+  assert.equal(L.pillCovers(pill(449, 1135, 1350), { left: 200, top: 68, right: 1166, bottom: 449 }), true);
+  assert.equal(L.pillCovers(pill(449), { left: 95, top: 68, right: 772, bottom: 449 }), false);
+  assert.equal(L.pillCovers(pill(300), { left: 1343, top: 56, right: 1900, bottom: 536 }), false);
+  assert.equal(L.pillCovers(pill(300), { left: 1342, top: 56, right: 1900, bottom: 536 }), true);
+  assert.equal(L.pillCovers(pill(300, 16, 231), { left: 239, top: 56, right: 1000, bottom: 536 }), false);
+  assert.equal(L.pillCovers(pill(300, 16, 231), { left: 238, top: 56, right: 1000, bottom: 536 }), true);
+  assert.equal(L.pillCovers(pill(465), { left: 0, top: 0, right: 0, bottom: 0 }), false);
+  assert.equal(L.pillCovers(pill(465), { left: 1130, top: 470, right: 1130, bottom: 470 }), false);
   assert.equal(L.pillCovers(null, player), false);
-  assert.equal(L.pillCovers({ left: 1120, top: 465, right: 1335, bottom: 505 }, null), false);
+  assert.equal(L.pillCovers(pill(465), null), false);
 });
