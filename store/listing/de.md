@@ -13,7 +13,7 @@ Ist dein Video zu Ende, startet Autoplay kein weiteres, außer in einer Playlist
 Was sich ändert
 
 • Die Startseite zeigt statt des Feeds eine einzige Frage. Tipp die Antwort ein und du landest bei den Suchergebnissen. Die Startseite kann auch "Später ansehen", den YouTube-Feed oder die Abos öffnen (dort ohne die Leiste mit den relevantesten Videos).
-• Shorts verschwinden von der Startseite, aus der Suche, den Abos, von Kanalseiten und aus der Seitenleiste. Ihre Links öffnen sich als normales Video ohne endloses Scrollen (außer YouTube schickt sie ständig zurück) oder gar nicht, wenn du das so einstellst. Playables, die Spiele von YouTube, verschwinden auch von der Startseite und aus der Seitenleiste.
+• Shorts verschwinden von der Startseite, aus der Suche, den Abos, von Kanalseiten und aus der Seitenleiste. Ihre Links öffnen sich als normales Video ohne endloses Scrollen (außer YouTube schickt einen davon ständig in den Shorts-Player zurück) oder gar nicht, wenn du das so einstellst. Playables, die Spiele von YouTube, verschwinden auch von der Startseite und aus der Seitenleiste.
 • Videoseiten haben keine Empfehlungsspalte. Wenn du sie brauchst, klick auf "Empfehlungen anzeigen" und warte 10 Sekunden. Kommentare öffnest du mit dem Button "Kommentare anzeigen".
 • Hast du eingetippt, was du suchst, bringt dich am Ende "Zurück zu den Ergebnissen" wieder zur Suche.
 • Mit den Standardeinstellungen sind auch Mix-Kacheln, die Vorschläge bei leerem Suchfeld und Empfehlungsleisten in den Suchergebnissen ausgeblendet. Im Menü kannst du außerdem Livechat, die Benachrichtigungsglocke und Aufrufe-, Like- und Abonnentenzahlen ausblenden oder Thumbnails ausgrauen, bis du mit der Maus darüberfährst.

@@ -19,6 +19,7 @@
       <h1>Known breakages and fixes</h1>
       <p class="lead">YouTube changes its pages often, and sometimes that breaks Errand. When I find a breakage, I log it here with three dates: when I found it, when the fix was written, and when it went live in the Chrome Web Store. Store review can take days, so the last two differ.</p>
       <p>Seeing a problem that isn't listed? <a href="https://github.com/SomeStay07/errand-for-youtube/issues">Report it</a>.</p>
+      <p id="shorts-player">If a Short stays in YouTube's Shorts player and Errand's icon shows "!" for Shorts, YouTube sent that Short back twice in a row right after Errand redirected it. Errand then stopped redirecting Shorts in that tab, so the page doesn't reload in a loop. Open YouTube in a new tab and Errand redirects Shorts there again. A duplicate of that tab keeps the stop until you close it.</p>
       <div class="table">
         <table>
           <thead><tr><th>Found</th><th>What broke</th><th>Fixed in code</th><th>Live in Chrome Web Store</th><th>Notes</th></tr></thead>
