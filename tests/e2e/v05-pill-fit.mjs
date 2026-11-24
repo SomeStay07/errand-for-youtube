@@ -14,7 +14,7 @@ const fit = () =>
   page
     .evaluate(() => {
       const pill = document.getElementById("er-pill");
-      const player = document.getElementById("movie_player");
+      const player = document.getElementById("movie_player") || document.getElementById("qa-held-player");
       const p = pill?.getBoundingClientRect();
       const v = player?.getBoundingClientRect();
       const laid = Boolean(v && v.width > 0 && v.height > 0);
@@ -73,6 +73,31 @@ else {
   const ready = end && end.page === "watch" && end.theatre && end.pill && laidAt !== null && settled.length > 0;
   if (!ready) check(freshName, null, `precondition: ${!end ? "no samples" : end.page !== "watch" ? `not on a watch page (${end.page})` : !end.theatre ? "theatre not kept after the reload" : !end.pill ? "no pill" : "player never laid out"}; ${JSON.stringify(end)}`);
   else check(freshName, bad.length === 0 && (end.shown ? !end.near : end.near === true), { laidAfterMs: laidAt - t0, settled: settled.length, bad: bad.length, firstBad: bad[0] ?? null, end });
+}
+
+const heldName = "E1 the player shows up after the pill was measured without it (fixture: #movie_player renamed for 2.5 s, longer than the 1 s poll, while the errand is redrawn): the pill hides within 2 s, with no resize or scroll";
+if (!theatreOn || !(await theater())) check(heldName, null, "precondition: theatre mode is off");
+else {
+  await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+  await sleep(1500);
+  const start = await fit();
+  await page.evaluate(() => {
+    document.getElementById("movie_player").id = "qa-held-player";
+  });
+  await ctx.worker.evaluate(() => chrome.storage.local.set({ intent: { text: "rust ownership", ts: Date.now() - 30 * 1000 } }));
+  await sleep(2500);
+  const held = await fit();
+  await page.evaluate(() => {
+    const node = document.getElementById("qa-held-player");
+    if (node) node.id = "movie_player";
+  });
+  const restoredAt = Date.now();
+  const { value: after, ok } = await until(fit, (s) => s?.shown === false, 2000, 100);
+  const hideMs = Date.now() - restoredAt;
+  await sleep(Math.max(0, 3000 - hideMs));
+  const later = await fit();
+  if (!start?.pill || !start.near || held?.shown !== true) check(heldName, null, `precondition: ${!start?.pill ? "no pill" : !start.near ? "the pill is not within 8 px of the player at 1366×513" : "renaming the player did not bring the pill back"}; ${JSON.stringify({ start, held })}`);
+  else check(heldName, ok && after.near === true && later?.shown === false, { held: { shown: held.shown }, after, hideMs, later: { shown: later?.shown, near: later?.near } });
 }
 
 const focusName = "E1 the pill keeps showing while it holds focus (× focused, theatre 1366×600 → 513), and hides within 1 s once focus leaves it";
