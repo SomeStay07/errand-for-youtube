@@ -24,6 +24,8 @@ mkdirSync(OUT_DIR, { recursive: true });
 const git = (cwd, ...args) => execFileSync("git", ["-C", cwd, ...args], { stdio: ["ignore", "pipe", "pipe"] }).toString().trim();
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+const E2E_ARGS = /(tests\/e2e\/[\w.-]+|scripts\/run-e2e)\.mjs/;
+
 function busy() {
   try {
     return execFileSync("ps", ["-axo", "comm=,args="])
@@ -31,7 +33,7 @@ function busy() {
       .split("\n")
       .some((line) => {
         const [comm = "", ...rest] = line.trim().split(/\s+/);
-        return /(^|\/)node$/.test(comm) && /tests\/e2e\/[\w.-]+\.mjs/.test(rest.join(" "));
+        return /(^|\/)node$/.test(comm) && E2E_ARGS.test(rest.join(" "));
       });
   } catch {
     return false;
@@ -132,6 +134,8 @@ async function preflight() {
   }
 }
 
+let errandBuilt = false;
+
 const PROJECTS = [
   {
     id: "errand",
@@ -140,6 +144,7 @@ const PROJECTS = [
     async go(dir, distDir) {
       const build = await run(process.execPath, ["scripts/build.mjs", "chrome"], { cwd: dir, env: { DIST: distDir }, log: join(LOG_DIR, "errand-build.log") });
       if (build.code !== 0) return { error: `build failed (exit ${build.code}), see ${join(LOG_DIR, "errand-build.log")}` };
+      errandBuilt = true;
       const gate = await run(process.execPath, ["scripts/run-e2e.mjs", "fast"], { cwd: dir, env: { EXT: join(distDir, "chrome") }, log: join(LOG_DIR, "errand-e2e.log") });
       return { gate, sources: /sources (\w+)/.exec(gate.out)?.[1] || null };
     },
@@ -151,9 +156,10 @@ const PROJECTS = [
     async go(dir, distDir, errandExt) {
       const build = await run(process.execPath, ["scripts/build.mjs"], { cwd: dir, log: join(LOG_DIR, "shoo-build.log") });
       if (build.code !== 0) return { error: `build failed (exit ${build.code}), see ${join(LOG_DIR, "shoo-build.log")}` };
-      const env = existsSync(join(errandExt, "manifest.json")) ? { ERRAND: errandExt } : {};
+      const fresh = errandBuilt && existsSync(join(errandExt, "manifest.json"));
+      const env = fresh ? { ERRAND: errandExt } : {};
       const gate = await run(process.execPath, ["scripts/run-e2e.mjs", "fast"], { cwd: dir, env, log: join(LOG_DIR, "shoo-e2e.log") });
-      return { gate, sources: null };
+      return { gate, sources: null, note: fresh ? null : "with-errand checks ran without a fresh Errand build (Errand was not built in this run), so no ERRAND was passed" };
     },
   },
 ].filter((p) => !onlyArg || p.id === onlyArg);
@@ -165,7 +171,7 @@ const pre = idle ? await preflight() : { ok: false, why: `another e2e run was st
 const errandExt = join(WORK, "errand-dist", "chrome");
 
 for (const p of PROJECTS) {
-  const res = { ...p, rows: [], error: null, commit: null, tree: null, subject: null, sources: null, seconds: 0 };
+  const res = { ...p, rows: [], error: null, note: null, commit: null, tree: null, subject: null, sources: null, seconds: 0 };
   results.push(res);
   if (!existsSync(join(p.repo, ".git"))) {
     res.error = `no git repository at ${p.repo}`;
@@ -179,6 +185,7 @@ for (const p of PROJECTS) {
     const distDir = join(WORK, `${p.id}-dist`);
     rmSync(distDir, { recursive: true, force: true });
     const out = await p.go(dir, distDir, errandExt);
+    res.note = out.note ?? null;
     if (out.error) res.error = out.error;
     else {
       res.sources = out.sources;
@@ -212,6 +219,7 @@ for (const r of results) {
   md.push(`- Sources hash: ${r.sources ? `\`${r.sources}\` (run-e2e)` : r.tree ? `tree \`${r.tree}\`` : "n/a"}`);
   md.push(`- Time: ${r.seconds} s`);
   if (r.error) md.push(`- **FAIL (runner): ${r.error}**`);
+  if (r.note) md.push(`- Note: ${r.note}`);
   md.push("");
   if (r.rows.length) {
     md.push("| Script | Result | Note |", "|---|---|---|");
