@@ -556,30 +556,6 @@ for (const [label, sel] of [["Show recommendations", "#er-reveal"], ["Show comme
   if (!kb) check(name, null, `precondition: ${sel} not on the page or not focusable`);
   else check(name, visibleRing(kb) && mouse?.focused === true && mouse.style === "none", { kb, mouse });
 }
-await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
-await adOver();
-const endState = await page.evaluate(() => {
-  document.getElementById("er-end")?.remove();
-  const player = document.getElementById("movie_player");
-  const video = player?.querySelector("video.html5-main-video");
-  const why = { video: Boolean(video), ad: Boolean(player?.classList.contains("ad-showing")), page: document.documentElement.dataset.erPage, list: document.documentElement.hasAttribute("data-er-playlist") };
-  video?.dispatchEvent(new Event("ended"));
-  return { ...why, shown: Boolean(document.getElementById("er-end")) };
-});
-const endShown = endState.shown;
-if (!endShown) check("F6 end prompt buttons: Tab shows a ≥ 2 px outline on each, a mouse press shows none", null, `precondition: the end prompt did not open; ${JSON.stringify(endState)}`);
-else {
-  await page.evaluate(() => document.getElementById("er-end").focus());
-  const count = await page.locator("#er-end button").count();
-  const kbs = [];
-  for (let i = 0; i < count; i++) {
-    await page.keyboard.press("Tab");
-    kbs.push(await ring("#er-end button"));
-  }
-  const mouse = await mouseFocus("#er-end button:not(.er-primary)");
-  check("F6 end prompt buttons: Tab shows a ≥ 2 px outline on each, a mouse press shows none", count >= 2 && kbs.every(visibleRing) && mouse?.focused === true && mouse.style === "none", { count, kbs, mouse });
-  await page.evaluate(() => document.getElementById("er-end")?.remove());
-}
 const chatState = () =>
   page.evaluate(() => {
     const r = document.getElementById("er-pill")?.getBoundingClientRect();
@@ -760,6 +736,29 @@ await context.clearCookies({ name: "PREF" });
 const rtlName = "A2 RTL YouTube (hl=he, body[dir=rtl]) watch page: the pill, if visible, sits bottom-left clear of the mirrored title, #owner, player, control bar, Show recommendations; hidden only while its corner overlaps the player";
 if (rtlDir.body !== "rtl" || !rtl.pill || rtl.missing.length) check(rtlName, null, `precondition: ${rtlDir.body !== "rtl" ? "YouTube did not switch to RTL" : !rtl.pill ? "no pill" : `not found: ${rtl.missing.join(", ")}`}; ${JSON.stringify({ rtlDir, rtl })}`);
 else check(rtlName, fitOk(rtl, "left"), { rtlDir, rtl });
+await openWatch(urls[0]);
+const endState = await page.evaluate(() => {
+  document.getElementById("er-end")?.remove();
+  const player = document.getElementById("movie_player");
+  const video = player?.querySelector("video.html5-main-video");
+  const why = { video: Boolean(video), ad: Boolean(player?.classList.contains("ad-showing")), page: document.documentElement.dataset.erPage, list: document.documentElement.hasAttribute("data-er-playlist") };
+  video?.dispatchEvent(new Event("ended"));
+  return { ...why, shown: Boolean(document.getElementById("er-end")) };
+});
+const endShown = endState.shown;
+if (!endShown) check("F6 end prompt buttons: Tab shows a ≥ 2 px outline on each, a mouse press shows none", null, `precondition: the end prompt did not open; ${JSON.stringify(endState)}`);
+else {
+  await page.evaluate(() => document.getElementById("er-end").focus());
+  const count = await page.locator("#er-end button").count();
+  const kbs = [];
+  for (let i = 0; i < count; i++) {
+    await page.keyboard.press("Tab");
+    kbs.push(await ring("#er-end button"));
+  }
+  const mouse = await mouseFocus("#er-end button:not(.er-primary)");
+  check("F6 end prompt buttons: Tab shows a ≥ 2 px outline on each, a mouse press shows none", count >= 2 && kbs.every(visibleRing) && mouse?.focused === true && mouse.style === "none", { count, kbs, mouse });
+  await page.evaluate(() => document.getElementById("er-end")?.remove());
+}
 await finish(ctx, check);
 save("v04-fixtures.json");
 await context.close();
