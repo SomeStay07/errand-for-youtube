@@ -1005,6 +1005,7 @@
     }
     tagShorts();
     syncChat();
+    if (root.dataset.erPage === "watch" && !fitPlayer?.isConnected) fitPill();
   }, 1000);
 
   window.addEventListener("pageshow", (event) => {
