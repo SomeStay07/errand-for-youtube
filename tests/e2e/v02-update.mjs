@@ -130,6 +130,38 @@ try {
 }
 check("F1 update 0.3.1 → 0.4.1 with default settings (none stored, stopAutoplay true): autoplayOff flag stored", defaultsCase?.error ? null : defaultsCase?.autoplayOff === true && defaultsCase.settings === undefined, defaultsCase?.error ? `precondition: could not load 0.3.1 over 0.4.0 to set up the case; ${defaultsCase.error}` : defaultsCase);
 
+const STORED_0_4_CUSTOM = {"mode":"auto","strictStart":"22:00","strictEnd":"07:00","strictDays":[1,3,5],"hide":{"related":true,"endscreen":true,"comments":true,"chat":true,"notifications":false,"metrics":true,"thumbs":false},"homeTarget":"wl","shortsMode":"block","stopAutoplay":true,"endPrompt":false,"revealSeconds":30,"strictSkipUntil":1794002400000};
+const canon = (v) => JSON.stringify(v, (k, x) => (x && typeof x === "object" && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => a.localeCompare(b))) : x));
+const T2 = "T2 update 0.4.0 → 0.5.0: storage differs only by updateNote, settings byte-identical";
+const everything = () => read(ctx, null).then(({ __installs, __version, ...rest }) => ({ version: __version, data: rest })).catch(() => null);
+const seeded = { ...STORED_0_4_CUSTOM, strictSkipUntil: Date.now() + 6 * 3600000 };
+let t2 = null;
+try {
+  await update("0.4.0", "0.4.1", false);
+  const day = new Date().toISOString().slice(0, 10);
+  await ctx.worker.evaluate((seed) => chrome.storage.local.clear().then(() => chrome.storage.local.set(seed)), {
+    settings: seeded,
+    autoplayOff: true,
+    stats: { [day]: { done: 2, closed: 1 } },
+    errandLast: { text: "rust ownership", ts: Date.now() - 3600000 },
+    intent: { text: "rust ownership", ts: Date.now() - 60000 },
+    updateNote: { version: "0.4", shown: 3 },
+    rateNote: { shown: 1, done: false },
+    log: [{ ts: Date.now() - 86400000, page: "watch", missing: ["related"] }],
+  });
+  await sleep(1500);
+  const before = await everything();
+  await update("0.5.0", "0.4.0", false);
+  const { value: after } = await until(everything, (d) => d?.version === "0.5.0" && d.data.updateNote?.version === "0.5", 5000, 200);
+  const keys = [...new Set([...Object.keys(before.data), ...Object.keys(after.data)])];
+  const changed = keys.filter((k) => JSON.stringify(before.data[k]) !== JSON.stringify(after.data[k]));
+  t2 = { before, after, changed, settingsSame: JSON.stringify(before.data.settings) === JSON.stringify(after.data.settings) && canon(after.data.settings) === canon(seeded) };
+} catch (e) {
+  t2 = { error: String(e).slice(0, 200) };
+}
+if (t2.error) check(T2, null, `precondition: could not load 0.4.0 and then 0.5.0 over it; ${t2.error}`);
+else check(T2, t2.before.version === "0.4.0" && t2.settingsSame && JSON.stringify(t2.changed) === '["updateNote"]' && t2.after.data.updateNote.shown === 0, { changed: t2.changed, settingsSame: t2.settingsSame, note: [t2.before.data.updateNote, t2.after.data.updateNote], autoplayOff: [t2.before.data.autoplayOff, t2.after.data.autoplayOff], ...(t2.settingsSame ? {} : { seeded, before: t2.before.data.settings, after: t2.after.data.settings }) });
+
 check("A1 plain browser restart opens no welcome tab", null, "Chrome for Testing reinstalls --load-extension on every launch (reason 'install'), so a restart cannot be simulated here; manual check");
 await finish(ctx, check);
 save("A-update-results.json");
