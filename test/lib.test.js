@@ -1251,3 +1251,11 @@ test("chatShown: a live chat counts on watch pages only when it is open and tall
   assert.equal(L.chatShown("search", 600), false);
   assert.equal(L.chatShown("home", 600), false);
 });
+
+test("strictStatus names the popup's strict status line, and nothing outside strict", () => {
+  assert.deepEqual(L.strictStatus(L.mergeSettings({ mode: "strict" }), true), ["statusStrictAlways"]);
+  assert.deepEqual(L.strictStatus(L.mergeSettings({ mode: "auto", strictEnd: "18:30" }), true), ["statusStrictUntil", "18:30"]);
+  assert.equal(L.strictStatus(L.mergeSettings({ mode: "auto" }), false), null);
+  assert.equal(L.strictStatus(L.mergeSettings({ mode: "relaxed" }), false), null);
+  assert.equal(L.strictStatus(L.mergeSettings({ mode: "strict" }), false), null);
+});

@@ -68,6 +68,11 @@
     return page === "watch" && Boolean(hide?.[part]) && !strict && !paused;
   }
 
+  function strictStatus(settings, strict) {
+    if (!strict) return null;
+    return settings.mode === "strict" ? ["statusStrictAlways"] : ["statusStrictUntil", settings.strictEnd];
+  }
+
   const SUBS_SHELF = SELECTORS.subsShelf;
 
   const SEARCH_SHELF = SELECTORS.searchShelf;
@@ -605,6 +610,7 @@
     healthChecks,
     PLAYER_CHECKS,
     wantsButton,
+    strictStatus,
     SUBS_SHELF,
     SEARCH_SHELF,
     WATCH_LEAK,

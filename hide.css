@@ -336,6 +336,12 @@ html[dark] #er-pill {
   margin: 24px 0 12px;
 }
 
+#er-strict-note {
+  margin: 24px 0 12px;
+  color: var(--er-muted);
+  font: 14px Roboto, Arial, sans-serif;
+}
+
 #er-reveal[aria-disabled="true"] {
   cursor: default;
 }

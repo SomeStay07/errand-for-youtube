@@ -34,7 +34,7 @@
   let landing;
   let autoplayFlag = false;
   let endCleanup = null;
-  const mountGen = { related: 0, comments: 0 };
+  const mountGen = { related: 0, comments: 0, strictNote: 0 };
   const LANDING_KEY = "errandLanding";
   const SHORTS_KEY = "errandShorts";
   const AUTOPLAY_BUTTON = 'button[data-tooltip-target-id="ytp-autonav-toggle-button"]';
@@ -82,7 +82,7 @@
     window.removeEventListener("keydown", onKeydown, true);
     watchObserver?.disconnect();
     endCleanup?.();
-    for (const id of ["er-intent", "er-pill", "er-reveal", "er-comments", "er-end"]) document.getElementById(id)?.remove();
+    for (const id of ["er-intent", "er-pill", "er-reveal", "er-comments", "er-strict-note", "er-end"]) document.getElementById(id)?.remove();
     root.removeAttribute("data-er-chat");
     document.addEventListener("yt-navigate-finish", () => {
       root.dataset.erPage = L.pageType(location.pathname);
@@ -131,11 +131,20 @@
   function reconcileButtons(state, force = false) {
     const before = shownState;
     const page = root.dataset.erPage;
-    const now = { related: L.wantsButton("related", page, state), comments: L.wantsButton("comments", page, state), paused: state.paused };
+    const strictLine = strictText(state.strict);
+    const now = {
+      related: L.wantsButton("related", page, state),
+      comments: L.wantsButton("comments", page, state),
+      strictNote: page === "watch" ? strictLine : null,
+      footnote: strictLine,
+      paused: state.paused,
+    };
     shownState = now;
     if (!before && !force) return;
     if (force || now.related !== before.related) mountReveal(now.related);
     if (force || now.comments !== before.comments) mountCommentsButton(now.comments);
+    if (force || now.strictNote !== before.strictNote) mountStrictNote(now.strictNote);
+    if (force || now.footnote !== before.footnote) renderFootnote();
     if (!force && before.paused && !now.paused && root.dataset.erPage === "watch") stopAutoplay();
   }
 
@@ -234,9 +243,38 @@
         el("a", { href: "/playlist?list=WL" }, t("linkWatchLater")),
         el("a", { href: "/feed/history" }, t("linkHistory")),
       ),
-      el("p", { class: "er-footnote" }, footnote()),
+      el("p", { class: "er-footnote" }, footnoteText()),
     );
     document.body.append(el("div", { id: "er-intent" }, form));
+  }
+
+  function strictText(strict) {
+    const status = L.strictStatus(settings, strict);
+    if (!status) return null;
+    const [key, time] = status;
+    const line = time ? t(key, L.clockOf(time, chrome.i18n.getUILanguage())) : t(key);
+    return line ? `${t("brandName")} · ${line}` : null;
+  }
+
+  function footnoteText() {
+    return strictText(effective().strict) || footnote();
+  }
+
+  function renderFootnote() {
+    const node = document.querySelector("#er-intent .er-footnote");
+    const text = footnoteText();
+    if (node && node.textContent !== text) node.textContent = text;
+  }
+
+  function mountStrictNote(text) {
+    const gen = ++mountGen.strictNote;
+    document.getElementById("er-strict-note")?.remove();
+    if (!text) return;
+    waitFor(COMMENTS, (comments) => {
+      if (gen !== mountGen.strictNote) return;
+      document.getElementById("er-strict-note")?.remove();
+      comments.before(el("p", { id: "er-strict-note" }, text));
+    });
   }
 
   function footnote() {
@@ -343,9 +381,12 @@
   }
 
   function keepCommentsInPlace() {
-    const button = document.getElementById("er-comments");
     const comments = document.querySelector(COMMENTS);
-    if (button && comments && button.nextElementSibling !== comments) comments.before(button);
+    if (!comments) return;
+    for (const id of ["er-strict-note", "er-comments"]) {
+      const node = document.getElementById(id);
+      if (node && node.nextElementSibling !== comments) comments.before(node);
+    }
   }
 
   function mountCommentsButton(want) {
