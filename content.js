@@ -36,6 +36,7 @@
   let endCleanup = null;
   const mountGen = { related: 0, comments: 0 };
   const LANDING_KEY = "errandLanding";
+  const SHORTS_KEY = "errandShorts";
   const AUTOPLAY_BUTTON = 'button[data-tooltip-target-id="ytp-autonav-toggle-button"]';
   const SHORTS_LINK_ALLOWED = "#description, ytd-text-inline-expander, ytd-comments, ytd-multi-page-menu-renderer, tp-yt-iron-dropdown";
   const COMMENTS_PANEL = L.SELECTORS.commentsPanel;
@@ -145,13 +146,33 @@
   function redirect() {
     if (effective().paused) return false;
     const onShorts = L.pageType(location.pathname) === "shorts" && effective().hide.shorts;
-    const target =
-      (onShorts && (settings.shortsMode === "block" ? "/" : L.shortsToWatch(location.pathname, location.search))) ||
-      (L.pageType(location.pathname) === "home" && L.homeRedirect(settings));
+    const shortsTarget = onShorts && (settings.shortsMode === "block" ? "/" : L.shortsToWatch(location.pathname, location.search));
+    if (shortsTarget && !passShortsGuard()) return false;
+    const target = shortsTarget || (L.pageType(location.pathname) === "home" && L.homeRedirect(settings));
     if (!target) return false;
     redirecting = true;
     location.replace(target);
     return true;
+  }
+
+  function shortsRecord() {
+    try {
+      return JSON.parse(sessionStorage.getItem(SHORTS_KEY));
+    } catch {
+      return null;
+    }
+  }
+
+  function passShortsGuard() {
+    const verdict = L.shortsGuard(shortsRecord(), L.shortsId(location.pathname), Date.now());
+    try {
+      if (verdict.record) sessionStorage.setItem(SHORTS_KEY, JSON.stringify(verdict.record));
+    } catch {}
+    return verdict.redirect;
+  }
+
+  function shortsTripped() {
+    return shortsRecord()?.tripped === true;
   }
 
   function onClick(event) {
@@ -565,7 +586,8 @@
     const page = root.dataset.erPage;
     const checks = L.HEALTH[page];
     if (!checks) {
-      reportHealth(page, effective().paused ? null : []);
+      const { hide, paused } = effective();
+      reportHealth(page, paused ? null : page === "shorts" && hide.shorts && shortsTripped() ? ["shorts"] : []);
       return;
     }
     if (effective().paused) {

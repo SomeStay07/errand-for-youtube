@@ -244,13 +244,30 @@
     return isRealPlaylist(search);
   }
 
+  function shortsId(pathname) {
+    return /^\/shorts\/([\w-]{6,})/.exec(pathname)?.[1] ?? null;
+  }
+
   function shortsToWatch(pathname, search = "") {
-    const match = /^\/shorts\/([\w-]{6,})/.exec(pathname);
-    if (!match) return null;
+    const id = shortsId(pathname);
+    if (!id) return null;
     const params = new URLSearchParams(search);
     params.delete("v");
     const rest = params.toString();
-    return `/watch?v=${match[1]}${rest ? `&${rest}` : ""}`;
+    return `/watch?v=${id}${rest ? `&${rest}` : ""}`;
+  }
+
+  const SHORTS_BOUNCE_MS = 10_000;
+  const SHORTS_BOUNCE_MAX = 2;
+
+  function shortsGuard(record, id, now) {
+    const r = record && typeof record === "object" ? record : {};
+    if (r.tripped === true) return { redirect: false, tripped: true, record: { tripped: true } };
+    const same =
+      typeof id === "string" && r.id === id && Number.isInteger(r.count) && Number.isFinite(r.first) && now - r.first >= 0 && now - r.first <= SHORTS_BOUNCE_MS;
+    if (same && r.count >= SHORTS_BOUNCE_MAX) return { redirect: false, tripped: true, record: { tripped: true } };
+    if (same) return { redirect: true, tripped: false, record: { id, count: r.count + 1, first: r.first } };
+    return { redirect: true, tripped: false, record: typeof id === "string" ? { id, count: 1, first: now } : null };
   }
 
   function hiddenParts(settings, strict, paused = false) {
@@ -631,6 +648,9 @@
     isRealPlaylist,
     inList,
     shortsToWatch,
+    shortsId,
+    shortsGuard,
+    SHORTS_BOUNCE_MS,
     homeRedirect,
     hiddenParts,
     activeIntent,

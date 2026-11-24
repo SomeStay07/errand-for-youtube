@@ -1,6 +1,6 @@
 # Ficha en español
 
-Nombre, Chrome/Opera (extName, 68/75): Errand para YouTube: oculta Shorts, feed de inicio y recomendaciones
+Nombre, Chrome/Opera (extName, 69/75): Errand para YouTube: ocultar Shorts, feed de inicio y recomendaciones
 Nombre, Edge/Firefox (extNameShort, 39/45): Errand para YouTube: sin Shorts ni feed
 Resumen (extDescription, 129/132): YouTube siempre tiene otro video para ti. Errand oculta Shorts y el feed y, al acabar tu video, ofrece cerrar la pestaña. Gratis.
 

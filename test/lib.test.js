@@ -950,6 +950,63 @@ test("Shorts redirect keeps the id, drops a stray v and ignores short ids", () =
   assert.equal(L.shortsToWatch("/shorts/abcdef"), "/watch?v=abcdef");
 });
 
+test("shortsGuard redirects a Short twice in 10 s, then leaves the tab's Shorts alone", () => {
+  const t0 = 1_700_000_000_000;
+  const first = L.shortsGuard(null, "abcdef", t0);
+  assert.equal(first.redirect, true);
+  assert.equal(first.tripped, false);
+  const second = L.shortsGuard(first.record, "abcdef", t0 + 3000);
+  assert.equal(second.redirect, true);
+  assert.equal(second.tripped, false);
+  const third = L.shortsGuard(second.record, "abcdef", t0 + 6000);
+  assert.equal(third.redirect, false);
+  assert.equal(third.tripped, true);
+  for (const id of ["abcdef", "zyxwvu", null]) {
+    const later = L.shortsGuard(third.record, id, t0 + 60 * 60 * 1000);
+    assert.equal(later.redirect, false, String(id));
+    assert.equal(later.tripped, true, String(id));
+  }
+  const roundTrip = L.shortsGuard(JSON.parse(JSON.stringify(third.record)), "zyxwvu", t0 + 7000);
+  assert.equal(roundTrip.redirect, false);
+});
+
+test("shortsGuard counts only the same Short inside 10 s", () => {
+  const t0 = 1_700_000_000_000;
+  const a = L.shortsGuard(null, "abcdef", t0);
+  const b = L.shortsGuard(a.record, "abcdef", t0 + 10_001);
+  assert.equal(b.redirect, true);
+  assert.equal(b.tripped, false);
+  const c = L.shortsGuard(b.record, "abcdef", t0 + 20_002);
+  assert.equal(c.redirect, true);
+  assert.equal(c.tripped, false);
+  const x = L.shortsGuard(null, "abcdef", t0);
+  const y = L.shortsGuard(x.record, "zyxwvu", t0 + 1000);
+  assert.equal(y.redirect, true);
+  const x2 = L.shortsGuard(y.record, "abcdef", t0 + 2000);
+  assert.equal(x2.redirect, true);
+  assert.equal(x2.tripped, false);
+  const back = L.shortsGuard({ id: "abcdef", count: 2, first: t0 + 5000 }, "abcdef", t0);
+  assert.equal(back.redirect, true);
+  assert.equal(back.tripped, false);
+});
+
+test("shortsGuard treats a missing or broken record as a clean tab and never throws", () => {
+  const now = 1_700_000_000_000;
+  for (const record of [null, undefined, "x", 7, [], {}, { tripped: "yes" }, { id: "abcdef", count: "2", first: now }, { id: "abcdef", count: 2, first: "now" }]) {
+    const out = L.shortsGuard(record, "abcdef", now);
+    assert.equal(out.redirect, true, JSON.stringify(record));
+    assert.equal(out.tripped, false, JSON.stringify(record));
+    assert.deepEqual(out.record, { id: "abcdef", count: 1, first: now });
+  }
+});
+
+test("shortsId reads the id the Shorts redirect uses", () => {
+  assert.equal(L.shortsId("/shorts/abc_DEF-12"), "abc_DEF-12");
+  assert.equal(L.shortsId("/shorts/abc_DEF-12/"), "abc_DEF-12");
+  assert.equal(L.shortsId("/shorts/abcde"), null);
+  assert.equal(L.shortsId("/watch"), null);
+});
+
 test("pause, pause start, strict exit and strict skip hold their exact edges", () => {
   const now = 10_000_000;
   assert.equal(L.isPaused(now + L.PAUSE_MS, now), true);
