@@ -35,7 +35,7 @@ Código: https://github.com/SomeStay07/errand-for-youtube
 
 Perguntas
 
-Bloqueia anúncios? Não. Para isso, use o uBlock Origin (no Chrome, o uBlock Origin Lite); ele e o Errand funcionam bem juntos.
+Bloqueia anúncios? Não. Para isso, use o uBlock Origin (no Chrome, o uBlock Origin Lite).
 Preciso fazer login? Não.
 Vai mostrar um vídeo para uma turma? No modo rígido, escolha "Sempre": o feed, as recomendações, os comentários e a tela final ficam ocultos, e não há botões de "mostrar". Em "No fim do vídeo", "Só parar" impede que o próximo comece, a não ser numa playlist ou num Mix. O Errand não filtra vídeos, então não serve como controle parental.
 [Só na Chrome Web Store] Brave, Vivaldi, Yandex Browser? Instale pela Chrome Web Store.

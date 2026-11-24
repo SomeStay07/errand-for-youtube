@@ -35,7 +35,7 @@ Code: https://github.com/SomeStay07/errand-for-youtube
 
 Fragen
 
-Blockiert es Werbung? Nein. Nimm dafür uBlock Origin, in Chrome uBlock Origin Lite. Errand verträgt sich mit beiden.
+Blockiert es Werbung? Nein. Nimm dafür uBlock Origin, in Chrome uBlock Origin Lite.
 Muss ich mich anmelden? Nein.
 Zeigst du einer Klasse ein Video? Stell den strengen Modus auf "Immer": Feed, Empfehlungen, Kommentare und Abspann bleiben ausgeblendet, und es gibt keine Buttons, die sie zurückholen. Unter "Am Videoende" verhindert "Einfach anhalten", dass das nächste Video startet, außer in einer Playlist oder einem Mix. Errand filtert keine Videos und ist keine Kindersicherung.
 [Nur im Chrome Web Store] Brave, Vivaldi, Yandex Browser? Installier es aus dem Chrome Web Store.

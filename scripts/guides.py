@@ -152,7 +152,7 @@ PAGES = [
             ("Is Errand free?", "Yes, and its code is open under GPL-3.0."),
             ("When was Unhook last updated?", "As of November 3, 2026: March 22, 2026 in the Chrome Web Store and April 9, 2026 on Firefox Add-ons."),
             ("Which of these are open source?", "Errand (GPL-3.0), Remove YouTube Suggestions (MPL-2.0) and BlockTube (GPL-3.0). Unhook and UnTrap are closed source. Control Panel for YouTube publishes its code on GitHub."),
-            ("Does Errand block ads?", "No. Use uBlock Origin for ads (in Chrome, uBlock Origin Lite); the two work together."),
+            ("Does Errand block ads?", "No. Use uBlock Origin for ads (in Chrome, uBlock Origin Lite)."),
         ],
     },
     {

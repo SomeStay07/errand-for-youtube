@@ -25,7 +25,7 @@ Si YouTube cambia algo, te enteras
 
 Las extensiones como esta suelen fallar por lo mismo. Cambia el diseño, lo que estaba oculto vuelve a aparecer y las reseñas de una estrella dicen "dejó de funcionar tras una actualización". Si Errand lo detecta, el icono muestra "!" y el menú te dice qué dejó de funcionar. Revisa Inicio, la búsqueda, Suscripciones, los canales y la página del video por si se coló algún Short. En Inicio, la búsqueda y la página del video también busca seis partes que oculta o cambia. Son el feed, los resultados, las recomendaciones, los comentarios, el botón de reproducción automática y la pantalla final. Lo que dejes como lo muestra YouTube no lo comprueba. Cada fallo que encuentro lo apunto en "Fallos conocidos y arreglos", una página pública en inglés, con la fecha en que lo encontré, la del arreglo y la de su llegada a la tienda: https://somestay07.github.io/errand-for-youtube/breakage/
 
-El aviso de bloqueador de anuncios suele saltar cuando se bloquean peticiones o anuncios. Errand no bloquea ni lo uno ni lo otro: oculta partes de la página y añade algunos botones propios. Los Shorts, el feed y las recomendaciones se ocultan antes de que aparezca la página, así que no parpadean. Una excepción: con YouTube en algunos idiomas, como el japonés, la pestaña Shorts de los canales y su filtro en la búsqueda pueden verse un momento.
+El aviso de bloqueador de anuncios suele saltar cuando se bloquean peticiones o anuncios. Errand no bloquea ni lo uno ni lo otro: oculta partes de la página y agrega algunos botones propios. Los Shorts, el feed y las recomendaciones se ocultan antes de que aparezca la página, así que no parpadean. Una excepción: con YouTube en algunos idiomas, como el japonés, la pestaña Shorts de los canales y su filtro en la búsqueda pueden verse un momento.
 
 Privacidad
 
@@ -35,12 +35,12 @@ Código: https://github.com/SomeStay07/errand-for-youtube
 
 Preguntas
 
-¿Bloquea anuncios? No. Para eso usa uBlock Origin (en Chrome, uBlock Origin Lite); funcionan bien juntos.
+¿Bloquea anuncios? No. Para eso usa uBlock Origin (en Chrome, uBlock Origin Lite).
 ¿Tengo que iniciar sesión? No.
 ¿Vas a poner un video en clase? Elige "Siempre" en el modo estricto: el feed, las recomendaciones, los comentarios y la pantalla final quedan ocultos, y no hay botones de "mostrar". En "Al final del video", "Solo detener" evita que empiece el siguiente, salvo en listas de reproducción y Mixes. Errand no filtra videos, así que no es un control parental.
 [Solo en Chrome Web Store] ¿Brave, Vivaldi, Yandex Browser? Instálala desde Chrome Web Store.
 [Solo en Chrome Web Store] ¿La instalación no avanza o hay un aviso? La protección mejorada aún no incluye Errand, así que Chrome te pide confirmar.
 ¿Y en el teléfono? Todavía no.
-¿Se coló algo? Abre una incidencia en GitHub con una captura de pantalla. Lo que rompen las actualizaciones es lo primero que arreglo.
+¿Se coló algo? Abre un issue en GitHub con una captura de pantalla. Lo que rompen las actualizaciones es lo primero que arreglo.
 
 YouTube es una marca de Google LLC. Errand no tiene relación con Google ni cuenta con su aval.

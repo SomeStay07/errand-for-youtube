@@ -35,7 +35,7 @@ Code: https://github.com/SomeStay07/errand-for-youtube
 
 Questions
 
-Does it block ads? No. Use uBlock Origin for that (in Chrome, uBlock Origin Lite); they work fine together.
+Does it block ads? No. Use uBlock Origin for that (in Chrome, uBlock Origin Lite).
 Do I need to sign in? No.
 Showing a video to a class? Set strict mode to "Always": the feed, recommendations, comments and the end screen stay hidden, and there are no "show" buttons. Under "When a video ends", "Just stop" keeps the next video from starting, unless it's a playlist or a Mix. Errand doesn't filter videos, so it isn't parental control.
 [Chrome Web Store only] Brave, Vivaldi, Yandex Browser? Install it from the Chrome Web Store.
