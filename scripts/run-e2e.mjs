@@ -26,6 +26,7 @@ const SUITES = {
     ["v04-host-health", { nt: /precondition/ }],
     ["v02-health", { nt: /precondition/ }],
     ["v05-replies", { nt: /no thread with replies|no \/post\/ link/ }],
+    ["v05-shorts-bounce", { nt: /precondition/ }],
   ],
   release: [
     ["v02-locales"],
