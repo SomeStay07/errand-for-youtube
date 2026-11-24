@@ -510,6 +510,7 @@
     root.removeAttribute("data-er-autoplay-off");
     if (root.dataset.erPage !== "watch" || inList()) return;
     if (settings.stopAutoplay && effective().paused) return;
+    if (settings.stopAutoplay && (!playerVideo || stoppedVideo !== playerVideo)) return;
     setAutoplayFlag(false);
   }
 
