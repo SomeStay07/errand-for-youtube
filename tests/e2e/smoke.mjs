@@ -133,11 +133,13 @@ if (endPlayable) {
     const video = document.querySelector("video.html5-main-video");
     const player = document.getElementById("movie_player");
     const screens = [...document.querySelectorAll(sel)];
-    return { playerState: player?.getPlayerState?.() ?? null, readyState: video?.readyState ?? null, currentTime: video?.currentTime, duration: video?.duration, ad: Boolean(player?.classList.contains("ad-showing")), endscreen: screens.length, endscreenVisible: screens.some((n) => n.getClientRects().length > 0 && getComputedStyle(n).visibility !== "hidden" && getComputedStyle(n).display !== "none") };
+    return { videoEnded: window.__qaEnded === true, playerState: player?.getPlayerState?.() ?? null, readyState: video?.readyState ?? null, currentTime: video?.currentTime, duration: video?.duration, ad: Boolean(player?.classList.contains("ad-showing")), endscreen: screens.length, endscreenVisible: screens.some((n) => n.getClientRects().length > 0 && getComputedStyle(n).visibility !== "hidden" && getComputedStyle(n).display !== "none") };
   }, HEALTH.endscreen);
   await endPage.screenshot({ path: join(SHOTS, "4-end.png") });
   const why = { ...end, why: "the video did not fire 'ended' within 25 s (stalled seek or ad); check in Timur's Chrome" };
-  check("end: prompt visible", ended && !end.ad ? await endPage.locator("#er-end").isVisible() : null, ended ? end : why);
+  const mediaEnded = ended && end.videoEnded && !end.ad;
+  const noMedia = { ...end, why: "YouTube showed its end state but the <video> never fired 'ended' (no media loaded, readyState 0); check in Timur's Chrome" };
+  check("end: prompt visible", mediaEnded ? await endPage.locator("#er-end").isVisible() : null, mediaEnded ? end : ended && !end.ad ? noMedia : why);
   check("end: endscreen present and hidden", ended && !end.ad ? end.endscreen > 0 && !end.endscreenVisible : null, ended ? end : why);
 } else {
   check("end: prompt and hidden endscreen", null, "YouTube did not serve dQw4w9WgXcQ without an ad to the automated browser; check in Timur's Chrome");
