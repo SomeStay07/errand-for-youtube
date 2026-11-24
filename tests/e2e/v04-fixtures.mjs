@@ -385,8 +385,8 @@ await page.waitForSelector("ytd-watch-metadata h1", { timeout: 15000 }).catch(()
 await page.waitForSelector("#er-pill", { timeout: 10000 }).catch(() => {});
 await page.waitForSelector("#er-reveal", { timeout: 10000 }).catch(() => {});
 await sleep(2000);
-const geometry = (names) =>
-  page.evaluate((sels) => {
+const geometry = (names, optional = []) =>
+  page.evaluate(([sels, extra]) => {
     const rect = (sel) => {
       const node = [...document.querySelectorAll(sel)].find((n) => n.getBoundingClientRect().width > 0 && n.getBoundingClientRect().height > 0);
       if (!node) return null;
@@ -394,15 +394,18 @@ const geometry = (names) =>
       return { left: r.left, top: r.top, right: r.right, bottom: r.bottom };
     };
     const pill = rect("#er-pill");
-    const out = { pill: pill && Object.fromEntries(Object.entries(pill).map(([k, v]) => [k, Math.round(v)])), cw: document.documentElement.clientWidth, ch: document.documentElement.clientHeight, strict: document.documentElement.hasAttribute("data-er-strict"), missing: [], hits: [], actions: null };
+    const node = document.getElementById("er-pill");
+    const shown = Boolean(pill) && getComputedStyle(node).visibility === "visible";
+    const out = { pill: pill && Object.fromEntries(Object.entries(pill).map(([k, v]) => [k, Math.round(v)])), shown, cw: document.documentElement.clientWidth, ch: document.documentElement.clientHeight, strict: document.documentElement.hasAttribute("data-er-strict"), missing: [], hits: [], actions: null };
     if (!pill) return out;
     const overlap = (a, b) => ({ x: Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)), y: Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top)) });
-    for (const sel of sels) {
+    for (const sel of [...sels, ...extra]) {
       const r = rect(sel);
-      if (!r) out.missing.push(sel);
-      else {
+      if (!r) {
+        if (sels.includes(sel)) out.missing.push(sel);
+      } else {
         const o = overlap(pill, r);
-        if (o.x > 0 && o.y > 0) out.hits.push({ sel, x: Math.round(o.x), y: Math.round(o.y) });
+        if (o.x >= 1 && o.y >= 1) out.hits.push({ sel, x: Math.round(o.x), y: Math.round(o.y) });
       }
     }
     const actions = rect("ytd-watch-metadata #actions");
@@ -411,46 +414,171 @@ const geometry = (names) =>
       out.actions = { x: Math.round(o.x), y: Math.round(o.y) };
     }
     return out;
-  }, names);
+  }, [names, optional]);
+const PLAYER_BOX = ["#movie_player .ytp-chrome-bottom", "#movie_player .ytp-right-controls"];
+const overPlayer = (g) => g.hits.some((h) => h.sel === "#movie_player");
+const cornerOk = (g, side = "right") => (side === "right" ? g.pill.right === g.cw - 16 : g.pill.left === 16) && g.pill.bottom === g.ch - 8;
+const fitOk = (g, side = "right") => (g.shown ? g.hits.length === 0 && cornerOk(g, side) : overPlayer(g));
 const VIEWPORTS = [[1366, 513], [1366, 600], [1280, 720], [1440, 900]];
 const COVERED = ["ytd-watch-metadata h1", "ytd-watch-metadata #owner", "#movie_player"];
 const watchPath = await page.evaluate(() => location.pathname);
-for (const strict of [false, true]) {
-  if (strict) {
+const theater = () => page.evaluate(() => Boolean(document.querySelector("ytd-watch-flexy[theater]")));
+const toggleTheatre = async (on) => {
+  if ((await theater()) !== on) await page.evaluate(() => document.querySelector("#movie_player .ytp-size-button")?.click());
+  return (await until(theater, (x) => x === on, 5000, 250)).ok;
+};
+const fitName = (mode, width, height) =>
+  mode === "theatre" && width === 1366 && height === 600
+    ? "A2 theatre 1366×600: the pill is hidden or clear of title, #owner, player and control bar"
+    : `A2 watch page from /results, ${mode}, ${width}×${height}: the pill, if visible, sits in its corner clear of title, #owner, player, control bar${mode === "default" ? ", Show recommendations" : ""}; hidden only while its corner overlaps the player`;
+for (const mode of ["default", "strict Always", "theatre"]) {
+  if (mode === "strict Always") {
     await settingsApi(ctx).set({ mode: "strict" });
     await until(() => page.evaluate(() => document.documentElement.hasAttribute("data-er-strict")), Boolean, 5000, 200);
+  }
+  if (mode === "theatre") {
+    await settingsApi(ctx).set({ mode: "relaxed" });
+    await until(() => page.evaluate(() => !document.documentElement.hasAttribute("data-er-strict")), Boolean, 5000, 200);
+    await page.setViewportSize({ width: 1366, height: 600 });
+    await sleep(1500);
+    if (!(await toggleTheatre(true))) {
+      for (const [width, height] of VIEWPORTS) check(fitName(mode, width, height), null, "precondition: theatre mode did not turn on (.ytp-size-button)");
+      continue;
+    }
   }
   for (const [width, height] of VIEWPORTS) {
     await page.setViewportSize({ width, height });
     await sleep(1500);
-    const g = await geometry(strict ? COVERED : [...COVERED, "#er-reveal"]);
-    const name = `A2 watch page from /results, ${strict ? "strict Always" : "default"}, ${width}×${height}: the pill covers no ${strict ? "title, #owner, player" : "title, #owner, player, Show recommendations"}`;
-    if (strict) console.log(`INFO A2 strict ${width}×${height}: pill overlaps ytd-watch-metadata #actions by ${g.actions ? `${g.actions.x}×${g.actions.y} px` : "n/a (#actions not found)"}`);
+    const g = await geometry(mode === "default" ? [...COVERED, "#er-reveal"] : COVERED, PLAYER_BOX);
+    const name = fitName(mode, width, height);
+    if (mode === "strict Always") console.log(`INFO A2 strict ${width}×${height}: pill overlaps ytd-watch-metadata #actions by ${g.actions ? `${g.actions.x}×${g.actions.y} px` : "n/a (#actions not found)"}`);
+    if (mode === "theatre") console.log(`INFO A2 theatre ${width}×${height}: ${JSON.stringify({ pill: g.pill, shown: g.shown, hits: g.hits })}`);
     if (watchPath !== "/watch" || !g.pill || g.missing.length) check(name, null, `precondition: ${watchPath !== "/watch" ? `not on a watch page (${watchPath})` : !g.pill ? "no pill" : `not found: ${g.missing.join(", ")}`}; ${JSON.stringify(g)}`);
-    else check(name, g.hits.length === 0 && g.pill.right === g.cw - 16 && g.pill.bottom === g.ch - 8, g);
-    if (strict && width === 1366 && height === 600) await page.screenshot({ path: join(OUT, "A2-pill-strict-1366x600.png") });
-    if (!strict && width === 1366 && height === 513) await page.screenshot({ path: join(OUT, "A2-pill-1366x513.png") });
+    else check(name, fitOk(g), g);
+    if (mode === "strict Always" && width === 1366 && height === 600) await page.screenshot({ path: join(OUT, "A2-pill-strict-1366x600.png") });
+    if (mode === "default" && width === 1366 && height === 513) await page.screenshot({ path: join(OUT, "A2-pill-1366x513.png") });
+    if (mode === "theatre" && width === 1366 && height === 600) await page.screenshot({ path: join(OUT, "A2-pill-theatre-1366x600.png") });
   }
-  if (strict) {
-    await settingsApi(ctx).set({ mode: "relaxed" });
-    await until(() => page.evaluate(() => !document.documentElement.hasAttribute("data-er-strict")), Boolean, 5000, 200);
+}
+const pillState = () =>
+  page.evaluate(() => {
+    const node = document.getElementById("er-pill");
+    const r = node?.getBoundingClientRect();
+    return node ? { visibility: getComputedStyle(node).visibility, rect: [r.left, r.top, r.right, r.bottom].map(Math.round) } : null;
+  });
+if (await theater()) {
+  for (const height of [513, 600]) {
+    await page.setViewportSize({ width: 1366, height });
+    await sleep(1500);
+    const first = await pillState();
+    const box = await page.evaluate(() => {
+      const r = document.getElementById("movie_player")?.getBoundingClientRect();
+      return r ? { x: r.left, y: r.top, w: r.width, h: Math.min(r.height, innerHeight - r.top) } : null;
+    });
+    const samples = [];
+    if (box && first) {
+      for (let i = 0; i < 20; i++) {
+        await page.mouse.move(box.x + box.w * ((i * 37) % 100) / 100, box.y + box.h * (0.3 + ((i * 53) % 70) / 100), { steps: 3 });
+        await sleep(100);
+        samples.push(await pillState());
+      }
+      await page.mouse.move(5, 5);
+      await sleep(4000);
+      samples.push(await pillState());
+    }
+    const changed = samples.filter((x) => JSON.stringify(x) !== JSON.stringify(first));
+    check(`E1 theatre 1366×${height}: 20 mouse moves over the player and the controls hiding again leave the pill's visibility and place unchanged`, box && first ? changed.length === 0 : null, box && first ? { first, changed: changed.slice(0, 3) } : "precondition: no player or no pill");
   }
+  await page.setViewportSize({ width: 1366, height: 513 });
+  await sleep(1500);
+  const top = await geometry(COVERED, PLAYER_BOX);
+  await page.evaluate(() => {
+    const spacer = document.createElement("div");
+    spacer.id = "qa-spacer";
+    spacer.style.cssText = "display:block;height:1500px";
+    (document.querySelector("ytd-watch-flexy #below") || document.body).append(spacer);
+  });
+  const scrollTarget = await page.evaluate(() => Math.ceil(document.getElementById("movie_player").getBoundingClientRect().bottom + scrollY + 40));
+  await page.evaluate((y) => scrollTo({ top: y, behavior: "instant" }), scrollTarget);
+  const scrolledAt = Date.now();
+  const { value: down, ok: shownDown } = await until(() => geometry(COVERED.filter((sel) => sel === "#movie_player"), PLAYER_BOX), (g) => g.shown, 1000, 100);
+  const downMs = Date.now() - scrolledAt;
+  const scrolled = await page.evaluate(() => scrollY);
+  await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+  const { value: back, ok: hiddenBack } = await until(() => geometry(COVERED, PLAYER_BOX), (g) => !g.shown, 1000, 100);
+  const name = "E1 theatre 1366×513: hidden at the top (corner over the player), shown in its corner within 1 s of scrolling the player away, hidden again back at the top";
+  if (!top.pill || scrolled < scrollTarget - 2) check(name, null, `precondition: ${!top.pill ? "no pill" : `page did not scroll far enough (${scrolled} < ${scrollTarget})`}`);
+  else check(name, !top.shown && overPlayer(top) && shownDown && down.hits.length === 0 && cornerOk(down) && hiddenBack, { top: { shown: top.shown, hits: top.hits }, down: { shown: down.shown, pill: down.pill, hits: down.hits, ms: downMs }, back: { shown: back.shown, hits: back.hits } });
+  await page.evaluate(() => document.getElementById("qa-spacer")?.remove());
+  await page.setViewportSize({ width: 1366, height: 600 });
+  await toggleTheatre(false);
 }
 await page.setViewportSize({ width: 1366, height: 600 });
 await sleep(1500);
-const theater = () => page.evaluate(() => Boolean(document.querySelector("ytd-watch-flexy[theater]")));
-if (!(await theater())) await page.evaluate(() => document.querySelector("#movie_player .ytp-size-button")?.click());
-const inTheatre = (await until(theater, Boolean, 5000, 250)).ok;
-if (!inTheatre) check("A2 theatre 1366×600: the pill covers no title, #owner, player or control bar", null, "precondition: theatre mode did not turn on (.ytp-size-button)");
+const ring = (sel) =>
+  page.evaluate((s) => {
+    const n = document.activeElement;
+    if (!n || !n.matches(s)) return { focused: false, active: n ? `${n.tagName}#${n.id}.${n.className}` : null };
+    const cs = getComputedStyle(n);
+    return { focused: true, style: cs.outlineStyle, width: parseFloat(cs.outlineWidth), color: cs.outlineColor, offset: cs.outlineOffset };
+  }, sel);
+const visibleRing = (r) => r.focused && r.style !== "none" && r.width >= 2;
+const tabTo = async (sel) => {
+  const ok = await page.evaluate((s) => {
+    const n = document.querySelector(s);
+    if (!n) return false;
+    n.scrollIntoView({ block: "center" });
+    n.focus();
+    return document.activeElement === n;
+  }, sel);
+  if (!ok) return null;
+  await page.keyboard.press("Shift+Tab");
+  await page.keyboard.press("Tab");
+  return ring(sel);
+};
+const mouseFocus = async (sel) => {
+  const target = page.locator(sel).first();
+  const b = await target.boundingBox().catch(() => null);
+  if (!b) return null;
+  await page.evaluate(() => document.activeElement?.blur());
+  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+  await page.mouse.down();
+  const r = await ring(sel);
+  await page.mouse.move(2, 2);
+  await page.mouse.up();
+  return r;
+};
+await page.waitForSelector("#er-comments", { state: "attached", timeout: 10000 }).catch(() => {});
+for (const [label, sel] of [["Show recommendations", "#er-reveal"], ["Show comments", "#er-comments"], ["the pill's ×", "#er-pill button"]]) {
+  const kb = await tabTo(sel);
+  const mouse = kb ? await mouseFocus(sel) : null;
+  const name = `F6 ${label} (${sel}): Tab shows a ≥ 2 px outline, a mouse press shows none`;
+  if (!kb) check(name, null, `precondition: ${sel} not on the page or not focusable`);
+  else check(name, visibleRing(kb) && mouse?.focused === true && mouse.style === "none", { kb, mouse });
+}
+await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+await adOver();
+const endState = await page.evaluate(() => {
+  document.getElementById("er-end")?.remove();
+  const player = document.getElementById("movie_player");
+  const video = player?.querySelector("video.html5-main-video");
+  const why = { video: Boolean(video), ad: Boolean(player?.classList.contains("ad-showing")), page: document.documentElement.dataset.erPage, list: document.documentElement.hasAttribute("data-er-playlist") };
+  video?.dispatchEvent(new Event("ended"));
+  return { ...why, shown: Boolean(document.getElementById("er-end")) };
+});
+const endShown = endState.shown;
+if (!endShown) check("F6 end prompt buttons: Tab shows a ≥ 2 px outline on each, a mouse press shows none", null, `precondition: the end prompt did not open; ${JSON.stringify(endState)}`);
 else {
-  await sleep(1500);
-  const g = await geometry([...COVERED, "#movie_player .ytp-chrome-bottom", "#movie_player .ytp-right-controls"]);
-  console.log(`INFO A2 theatre 1366×600: ${JSON.stringify({ pill: g.pill, hits: g.hits, missing: g.missing })}`);
-  await page.screenshot({ path: join(OUT, "A2-pill-theatre-1366x600.png") });
-  if (!g.pill || g.missing.length) check("A2 theatre 1366×600: the pill covers no title, #owner, player or control bar", null, `precondition: ${!g.pill ? "no pill" : `not found: ${g.missing.join(", ")}`}; ${JSON.stringify(g)}`);
-  else check("A2 theatre 1366×600: the pill covers no title, #owner, player or control bar", g.hits.length === 0, g);
-  await page.evaluate(() => document.querySelector("#movie_player .ytp-size-button")?.click());
-  await until(theater, (on) => !on, 5000, 250);
+  await page.evaluate(() => document.getElementById("er-end").focus());
+  const count = await page.locator("#er-end button").count();
+  const kbs = [];
+  for (let i = 0; i < count; i++) {
+    await page.keyboard.press("Tab");
+    kbs.push(await ring("#er-end button"));
+  }
+  const mouse = await mouseFocus("#er-end button:not(.er-primary)");
+  check("F6 end prompt buttons: Tab shows a ≥ 2 px outline on each, a mouse press shows none", count >= 2 && kbs.every(visibleRing) && mouse?.focused === true && mouse.style === "none", { count, kbs, mouse });
+  await page.evaluate(() => document.getElementById("er-end")?.remove());
 }
 const chatState = () =>
   page.evaluate(() => {
@@ -486,6 +614,9 @@ if (!(await fakeChat(420))) check(`A2 chat: visible live chat (${FAKE}) → data
 else {
   const { value: on } = await until(chatState, (x) => x.attr && left(x), 3000, 250);
   check(`A2 chat: visible live chat (${FAKE}) → data-er-chat, pill bottom-left`, on.attr && left(on), on);
+  await sleep(500);
+  const chatFit = await geometry(["#movie_player"], PLAYER_BOX);
+  check(`E1 chat (${FAKE}), 1366×600: the pill, if visible, sits bottom-left clear of the player and its control bar; hidden only while its corner overlaps the player`, chatFit.pill ? fitOk(chatFit, "left") : null, chatFit.pill ? chatFit : "precondition: no pill");
   await fakeChat(48);
   const { value: collapsed } = await until(chatState, (x) => !x.attr, 3000, 250);
   check("A2 chat: chat collapsed to 48 px → data-er-chat cleared, pill back bottom-right", !collapsed.attr && right(collapsed), collapsed);
@@ -610,7 +741,7 @@ await page.waitForSelector("ytd-watch-metadata h1", { timeout: 15000 }).catch(()
 await page.waitForSelector("#er-reveal", { timeout: 10000 }).catch(() => {});
 await sleep(2000);
 const rtlDir = await page.evaluate(() => ({ body: document.body.getAttribute("dir"), html: document.documentElement.getAttribute("dir"), lang: document.documentElement.lang }));
-const rtl = await geometry([...COVERED, "#er-reveal"]);
+const rtl = await geometry([...COVERED, "#er-reveal"], PLAYER_BOX);
 await page.screenshot({ path: join(OUT, "A2-pill-rtl-1366x600.png") });
 if (rtlDir.body !== "rtl" || !(await fakeChat(420))) check(`A2 RTL + visible live chat (${FAKE}) → pill bottom-right, away from the chat on the left`, null, `precondition: ${rtlDir.body !== "rtl" ? "YouTube did not switch to RTL" : "no #secondary"}`);
 else {
@@ -626,9 +757,9 @@ else {
   check("A2 chat: in-app navigation away from the watch page clears data-er-chat", afterNav.page === "search" ? !afterNav.attr : null, afterNav.page === "search" ? { ...afterNav, clearedWithinMs: navMs } : `precondition: in-app search did not reach /results; ${JSON.stringify(afterNav)}`);
 }
 await context.clearCookies({ name: "PREF" });
-const rtlName = "A2 RTL YouTube (hl=he, body[dir=rtl]) watch page: the pill sits bottom-left, clear of the mirrored title, #owner, player, Show recommendations";
+const rtlName = "A2 RTL YouTube (hl=he, body[dir=rtl]) watch page: the pill, if visible, sits bottom-left clear of the mirrored title, #owner, player, control bar, Show recommendations; hidden only while its corner overlaps the player";
 if (rtlDir.body !== "rtl" || !rtl.pill || rtl.missing.length) check(rtlName, null, `precondition: ${rtlDir.body !== "rtl" ? "YouTube did not switch to RTL" : !rtl.pill ? "no pill" : `not found: ${rtl.missing.join(", ")}`}; ${JSON.stringify({ rtlDir, rtl })}`);
-else check(rtlName, rtl.hits.length === 0 && rtl.pill.left === 16 && rtl.pill.bottom === rtl.ch - 8, { rtlDir, rtl });
+else check(rtlName, fitOk(rtl, "left"), { rtlDir, rtl });
 await finish(ctx, check);
 save("v04-fixtures.json");
 await context.close();

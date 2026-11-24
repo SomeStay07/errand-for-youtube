@@ -34,6 +34,9 @@
   let landing;
   let autoplayFlag = false;
   let endCleanup = null;
+  let fitTimer = 0;
+  let fitPlayer = null;
+  const fitObserver = new ResizeObserver(() => scheduleFit());
   const mountGen = { related: 0, comments: 0, strictNote: 0 };
   const LANDING_KEY = "errandLanding";
   const SHORTS_KEY = "errandShorts";
@@ -81,6 +84,11 @@
     document.removeEventListener("click", onClick, true);
     window.removeEventListener("keydown", onKeydown, true);
     watchObserver?.disconnect();
+    fitObserver.disconnect();
+    clearTimeout(fitTimer);
+    window.removeEventListener("resize", scheduleFit);
+    window.removeEventListener("scroll", onScroll);
+    document.removeEventListener("fullscreenchange", scheduleFit);
     endCleanup?.();
     for (const id of ["er-intent", "er-pill", "er-reveal", "er-comments", "er-strict-note", "er-end"]) document.getElementById(id)?.remove();
     root.removeAttribute("data-er-chat");
@@ -318,6 +326,30 @@
     link.setAttribute("href", L.searchUrl(text));
     if (back) link.setAttribute("title", back);
     else link.removeAttribute("title");
+    fitPill();
+  }
+
+  function fitPill() {
+    clearTimeout(fitTimer);
+    const pill = document.getElementById("er-pill");
+    const player = root.dataset.erPage === "watch" ? document.getElementById("movie_player") : null;
+    if (player !== fitPlayer) {
+      fitObserver.disconnect();
+      if (player) fitObserver.observe(player);
+      fitPlayer = player;
+    }
+    if (!pill) return;
+    const covers = Boolean(player) && L.pillCovers(pill.getBoundingClientRect(), player.getBoundingClientRect());
+    if (pill.hasAttribute("data-er-covered") !== covers) pill.toggleAttribute("data-er-covered", covers);
+  }
+
+  function scheduleFit() {
+    clearTimeout(fitTimer);
+    fitTimer = setTimeout(fitPill, 150);
+  }
+
+  function onScroll() {
+    if (root.dataset.erPage === "watch" && document.getElementById("er-pill")) scheduleFit();
   }
 
   function searchIcon() {
@@ -774,6 +806,7 @@
     removeEndPrompt();
     reconcileButtons(state, true);
     syncChat();
+    fitPill();
     scheduleHealth();
     if (root.dataset.erPage === "home") focusIntentBox(!initial);
   }
@@ -826,7 +859,10 @@
 
   function syncChat() {
     const height = Math.max(0, ...[...document.querySelectorAll("ytd-live-chat-frame")].map((frame) => frame.getBoundingClientRect().height));
-    root.toggleAttribute("data-er-chat", L.chatShown(root.dataset.erPage, height));
+    const chat = L.chatShown(root.dataset.erPage, height);
+    if (root.hasAttribute("data-er-chat") === chat) return;
+    root.toggleAttribute("data-er-chat", chat);
+    fitPill();
   }
 
   function storedLanding() {
@@ -952,6 +988,9 @@
 
   document.addEventListener("click", onClick, true);
   window.addEventListener("keydown", onKeydown, true);
+  window.addEventListener("resize", scheduleFit);
+  window.addEventListener("scroll", onScroll, { passive: true });
+  document.addEventListener("fullscreenchange", scheduleFit);
 
   pollTimer = setInterval(() => {
     if (!alive()) return shutdown();

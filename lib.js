@@ -292,6 +292,13 @@
     return HOME_TARGETS[settings.homeTarget] || null;
   }
 
+  function pillCovers(pill, player) {
+    if (!pill || !player) return false;
+    const x = Math.min(pill.right, player.right) - Math.max(pill.left, player.left);
+    const y = Math.min(pill.bottom, player.bottom) - Math.max(pill.top, player.top);
+    return x >= 1 && y >= 1;
+  }
+
   const CHAT_MIN_PX = 200;
 
   function chatShown(page, height) {
@@ -662,6 +669,7 @@
     activeIntent,
     landingVideo,
     chatShown,
+    pillCovers,
     autoplayOffOnUpdate,
     searchUrl,
     canTakeFocus,

@@ -289,8 +289,20 @@ html[data-er-page="watch"][data-er-chat] body[dir="rtl"] #er-pill {
   text-decoration: underline;
 }
 
-#er-pill a:focus-visible {
+#er-pill[data-er-covered] {
+  visibility: hidden;
+}
+
+#er-pill a:focus-visible,
+#er-pill button:focus-visible,
+#er-reveal:focus-visible,
+#er-comments:focus-visible {
   outline: 2px solid var(--er-accent);
+  outline-offset: 2px;
+}
+
+#er-end button:focus-visible {
+  outline: 2px solid #fff;
   outline-offset: 2px;
 }
 

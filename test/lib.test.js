@@ -689,11 +689,17 @@ test("the popup passes the locale Chrome picked for Errand's messages to the cha
   assert.match(popup, /L\.changesUrl\(note\.version, chrome\.i18n\.getMessage\("@@ui_locale"\)\)/);
 });
 
-test("the pill text is a link that keeps its colour and shows a focus ring", () => {
+test("the pill text is a link that keeps its colour, and every Errand button shows a 2 px focus ring from the keyboard", () => {
   const css = hideCss();
   assert.match(css, /#er-pill :is\(span, a\) \{[^}]*text-overflow: ellipsis/);
   assert.match(css, /#er-pill a \{[^}]*color: inherit;[^}]*text-decoration: none;/);
-  assert.match(css, /#er-pill a:focus-visible \{[^}]*outline: 2px solid var\(--er-accent\)/);
+  const ringFor = (sel) =>
+    [...css.matchAll(/([^{}]+)\{([^}]*)\}/g)].find(([, selectors, body]) => selectors.split(",").map((x) => x.trim()).includes(sel) && /outline:/.test(body))?.[2] ?? "";
+  for (const sel of ["#er-pill a:focus-visible", "#er-pill button:focus-visible", "#er-reveal:focus-visible", "#er-comments:focus-visible"]) {
+    assert.match(ringFor(sel), /outline: 2px solid var\(--er-accent\);\s*outline-offset: 2px;/, sel);
+  }
+  assert.match(ringFor("#er-end button:focus-visible"), /outline: 2px solid #fff;\s*outline-offset: 2px;/);
+  assert.doesNotMatch(css, /#er-intent input:focus-visible/);
 });
 
 test("selectors shared with hide.css are hidden there verbatim, and the watch checks cover both layouts", () => {
@@ -1258,4 +1264,16 @@ test("strictStatus names the popup's strict status line, and nothing outside str
   assert.equal(L.strictStatus(L.mergeSettings({ mode: "auto" }), false), null);
   assert.equal(L.strictStatus(L.mergeSettings({ mode: "relaxed" }), false), null);
   assert.equal(L.strictStatus(L.mergeSettings({ mode: "strict" }), false), null);
+});
+
+test("pillCovers: the pill hides only when it overlaps the player by at least 1 px both ways", () => {
+  const player = { left: 0, top: 56, right: 1351, bottom: 536 };
+  assert.equal(L.pillCovers({ left: 1120, top: 465, right: 1335, bottom: 505 }, player), true);
+  assert.equal(L.pillCovers({ left: 1120, top: 527, right: 1335, bottom: 567 }, player), true);
+  assert.equal(L.pillCovers({ left: 1120, top: 535.5, right: 1335, bottom: 575 }, player), false);
+  assert.equal(L.pillCovers({ left: 1120, top: 552, right: 1335, bottom: 592 }, player), false);
+  assert.equal(L.pillCovers({ left: 1120, top: 449, right: 1335, bottom: 489 }, { left: 95, top: 68, right: 772, bottom: 449 }), false);
+  assert.equal(L.pillCovers({ left: 1120, top: 465, right: 1335, bottom: 505 }, { left: 0, top: 0, right: 0, bottom: 0 }), false);
+  assert.equal(L.pillCovers(null, player), false);
+  assert.equal(L.pillCovers({ left: 1120, top: 465, right: 1335, bottom: 505 }, null), false);
 });
