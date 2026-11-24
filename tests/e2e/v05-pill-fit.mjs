@@ -100,6 +100,22 @@ else {
   else check(heldName, ok && after.near === true && later?.shown === false, { held: { shown: held.shown }, after, hideMs, later: { shown: later?.shown, near: later?.near } });
 }
 
+for (const [height, want] of [[588, "hidden"], [592, "shown"]]) {
+  const gapName = `E1 theatre 1366×${height}: the pill ${want === "hidden" ? "a few px below the player (no overlap) is hidden" : "8 px or more below the player is shown"}`;
+  if (!theatreOn || !(await theater())) {
+    check(gapName, null, "precondition: theatre mode is off");
+    continue;
+  }
+  await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+  await page.setViewportSize({ width: 1366, height });
+  await sleep(1500);
+  const g = await fit();
+  const gap = g?.pillRect && g.playerRect ? g.pillRect[1] - g.playerRect[3] : null;
+  const fits = want === "hidden" ? gap !== null && gap >= 0 && gap < 8 : gap !== null && gap >= 8;
+  if (!g?.pill || !fits) check(gapName, null, `precondition: gap between player bottom and pill top is ${gap} px, the case needs ${want === "hidden" ? "0–7" : "≥ 8"}; ${JSON.stringify(g)}`);
+  else check(gapName, g.shown === (want === "shown"), { gap, g });
+}
+
 const focusName = "E1 the pill keeps showing while it holds focus (× focused, theatre 1366×600 → 513), and hides within 1 s once focus leaves it";
 const innerName = "E1 moving focus inside the pill (× → link by Shift+Tab) at 1366×513 keeps it shown";
 if (!theatreOn || !(await theater())) {
