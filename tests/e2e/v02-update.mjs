@@ -2,7 +2,7 @@ import { cpSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { launch, reporter, sleep, until, finish, distStale, searchVideoUrls, OUT, EXT } from "./harness.mjs";
 
-if (!process.env.E2E_GATE && !process.env.E2E_ALLOW_STALE && distStale().length) throw new Error(`${EXT} is older than the sources (${distStale().join(", ")}); run npm run build`);
+if (!process.env.E2E_GATE && !process.env.E2E_ALLOW_STALE && distStale(EXT).length) throw new Error(`${EXT} is older than the sources (${distStale(EXT).join(", ")}); run npm run build`);
 
 const { check, save } = reporter();
 const copy = join(OUT, "ext-copy");
