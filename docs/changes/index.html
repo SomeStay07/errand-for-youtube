@@ -25,6 +25,18 @@
       <h1>What changed in Errand</h1>
       <p class="lead">Changes you'll notice, version by version. When a YouTube change breaks something in Errand, the fix is listed on the <a href="../breakage/">Known breakages and fixes</a> page.</p>
     </section>
+    <section id="v0.5">
+      <h2>0.5.0</h2>
+      <ul>
+        <li>If YouTube keeps sending a Short back to the Shorts player, Errand now gives up after two tries in 10 seconds, and the Short stays in the Shorts player. Until you close that tab, Errand doesn't redirect Shorts pages in it; a new tab works as usual. The icon shows "!", and the menu says Errand isn't working on Shorts. Before, nothing stopped Errand from trying again and again.</li>
+        <li>On a video page, the "Here for" label no longer covers the player or its buttons. When the player reaches the label's corner, as in theater mode in a short window, the label hides. It comes back when the player clears that corner, for example when you scroll down.</li>
+        <li>In strict mode, a video page now says so in one grey line under the video, where the comments would be. It reads Errand, then "Strict mode is always on" or the time strict mode ends. Under the home question, the same line takes the place of the hint about "Choose another look". Nothing in it can be clicked.</li>
+        <li>Updating from 0.4 leaves your settings as they were. A test now checks this before every release.</li>
+        <li>When you move around with the Tab key, Errand's buttons on YouTube now show a clear outline. This goes for "Show recommendations", "Show comments", the × on the "Here for" label and the buttons of the end-of-video question.</li>
+        <li>Errand's Spanish now uses words common in both Latin America and Spain, and the Chrome Web Store shows Errand in Spanish in Latin America too.</li>
+        <!-- W1 pending -->
+      </ul>
+    </section>
     <section id="v0.4">
       <h2>0.4.0</h2>
       <ul>
@@ -98,6 +110,7 @@
         <li>The countdown before recommendations appear no longer asks "Are you sure?".</li>
       </ul>
     </section>
+    <p class="small">If Errand works for you, a <a href="https://chromewebstore.google.com/detail/jhpaobkpbnidoaemnkojmkmnddoegdhg">rating in the Chrome Web Store</a> helps other people find it.</p>
   </main>
   <footer><a href="../">Errand</a> · <a href="https://github.com/SomeStay07/errand-for-youtube">GitHub</a> · <a href="https://github.com/SomeStay07/errand-for-youtube/issues">Open an issue</a> · <a href="../breakage/">Known breakages and fixes</a></footer>
   <script>

@@ -6,7 +6,7 @@
     "message": "YouTube siempre tiene otro video para ti. Errand oculta Shorts y el feed y, al acabar tu video, ofrece cerrar la pestaña. Gratis."
   },
   "actionTitle": {
-    "message": "Ajustes de Errand"
+    "message": "Configuración de Errand"
   },
   "intentTitle": {
     "message": "¿Qué vienes a ver?"
@@ -234,7 +234,7 @@
     "message": "Informar de un problema"
   },
   "rateErrand": {
-    "message": "Valorar Errand"
+    "message": "Calificar Errand"
   },
   "copyLink": {
     "message": "Copiar enlace de Errand"
@@ -264,7 +264,7 @@
     "message": "Qué cambia en YouTube"
   },
   "welcomeCustom": {
-    "message": "Ninguna opción coincide con tus ajustes. Si eliges una, cambian Inicio, Shorts y Página del video; el modo estricto y \"Más\" quedan igual."
+    "message": "Ninguna opción coincide con tu configuración. Si eliges una, cambian Inicio, Shorts y Página del video; el modo estricto y \"Más\" quedan igual."
   },
   "welcomeAsk1": {
     "message": "En Inicio verás \"¿Qué vienes a ver?\" en vez del feed."
@@ -291,7 +291,7 @@
     "message": "Abrir YouTube"
   },
   "welcomePin": {
-    "message": "Fija Errand desde el icono de extensiones de la barra. Ahí están los ajustes e \"Informar de un problema\"."
+    "message": "Fija Errand desde el icono de extensiones de la barra. Ahí encuentras la configuración e \"Informar de un problema\"."
   },
   "errandsSummary": {
     "message": "Recados hechos en los últimos 7 días: $DONE$",
@@ -398,7 +398,7 @@
     "message": "Novedades"
   },
   "noteRate": {
-    "message": "Una valoración en la tienda ayuda a otras personas a encontrar Errand."
+    "message": "Una calificación en la tienda ayuda a otras personas a encontrar Errand."
   },
   "noteDismiss": {
     "message": "No volver a mostrar"
@@ -421,12 +421,12 @@
     "message": "Esto es Errand. Para cambiarlo, abre Errand desde el menú de extensiones del navegador y haz clic en \"Elegir otro aspecto\"."
   },
   "welcomePinOpera": {
-    "message": "Fija Errand desde el icono de extensiones (un cubo). Ahí están los ajustes e \"Informar de un problema\"."
+    "message": "Fija Errand desde el icono de extensiones (un cubo). Ahí encuentras la configuración e \"Informar de un problema\"."
   },
   "welcomePinYandex": {
-    "message": "El icono de Errand está a la derecha de la barra de direcciones. Ahí están los ajustes e \"Informar de un problema\"."
+    "message": "El icono de Errand está a la derecha de la barra de direcciones. Ahí encuentras la configuración e \"Informar de un problema\"."
   },
   "welcomePinAny": {
-    "message": "Busca Errand en el menú de extensiones del navegador. Ahí están los ajustes e \"Informar de un problema\"."
+    "message": "Busca Errand en el menú de extensiones del navegador. Ahí encuentras la configuración e \"Informar de un problema\"."
   }
 }

@@ -25,6 +25,18 @@
       <h1>Novedades de Errand</h1>
       <p class="lead">Los cambios que vas a notar, versión a versión. Si un cambio de YouTube rompe algo de Errand, el arreglo queda anotado en la página <a href="../../breakage/">Fallos conocidos y arreglos</a> (en inglés).</p>
     </section>
+    <section id="v0.5">
+      <h2>0.5.0</h2>
+      <ul>
+        <li>Si YouTube sigue devolviendo un Short al reproductor de Shorts, Errand ahora deja de intentarlo después de dos intentos en 10 segundos. El Short se queda en el reproductor de Shorts. Hasta que cierres esa pestaña, Errand no redirige las páginas de Shorts en ella; en una pestaña nueva todo funciona como siempre. El icono muestra "!" y el menú dice que Errand no funciona en Shorts. Antes, nada impedía que Errand lo intentara una y otra vez.</li>
+        <li>En una página de video, la etiqueta "Buscas" ya no tapa el reproductor ni sus botones. Cuando el reproductor llega a la esquina de la etiqueta, como en modo cine en una ventana de poca altura, la etiqueta se oculta. Vuelve cuando el reproductor deja libre esa esquina, por ejemplo al desplazarte hacia abajo.</li>
+        <li>En modo estricto, la página de video ahora lo indica con una línea gris bajo el video, donde irían los comentarios. Dice Errand y luego "Modo estricto siempre activo" o la hora en que termina. Bajo la pregunta de Inicio, la misma línea reemplaza la ayuda sobre "Elegir otro aspecto". No tiene nada para hacer clic.</li>
+        <li>Al actualizar desde la 0.4, tu configuración queda como estaba. Ahora una prueba automática lo verifica antes de publicar cada versión.</li>
+        <li>Cuando te mueves con la tecla Tab, los botones de Errand en YouTube ahora muestran un contorno claro. Vale para "Mostrar recomendaciones", "Mostrar comentarios", la × de la etiqueta "Buscas" y los botones de la pregunta del final del video.</li>
+        <li>El español de Errand ahora usa palabras comunes en Latinoamérica y en España, como "Calificar Errand" y "Configuración de Errand". En la Chrome Web Store, Errand también aparece en español en Latinoamérica.</li>
+        <!-- W1 pending -->
+      </ul>
+    </section>
     <section id="v0.4">
       <h2>0.4.0</h2>
       <ul>
@@ -98,6 +110,7 @@
         <li>La espera antes de mostrar las recomendaciones ya no pide confirmación.</li>
       </ul>
     </section>
+    <p class="small">Si Errand te sirve, una <a href="https://chromewebstore.google.com/detail/jhpaobkpbnidoaemnkojmkmnddoegdhg">calificación en la Chrome Web Store</a> ayuda a otras personas a encontrarlo.</p>
   </main>
   <footer><a href="../../">Errand</a> · <a href="https://github.com/SomeStay07/errand-for-youtube">GitHub</a> · <a href="https://github.com/SomeStay07/errand-for-youtube/issues">Informar de un problema</a> · <a href="../../breakage/">Fallos conocidos y arreglos (en inglés)</a></footer>
 </body>
