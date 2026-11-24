@@ -736,7 +736,7 @@ await context.clearCookies({ name: "PREF" });
 const rtlName = "A2 RTL YouTube (hl=he, body[dir=rtl]) watch page: the pill, if visible, sits bottom-left clear of the mirrored title, #owner, player, control bar, Show recommendations; hidden only while its corner overlaps the player";
 if (rtlDir.body !== "rtl" || !rtl.pill || rtl.missing.length) check(rtlName, null, `precondition: ${rtlDir.body !== "rtl" ? "YouTube did not switch to RTL" : !rtl.pill ? "no pill" : `not found: ${rtl.missing.join(", ")}`}; ${JSON.stringify({ rtlDir, rtl })}`);
 else check(rtlName, fitOk(rtl, "left"), { rtlDir, rtl });
-await openWatch(urls[0]);
+await openWatch(`https://www.youtube.com/watch?v=${PLAYABLE}`);
 const endState = await page.evaluate(() => {
   document.getElementById("er-end")?.remove();
   const player = document.getElementById("movie_player");
@@ -746,17 +746,22 @@ const endState = await page.evaluate(() => {
   return { ...why, shown: Boolean(document.getElementById("er-end")) };
 });
 const endShown = endState.shown;
-if (!endShown) check("F6 end prompt buttons: Tab shows a ≥ 2 px outline on each, a mouse press shows none", null, `precondition: the end prompt did not open; ${JSON.stringify(endState)}`);
+const covered = endShown
+  ? await page.evaluate(() => {
+      const b = document.querySelector("#er-end button")?.getBoundingClientRect();
+      const top = b ? document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2) : null;
+      return top && !top.closest("#er-end") ? top.tagName.toLowerCase() : null;
+    })
+  : null;
+const endName = "F6 end prompt buttons: Tab shows a ≥ 2 px outline on each, a mouse press shows none";
+if (!endShown) check(endName, null, `precondition: the end prompt did not open; ${JSON.stringify(endState)}`);
+else if (covered) check(endName, null, `precondition: YouTube's ${covered} sits over the player and the end prompt`);
 else {
-  await page.evaluate(() => document.getElementById("er-end").focus());
-  const count = await page.locator("#er-end button").count();
+  const count = await page.locator("#er-end .er-actions > button").count();
   const kbs = [];
-  for (let i = 0; i < count; i++) {
-    await page.keyboard.press("Tab");
-    kbs.push(await ring("#er-end button"));
-  }
+  for (let i = 1; i <= count; i++) kbs.push(await tabTo(`#er-end .er-actions > button:nth-child(${i})`));
   const mouse = await mouseFocus("#er-end button:not(.er-primary)");
-  check("F6 end prompt buttons: Tab shows a ≥ 2 px outline on each, a mouse press shows none", count >= 2 && kbs.every(visibleRing) && mouse?.focused === true && mouse.style === "none", { count, kbs, mouse });
+  check(endName, count >= 2 && kbs.every((r) => r && visibleRing(r)) && mouse?.focused === true && mouse.style === "none", { count, kbs, mouse });
   await page.evaluate(() => document.getElementById("er-end")?.remove());
 }
 await finish(ctx, check);
