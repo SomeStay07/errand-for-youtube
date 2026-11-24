@@ -209,3 +209,7 @@ td {
   flex-wrap: wrap;
   gap: 8px 20px;
 }
+
+.shot + h2 {
+  margin-top: 48px;
+}
