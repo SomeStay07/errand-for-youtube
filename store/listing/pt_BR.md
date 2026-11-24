@@ -13,11 +13,11 @@ A reprodução automática fica desligada: quando o seu vídeo acaba, nenhum out
 O que muda
 
 • O Início mostra uma pergunta, no lugar do feed. Digite a resposta e você cai nos resultados da pesquisa. O Início também pode abrir Assistir mais tarde, o Feed do YouTube ou Inscrições (lá sem a faixa de vídeos mais relevantes).
-• Os Shorts somem do Início, da pesquisa, das Inscrições, das páginas de canal e da barra lateral. Os links deles abrem como um vídeo normal, sem rolagem infinita, ou nem abrem, se você escolher assim. Os Playables, os jogos do YouTube, também somem do Início e da barra lateral.
+• Os Shorts somem do Início, da pesquisa, das Inscrições, das páginas de canal e da barra lateral. Os links deles abrem como um vídeo normal, sem rolagem infinita (a não ser que o YouTube insista em devolvê-los aos Shorts), ou nem abrem, se você escolher assim. Os Playables, os jogos do YouTube, também somem do Início e da barra lateral.
 • A página do vídeo não tem coluna de recomendações. Se precisar dela, clique em "Mostrar recomendações" e espere 10 segundos. Os comentários abrem com um botão "Mostrar comentários".
 • Se você digitou o que veio ver, no fim do vídeo o botão "Voltar aos resultados" leva à sua pesquisa.
 • Com o visual padrão, também somem as miniaturas de Mix (no feed, na pesquisa e nas recomendações), as sugestões que aparecem com a caixa de pesquisa vazia e as faixas de recomendações no meio dos resultados. No menu, dá para ocultar também o chat ao vivo, o sino de notificações e as contagens de visualizações, curtidas e inscritos, ou desbotar as miniaturas até passar o mouse.
-• O modo rígido pode seguir um horário, por exemplo de segunda a sexta, das 9h às 18h, e nesse período tira os botões de "mostrar".
+• O modo rígido pode seguir um horário, por exemplo de segunda a sexta, das 9h às 18h, e nesse período tira os botões de "mostrar". Uma linha cinza na página do vídeo avisa que ele está ativo.
 • "Pausar 15 min" desliga tudo depois de 10 segundos de espera e depois volta a ligar sozinho. No modo rígido não há pausa. Desligar o modo rígido também leva 10 segundos, e com horário ele fica desligado só até o fim daquele período.
 • O menu mostra quantas vezes, nos últimos 7 dias, você digitou o que veio ver e o vídeo chegou ao fim.
 

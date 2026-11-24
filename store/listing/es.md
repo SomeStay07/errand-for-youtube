@@ -13,11 +13,11 @@ Por defecto, cuando acaba tu video, la reproducción automática no pone otro, s
 Qué cambia
 
 • Inicio muestra una sola pregunta en lugar del feed. Escribes la respuesta y llegas a los resultados de búsqueda. Inicio también puede abrir Ver más tarde, el feed de YouTube o Suscripciones (allí sin la fila de videos más relevantes).
-• Los Shorts desaparecen de Inicio, la búsqueda, Suscripciones, las páginas de canal y el menú lateral. Sus enlaces se abren como un video normal, sin desplazamiento infinito, o no se abren, si así lo eliges. Los Playables, los juegos de YouTube, también desaparecen de Inicio y del menú lateral.
+• Los Shorts desaparecen de Inicio, la búsqueda, Suscripciones, las páginas de canal y el menú lateral. Sus enlaces se abren como un video normal, sin desplazamiento infinito (salvo que YouTube los devuelva una y otra vez a Shorts), o no se abren, si así lo eliges. Los Playables, los juegos de YouTube, también desaparecen de Inicio y del menú lateral.
 • La página del video no tiene columna de recomendaciones. Si la necesitas, haz clic en "Mostrar recomendaciones" y espera 10 segundos. Los comentarios se abren con un botón "Mostrar comentarios".
 • Si escribiste qué venías a ver, al final "Volver a los resultados" te devuelve a tu búsqueda.
 • Con la configuración predeterminada también se ocultan las tarjetas de Mix, las sugerencias que aparecen bajo el cuadro de búsqueda vacío y las secciones de recomendaciones dentro de los resultados. En el menú puedes ocultar además el chat en vivo, la campana y los contadores de vistas, "me gusta" y suscriptores, o atenuar las miniaturas hasta que pases el cursor por encima.
-• El modo estricto se activa según un horario, por ejemplo de lunes a viernes de 9 a 18, y en esas horas quita los botones de "mostrar".
+• El modo estricto se activa según un horario, por ejemplo de lunes a viernes de 9 a 18, y en esas horas quita los botones de "mostrar". Una línea gris en la página del video indica que está activo.
 • "Pausar 15 min" lo desactiva todo tras 10 segundos de espera. A los 15 minutos, Errand se vuelve a activar sin que hagas nada. En modo estricto no hay pausa. Desactivar el modo estricto también lleva 10 segundos, y con horario solo queda desactivado hasta el final de esa franja.
 • El menú muestra cuántos recados terminaste en los últimos 7 días.
 

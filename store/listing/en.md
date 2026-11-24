@@ -13,11 +13,11 @@ When your video ends, autoplay doesn't start the next one, unless you opened a p
 What changes
 
 • Home shows one question instead of the feed. Type the answer and you land on search results. Home can also open Watch later, YouTube's feed or Subscriptions (there without the "Most relevant" shelf).
-• Shorts disappear from home, search, subscriptions, channel pages and the sidebar. Their links open as normal videos with no endless scrolling, or don't open at all if you choose that. Playables, YouTube's games, are gone from home and the sidebar too.
+• Shorts disappear from home, search, subscriptions, channel pages and the sidebar. Their links open as normal videos with no endless scrolling (unless YouTube keeps sending them back), or don't open at all if you choose that. Playables, YouTube's games, are gone from home and the sidebar too.
 • Video pages have no recommendations column. If you need it, press "Show recommendations" and wait 10 seconds. Comments open with a "Show comments" button.
 • If you typed what you came for, "Back to results" at the end takes you back to your search.
 • With the default look, Mix tiles, the suggestions under an empty search box and recommendation shelves inside search results are hidden too. The menu can also hide live chat, the notification bell and view, like and subscriber counts, or dim thumbnails until you hover.
-• Strict mode runs on a schedule, say weekdays 9 to 6, and removes the "show" buttons for those hours.
+• Strict mode runs on a schedule, say weekdays 9 to 6, and removes the "show" buttons for those hours. A grey line on the video page says it's on.
 • "Pause 15 min" turns everything off after a 10-second wait and comes back on by itself. Strict mode has no pause. Turning it off also takes a 10-second wait, and on a schedule it stays off only until those hours end.
 • The menu shows how many errands you finished in the last 7 days.
 

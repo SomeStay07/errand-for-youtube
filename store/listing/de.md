@@ -13,11 +13,11 @@ Ist dein Video zu Ende, startet Autoplay kein weiteres, außer in einer Playlist
 Was sich ändert
 
 • Die Startseite zeigt statt des Feeds eine einzige Frage. Tipp die Antwort ein und du landest bei den Suchergebnissen. Die Startseite kann auch "Später ansehen", den YouTube-Feed oder die Abos öffnen (dort ohne die Leiste mit den relevantesten Videos).
-• Shorts verschwinden von der Startseite, aus der Suche, den Abos, von Kanalseiten und aus der Seitenleiste. Ihre Links öffnen sich als normales Video ohne endloses Scrollen oder gar nicht, wenn du das so einstellst. Playables, die Spiele von YouTube, verschwinden auch von der Startseite und aus der Seitenleiste.
+• Shorts verschwinden von der Startseite, aus der Suche, den Abos, von Kanalseiten und aus der Seitenleiste. Ihre Links öffnen sich als normales Video ohne endloses Scrollen (außer YouTube schickt sie ständig zurück) oder gar nicht, wenn du das so einstellst. Playables, die Spiele von YouTube, verschwinden auch von der Startseite und aus der Seitenleiste.
 • Videoseiten haben keine Empfehlungsspalte. Wenn du sie brauchst, klick auf "Empfehlungen anzeigen" und warte 10 Sekunden. Kommentare öffnest du mit dem Button "Kommentare anzeigen".
 • Hast du eingetippt, was du suchst, bringt dich am Ende "Zurück zu den Ergebnissen" wieder zur Suche.
 • Mit den Standardeinstellungen sind auch Mix-Kacheln, die Vorschläge bei leerem Suchfeld und Empfehlungsleisten in den Suchergebnissen ausgeblendet. Im Menü kannst du außerdem Livechat, die Benachrichtigungsglocke und Aufrufe-, Like- und Abonnentenzahlen ausblenden oder Thumbnails ausgrauen, bis du mit der Maus darüberfährst.
-• Der strenge Modus läuft nach Zeitplan, etwa werktags von 9 bis 18 Uhr, und nimmt in dieser Zeit die Buttons weg, die Ausgeblendetes wieder zeigen.
+• Der strenge Modus läuft nach Zeitplan, etwa werktags von 9 bis 18 Uhr, und nimmt in dieser Zeit die Buttons weg, die Ausgeblendetes wieder zeigen. Eine graue Zeile auf der Videoseite zeigt, dass er an ist.
 • "15 Min. Pause" schaltet nach 10 Sekunden Wartezeit alles aus und von selbst wieder ein. Im strengen Modus gibt es keine Pause. Auch der strenge Modus geht erst nach 10 Sekunden aus, und nach Zeitplan nur bis zum Ende des Zeitfensters.
 • Das Menü zeigt, wie viele Besorgungen du in den letzten 7 Tagen erledigt hast.
 
