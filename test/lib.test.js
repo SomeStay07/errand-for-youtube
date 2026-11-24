@@ -991,18 +991,38 @@ test("shortsGuard counts only the same Short inside 10 s", () => {
   const x2 = L.shortsGuard(y.record, "abcdef", t0 + 2000);
   assert.equal(x2.redirect, true);
   assert.equal(x2.tripped, false);
-  const back = L.shortsGuard({ id: "abcdef", count: 2, first: t0 + 5000 }, "abcdef", t0);
+  const back = L.shortsGuard({ id: "abcdef", count: 2, first: t0 + 5000, last: t0 + 5000 }, "abcdef", t0);
   assert.equal(back.redirect, true);
   assert.equal(back.tripped, false);
 });
 
+test("shortsGuard measures 10 s from the previous arrival, so a slow bounce still trips", () => {
+  const t0 = 1_700_000_000_000;
+  const a = L.shortsGuard(null, "abcdef", t0);
+  const b = L.shortsGuard(a.record, "abcdef", t0 + 6000);
+  assert.equal(b.redirect, true);
+  assert.equal(b.tripped, false);
+  const c = L.shortsGuard(JSON.parse(JSON.stringify(b.record)), "abcdef", t0 + 12_000);
+  assert.equal(c.redirect, false);
+  assert.equal(c.tripped, true);
+  const d = L.shortsGuard(b.record, "abcdef", t0 + 16_001);
+  assert.equal(d.redirect, true);
+  assert.equal(d.tripped, false);
+  assert.deepEqual(d.record, { id: "abcdef", count: 1, first: t0 + 16_001, last: t0 + 16_001 });
+  const e = L.shortsGuard({ id: "abcdef", count: 2, first: t0, last: t0 + 9000 }, "abcdef", t0 + 18_000);
+  assert.equal(e.tripped, true);
+  const f = L.shortsGuard({ id: "abcdef", count: 2, first: t0, last: t0 + 9000 }, "abcdef", t0 + 8000);
+  assert.equal(f.redirect, true);
+  assert.equal(f.tripped, false);
+});
+
 test("shortsGuard treats a missing or broken record as a clean tab and never throws", () => {
   const now = 1_700_000_000_000;
-  for (const record of [null, undefined, "x", 7, [], {}, { tripped: "yes" }, { id: "abcdef", count: "2", first: now }, { id: "abcdef", count: 2, first: "now" }]) {
+  for (const record of [null, undefined, "x", 7, [], {}, { tripped: "yes" }, { id: "abcdef", count: "2", first: now }, { id: "abcdef", count: 2, first: "now" }, { id: "abcdef", count: 2, first: now, last: "now" }, { id: "abcdef", count: 2, first: now }]) {
     const out = L.shortsGuard(record, "abcdef", now);
     assert.equal(out.redirect, true, JSON.stringify(record));
     assert.equal(out.tripped, false, JSON.stringify(record));
-    assert.deepEqual(out.record, { id: "abcdef", count: 1, first: now });
+    assert.deepEqual(out.record, { id: "abcdef", count: 1, first: now, last: now });
   }
 });
 
@@ -1266,14 +1286,24 @@ test("strictStatus names the popup's strict status line, and nothing outside str
   assert.equal(L.strictStatus(L.mergeSettings({ mode: "strict" }), false), null);
 });
 
-test("pillCovers: the pill hides only when it overlaps the player by at least 1 px both ways", () => {
+test("pillCovers: the pill hides when it overlaps the player or sits within 8 px of it on both axes", () => {
   const player = { left: 0, top: 56, right: 1351, bottom: 536 };
-  assert.equal(L.pillCovers({ left: 1120, top: 465, right: 1335, bottom: 505 }, player), true);
-  assert.equal(L.pillCovers({ left: 1120, top: 527, right: 1335, bottom: 567 }, player), true);
-  assert.equal(L.pillCovers({ left: 1120, top: 535.5, right: 1335, bottom: 575 }, player), false);
-  assert.equal(L.pillCovers({ left: 1120, top: 552, right: 1335, bottom: 592 }, player), false);
-  assert.equal(L.pillCovers({ left: 1120, top: 449, right: 1335, bottom: 489 }, { left: 95, top: 68, right: 772, bottom: 449 }), false);
-  assert.equal(L.pillCovers({ left: 1120, top: 465, right: 1335, bottom: 505 }, { left: 0, top: 0, right: 0, bottom: 0 }), false);
+  const pill = (top, left = 1120, right = 1335) => ({ left, top, right, bottom: top + 40 });
+  assert.equal(L.pillCovers(pill(465), player), true);
+  assert.equal(L.pillCovers(pill(527), player), true);
+  assert.equal(L.pillCovers(pill(535.5), player), true);
+  assert.equal(L.pillCovers(pill(536), player), true);
+  assert.equal(L.pillCovers(pill(543), player), true);
+  assert.equal(L.pillCovers(pill(544), player), false);
+  assert.equal(L.pillCovers(pill(552), player), false);
+  assert.equal(L.pillCovers(pill(449, 1135, 1350), { left: 200, top: 68, right: 1166, bottom: 449 }), true);
+  assert.equal(L.pillCovers(pill(449), { left: 95, top: 68, right: 772, bottom: 449 }), false);
+  assert.equal(L.pillCovers(pill(300), { left: 1343, top: 56, right: 1900, bottom: 536 }), false);
+  assert.equal(L.pillCovers(pill(300), { left: 1342, top: 56, right: 1900, bottom: 536 }), true);
+  assert.equal(L.pillCovers(pill(300, 16, 231), { left: 239, top: 56, right: 1000, bottom: 536 }), false);
+  assert.equal(L.pillCovers(pill(300, 16, 231), { left: 238, top: 56, right: 1000, bottom: 536 }), true);
+  assert.equal(L.pillCovers(pill(465), { left: 0, top: 0, right: 0, bottom: 0 }), false);
+  assert.equal(L.pillCovers(pill(465), { left: 1130, top: 470, right: 1130, bottom: 470 }), false);
   assert.equal(L.pillCovers(null, player), false);
-  assert.equal(L.pillCovers({ left: 1120, top: 465, right: 1335, bottom: 505 }, null), false);
+  assert.equal(L.pillCovers(pill(465), null), false);
 });

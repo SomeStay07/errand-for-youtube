@@ -269,10 +269,16 @@
     const r = record && typeof record === "object" ? record : {};
     if (r.tripped === true) return { redirect: false, tripped: true, record: { tripped: true } };
     const same =
-      typeof id === "string" && r.id === id && Number.isInteger(r.count) && Number.isFinite(r.first) && now - r.first >= 0 && now - r.first <= SHORTS_BOUNCE_MS;
+      typeof id === "string" &&
+      r.id === id &&
+      Number.isInteger(r.count) &&
+      Number.isFinite(r.first) &&
+      Number.isFinite(r.last) &&
+      now - r.last >= 0 &&
+      now - r.last <= SHORTS_BOUNCE_MS;
     if (same && r.count >= SHORTS_BOUNCE_MAX) return { redirect: false, tripped: true, record: { tripped: true } };
-    if (same) return { redirect: true, tripped: false, record: { id, count: r.count + 1, first: r.first } };
-    return { redirect: true, tripped: false, record: typeof id === "string" ? { id, count: 1, first: now } : null };
+    if (same) return { redirect: true, tripped: false, record: { id, count: r.count + 1, first: r.first, last: now } };
+    return { redirect: true, tripped: false, record: typeof id === "string" ? { id, count: 1, first: now, last: now } : null };
   }
 
   function hiddenParts(settings, strict, paused = false) {
@@ -292,10 +298,12 @@
     return HOME_TARGETS[settings.homeTarget] || null;
   }
 
+  const PILL_GAP_PX = 8;
+
   function pillCovers(pill, player) {
-    if (!pill || !player) return false;
-    const x = Math.min(pill.right, player.right) - Math.max(pill.left, player.left);
-    const y = Math.min(pill.bottom, player.bottom) - Math.max(pill.top, player.top);
+    if (!pill || !player || !(player.right > player.left && player.bottom > player.top)) return false;
+    const x = Math.min(pill.right, player.right + PILL_GAP_PX) - Math.max(pill.left, player.left - PILL_GAP_PX);
+    const y = Math.min(pill.bottom, player.bottom + PILL_GAP_PX) - Math.max(pill.top, player.top - PILL_GAP_PX);
     return x >= 1 && y >= 1;
   }
 
@@ -670,6 +678,7 @@
     landingVideo,
     chatShown,
     pillCovers,
+    PILL_GAP_PX,
     autoplayOffOnUpdate,
     searchUrl,
     canTakeFocus,

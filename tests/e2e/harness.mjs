@@ -29,7 +29,9 @@ function listFiles(dir, rel = "") {
   const full = join(dir, rel);
   if (!existsSync(full)) return [];
   if (!statSync(full).isDirectory()) return [rel];
-  return readdirSync(full).flatMap((n) => listFiles(dir, rel ? join(rel, n) : n));
+  return readdirSync(full)
+    .filter((n) => n !== ".DS_Store")
+    .flatMap((n) => listFiles(dir, rel ? join(rel, n) : n));
 }
 
 const fileHash = (path, rel) => {
