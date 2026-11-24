@@ -25,6 +25,7 @@ const SUITES = {
     ["v04-fixtures", { nt: /precondition|manual/ }],
     ["v04-host-health", { nt: /precondition/ }],
     ["v02-health", { nt: /precondition/ }],
+    ["v05-replies", { nt: /no thread with replies|no \/post\/ link/ }],
   ],
   release: [
     ["v02-locales"],
