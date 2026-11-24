@@ -3,7 +3,8 @@ import os
 import re
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
-LANGS = [("en", "English"), ("ru", "Русский"), ("es", "Español"), ("pt_BR", "Português (Brasil)"), ("de", "Deutsch")]
+LANGS = [("en", "English"), ("ru", "Русский"), ("es", "Español"), ("es_419", "Español (Latinoamérica)"), ("pt_BR", "Português (Brasil)"), ("de", "Deutsch")]
+LISTING_FROM = {"es_419": "es"}
 SITE = "https://somestay07.github.io/errand-for-youtube/"
 GH = "https://github.com/SomeStay07/errand-for-youtube"
 PRIVACY = f"{GH}/blob/main/PRIVACY.md"
@@ -31,7 +32,8 @@ def card(title, value):
 parts = [f'<h2>1. Пакет</h2><p>Новый элемент или новая версия → загрузить <code>dist/errand-chrome-&lt;версия&gt;.zip</code>. Название и краткое описание подтягиваются из пакета.</p>',
          '<h2>2. Описание по языкам</h2>']
 for loc, name in LANGS:
-    parts.append(f"<h3>{name}</h3>" + card(f"Описание: {name}", description(loc)) + f'<p class="n">Скриншоты: <code>store/images/{loc}/screenshot-*.png</code>' + (' · промо-тайлы одни на все языки: <code>store/images/en/promo-*.png</code>' if loc == "en" else "") + '</p>')
+    src = LISTING_FROM.get(loc, loc)
+    parts.append(f"<h3>{name}</h3>" + card(f"Описание: {name}", description(src)) + f'<p class="n">Скриншоты: <code>store/images/{src}/screenshot-*.png</code>' + (' · промо-тайлы одни на все языки: <code>store/images/en/promo-*.png</code>' if loc == "en" else "") + '</p>')
 parts.append("<h2>3. Общие поля</h2>" + card("Официальный сайт / главная", SITE) + card("URL поддержки", f"{GH}/issues"))
 parts.append("<h2>4. Конфиденциальность</h2>" + card("Единственная цель", SINGLE) + card("Обоснование: storage", STORAGE) + card("Обоснование: доступ к хосту", HOST) + card("URL политики", PRIVACY))
 parts.append("<p>Удалённый код: Нет. Данные: ни одной категории. Все три галочки.</p><h2>5. Распространение</h2><p>Бесплатно · Общедоступно · Все регионы.</p>")

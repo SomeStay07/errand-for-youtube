@@ -1,4 +1,4 @@
-import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -21,6 +21,7 @@ const FILES = [
   "_locales",
 ];
 const GECKO_ID = "errand-for-youtube@timurceberda";
+export const LOCALE_COPIES = { es_419: "es" };
 
 const base = JSON.parse(readFileSync(join(ROOT, "manifest.json"), "utf8"));
 
@@ -74,12 +75,13 @@ function referencedFiles(manifest, out) {
   return [...refs].map((ref) => ref.split(/[?#]/)[0]).filter((ref) => ref && !/^[a-z]+:|^\/\//i.test(ref));
 }
 
-const only = process.argv.length > 2 ? process.argv.slice(2) : ["chrome"];
-const unknown = only.filter((name) => !TARGETS[name]);
-if (unknown.length) throw new Error(`unknown target: ${unknown.join(", ")}`);
+function buildAll(only) {
+  const unknown = only.filter((name) => !TARGETS[name]);
+  if (unknown.length) throw new Error(`unknown target: ${unknown.join(", ")}`);
+  for (const [name, transform] of Object.entries(TARGETS)) if (only.includes(name)) buildTarget(name, transform);
+}
 
-for (const [name, transform] of Object.entries(TARGETS)) {
-  if (!only.includes(name)) continue;
+function buildTarget(name, transform) {
   const out = join(DIST, name);
   const zip = join(DIST, `errand-${name}-${base.version}.zip`);
   rmSync(out, { recursive: true, force: true });
@@ -89,6 +91,10 @@ for (const [name, transform] of Object.entries(TARGETS)) {
   for (const file of FILES) {
     cpSync(join(ROOT, file), join(out, file), { recursive: true, filter: (src) => basename(src) !== ".DS_Store" });
   }
+  for (const [target, source] of Object.entries(LOCALE_COPIES)) {
+    if (existsSync(join(ROOT, "_locales", target))) throw new Error(`_locales/${target} is built from _locales/${source}; delete the source folder`);
+    cpSync(join(out, "_locales", source), join(out, "_locales", target), { recursive: true });
+  }
   const manifest = transform(base);
   writeFileSync(join(out, "manifest.json"), `${JSON.stringify(manifest, null, 2)}\n`);
   const missing = referencedFiles(manifest, out).filter((ref) => !existsSync(join(out, ref)));
@@ -96,3 +102,5 @@ for (const [name, transform] of Object.entries(TARGETS)) {
   execFileSync("zip", ["-qrX", zip, ".", "-x", "*.DS_Store"], { cwd: out });
   console.log(`${name}: ${zip}`);
 }
+
+if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) buildAll(process.argv.length > 2 ? process.argv.slice(2) : ["chrome"]);
