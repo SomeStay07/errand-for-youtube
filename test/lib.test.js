@@ -991,18 +991,38 @@ test("shortsGuard counts only the same Short inside 10 s", () => {
   const x2 = L.shortsGuard(y.record, "abcdef", t0 + 2000);
   assert.equal(x2.redirect, true);
   assert.equal(x2.tripped, false);
-  const back = L.shortsGuard({ id: "abcdef", count: 2, first: t0 + 5000 }, "abcdef", t0);
+  const back = L.shortsGuard({ id: "abcdef", count: 2, first: t0 + 5000, last: t0 + 5000 }, "abcdef", t0);
   assert.equal(back.redirect, true);
   assert.equal(back.tripped, false);
 });
 
+test("shortsGuard measures 10 s from the previous arrival, so a slow bounce still trips", () => {
+  const t0 = 1_700_000_000_000;
+  const a = L.shortsGuard(null, "abcdef", t0);
+  const b = L.shortsGuard(a.record, "abcdef", t0 + 6000);
+  assert.equal(b.redirect, true);
+  assert.equal(b.tripped, false);
+  const c = L.shortsGuard(JSON.parse(JSON.stringify(b.record)), "abcdef", t0 + 12_000);
+  assert.equal(c.redirect, false);
+  assert.equal(c.tripped, true);
+  const d = L.shortsGuard(b.record, "abcdef", t0 + 16_001);
+  assert.equal(d.redirect, true);
+  assert.equal(d.tripped, false);
+  assert.deepEqual(d.record, { id: "abcdef", count: 1, first: t0 + 16_001, last: t0 + 16_001 });
+  const e = L.shortsGuard({ id: "abcdef", count: 2, first: t0, last: t0 + 9000 }, "abcdef", t0 + 18_000);
+  assert.equal(e.tripped, true);
+  const f = L.shortsGuard({ id: "abcdef", count: 2, first: t0, last: t0 + 9000 }, "abcdef", t0 + 8000);
+  assert.equal(f.redirect, true);
+  assert.equal(f.tripped, false);
+});
+
 test("shortsGuard treats a missing or broken record as a clean tab and never throws", () => {
   const now = 1_700_000_000_000;
-  for (const record of [null, undefined, "x", 7, [], {}, { tripped: "yes" }, { id: "abcdef", count: "2", first: now }, { id: "abcdef", count: 2, first: "now" }]) {
+  for (const record of [null, undefined, "x", 7, [], {}, { tripped: "yes" }, { id: "abcdef", count: "2", first: now }, { id: "abcdef", count: 2, first: "now" }, { id: "abcdef", count: 2, first: now, last: "now" }, { id: "abcdef", count: 2, first: now }]) {
     const out = L.shortsGuard(record, "abcdef", now);
     assert.equal(out.redirect, true, JSON.stringify(record));
     assert.equal(out.tripped, false, JSON.stringify(record));
-    assert.deepEqual(out.record, { id: "abcdef", count: 1, first: now });
+    assert.deepEqual(out.record, { id: "abcdef", count: 1, first: now, last: now });
   }
 });
 
