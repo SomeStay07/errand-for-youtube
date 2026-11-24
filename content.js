@@ -310,7 +310,7 @@
     if (!pill) {
       pill = el(
         "div",
-        { id: "er-pill" },
+        { id: "er-pill", onfocusout: scheduleFit },
         el("a", { onclick: onPillLink }, searchIcon(), el("span")),
         el(
           "button",
@@ -339,7 +339,7 @@
       fitPlayer = player;
     }
     if (!pill) return;
-    const covers = Boolean(player) && L.pillCovers(pill.getBoundingClientRect(), player.getBoundingClientRect());
+    const covers = Boolean(player) && !pill.contains(document.activeElement) && L.pillCovers(pill.getBoundingClientRect(), player.getBoundingClientRect());
     if (pill.hasAttribute("data-er-covered") !== covers) pill.toggleAttribute("data-er-covered", covers);
   }
 

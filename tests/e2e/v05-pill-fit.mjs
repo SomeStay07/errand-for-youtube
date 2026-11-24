@@ -75,5 +75,34 @@ else {
   else check(freshName, bad.length === 0 && (end.shown ? !end.near : end.near === true), { laidAfterMs: laidAt - t0, settled: settled.length, bad: bad.length, firstBad: bad[0] ?? null, end });
 }
 
+const focusName = "E1 the pill keeps showing while it holds focus (× focused, theatre 1366×600 → 513), and hides within 1 s once focus leaves it";
+const innerName = "E1 moving focus inside the pill (× → link by Shift+Tab) at 1366×513 keeps it shown";
+if (!theatreOn || !(await theater())) {
+  check(focusName, null, "precondition: theatre mode is off");
+  check(innerName, null, "precondition: theatre mode is off");
+} else {
+  await page.setViewportSize({ width: 1366, height: 600 });
+  await sleep(1500);
+  const before = await fit();
+  if (!before?.pill || !before.shown || before.near) {
+    check(focusName, null, `precondition: the pill is not shown clear of the player at 1366×600; ${JSON.stringify(before)}`);
+    check(innerName, null, "precondition: see above");
+  } else {
+    await page.locator("#er-pill button").focus();
+    await page.setViewportSize({ width: 1366, height: 513 });
+    await sleep(1500);
+    const focused = await fit();
+    await page.keyboard.press("Shift+Tab");
+    await sleep(600);
+    const inner = await fit();
+    const onLink = await page.evaluate(() => document.activeElement === document.querySelector("#er-pill a"));
+    check(innerName, inner?.shown === true && inner.focusIn && onLink, { inner, onLink });
+    await page.evaluate(() => document.activeElement?.blur());
+    const blurredAt = Date.now();
+    const { value: after, ok: hid } = await until(fit, (s) => s?.shown === false, 1000, 100);
+    check(focusName, focused?.shown === true && focused.focusIn && focused.near === true && hid && after.near === true, { focused, after, hideMs: Date.now() - blurredAt });
+  }
+}
+
 await finish(ctx, check);
 await context.close();
