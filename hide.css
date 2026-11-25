@@ -56,6 +56,8 @@ html[data-er-strict] ytd-watch-flexy[is-two-columns_]:has(> #columns > #secondar
   & #columns {
     box-sizing: border-box !important;
     padding-inline: calc(var(--ytd-watch-flexy-sidebar-width, 402px) / 2 + 8px) !important;
+    /* YouTube's ambient glow (#cinematics, dark theme) spreads past the centred player; keep it from widening the page. */
+    overflow-x: clip !important;
   }
 }
 
