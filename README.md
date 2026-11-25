@@ -13,7 +13,7 @@ An alternative to Unhook, UnTrap and Remove YouTube Suggestions ([comparison](ht
 ## What it does
 
 - Home shows one question, "What are you here for?", instead of the feed. It can also open Subscriptions, Watch later or YouTube's feed.
-- Shorts are hidden on home, search, subscriptions, channel pages and the sidebar. Their links open as normal videos with no endless scrolling, or are blocked. If YouTube keeps bouncing a Short back to its player, Errand leaves it there and stops redirecting in that tab, and the icon shows "!". A new tab works as usual. Playables, YouTube's games, are hidden on home and in the sidebar.
+- Shorts are hidden on home, search, subscriptions, channel pages and the sidebar. Their links open as normal videos with no endless scrolling, or are blocked. If YouTube keeps bouncing a Short back to its player, Errand stops pulling you out of that player in that tab, and the icon shows "!". In a new tab, Errand pulls you out of it again. Playables, YouTube's games, are hidden on home and in the sidebar.
 - Video pages have no recommendations column. "Show recommendations" reveals it after 10 seconds. Comments are behind a button.
 - At the end of a video the next one doesn't start by itself, and the end screen, end cards and fullscreen "More videos" grid are hidden. Errand asks "Got what you came for?" and offers to close the tab. The menu can also skip the question, or leave autoplay to YouTube.
 - With the default look, Mix tiles and empty-search suggestions are hidden too. Playlists and Mixes you open keep playing. Optional: live chat, the notification bell, view, like and subscriber counts, dimmed thumbnails.
@@ -51,7 +51,7 @@ License: GPL-3.0.
 
 YouTube всегда подсунет ещё одно видео. Errand прячет Shorts, главную ленту, рекомендации и конечную заставку. Вместо ленты главная спрашивает: "Что ищете?" В конце видео следующее не включается само, если это не плейлист или микс, и Errand предлагает закрыть вкладку. Рекомендации открываются по кнопке через 10 секунд, комментарии по кнопке сразу.
 
-Бесплатно, код открыт, аккаунт не нужен. Запросов в сеть расширение не делает. Ставится из Chrome Web Store, в том числе в Яндекс Браузер, Brave и Vivaldi.
+Бесплатно, код открыт, аккаунт не нужен. Запросов в сеть расширение не делает. Ставится из Chrome Web Store, в том числе в Яндекс Браузер, Brave и Vivaldi. Скрыть отдельные каналы можно в [Shoo for YouTube](https://somestay07.github.io/errand-for-youtube/ru/shoo/).
 
 [Установить из Chrome Web Store](https://chromewebstore.google.com/detail/jhpaobkpbnidoaemnkojmkmnddoegdhg)
 
