@@ -11,8 +11,8 @@ PUBLISHED = "2026-11-03"
 UPDATED = "2026-11-07"
 STORE = {"chrome": "https://chromewebstore.google.com/detail/jhpaobkpbnidoaemnkojmkmnddoegdhg", "firefox": GH, "edge": GH}
 
-SHOO_LIVE = "{{SHOO_LIVE_DATE}}"
-SHOO_PUBLISHED = "{{PUBLISH_DATE}}"
+SHOO_LIVE = "2026-11-25"
+SHOO_PUBLISHED = "2026-11-25"
 SHOO_STORE = "https://chromewebstore.google.com/detail/pcihlbcfalicbiclgcfndjhigpeffbcl"
 SHOO_GH = "https://github.com/SomeStay07/shoo-for-youtube"
 MONTHS = {
@@ -492,20 +492,20 @@ PAGES = [
 <tr><td>Price</td><td>Free</td><td>Free</td></tr>
 <tr><td>Source code</td><td>Open, GPL-3.0</td><td>Open, GPL-3.0</td></tr>
 <tr><td>Browsers</td><td>Chrome, Firefox</td><td>Chrome</td></tr>
-<tr><td>Chrome Web Store</td><td>100,000 users, 3.9 from 832 ratings, version 0.4.8 from February 9, 2026 (as of November 24, 2026)</td><td>Live since {SHOO_LIVE_EN}, no ratings yet</td></tr>
-<tr><td>Firefox Add-ons</td><td>34,412 daily users, 3.87 from 538 ratings, updated February 20, 2026 (as of November 24, 2026)</td><td>Not there</td></tr>
+<tr><td>Chrome Web Store</td><td>100,000 users, 3.9 from 832 ratings, version 0.4.8 from February 9, 2026 (as of November 25, 2026)</td><td>Live since {SHOO_LIVE_EN}, no ratings yet</td></tr>
+<tr><td>Firefox Add-ons</td><td>34,527 daily users, 3.87 from 538 ratings, updated February 20, 2026 (as of November 25, 2026)</td><td>Not there</td></tr>
 <tr><td>Channels</td><td>Yes</td><td>Yes</td></tr>
 <tr><td>Title words</td><td>Plain words or regex</td><td>Plain words only</td></tr>
 <tr><td>Single videos</td><td>Yes</td><td>No</td></tr>
 <tr><td>Video length filter</td><td>Yes</td><td>No</td></tr>
 <tr><td>Comment filters</td><td>Yes</td><td>No</td></tr>
 <tr><td>JavaScript filters</td><td>Yes</td><td>No</td></tr>
-<tr><td>Store page languages</td><td>English</td><td>English, Russian, Spanish, Portuguese (Brazil), German</td></tr>
+<tr><td>Store page languages</td><td>English (United States)</td><td>English, Russian, Spanish, Spanish (Latin America), Portuguese (Brazil), German</td></tr>
 </tbody>
 </table>
 </div>
 <p>Shoo hides videos in search results and next to the player. Home and Subscriptions aren't promised yet: I haven't checked them with a signed-in account.</p>
-<p class="small">Store numbers as of November 24, 2026, from BlockTube's Chrome Web Store and Firefox Add-ons pages. I read BlockTube's features from its code on GitHub (version of February 7, 2026). Numbers change; <a href="{SHOO_GH}/issues">tell me</a> if something here is out of date.</p>
+<p class="small">Store numbers as of November 25, 2026, from BlockTube's Chrome Web Store and Firefox Add-ons pages. I read BlockTube's features from its code on GitHub (version of February 7, 2026). Numbers change; <a href="{SHOO_GH}/issues">tell me</a> if something here is out of date.</p>
 
 <h2>How to move your list</h2>
 <ol>
@@ -536,7 +536,7 @@ PAGES = [
 </ul>
 
 <h2>Does BlockTube still work in Chrome?</h2>
-<p>On November 24, 2026, its Chrome Web Store listing was up, with version 0.4.8 from February 9, 2026 and 100,000 users. Its Firefox version was last updated February 20, 2026. If it still hides what you need, there's no reason to switch.</p>
+<p>On November 25, 2026, its Chrome Web Store listing was up, with version 0.4.8 from February 9, 2026 and 100,000 users. The package there is Manifest V3. Its Firefox version was last updated February 20, 2026. If it still hides what you need, there's no reason to switch.</p>
 <p><a href="../shoo/">More about Shoo</a> · Code on GitHub: <a href="{SHOO_GH}">github.com/SomeStay07/shoo-for-youtube</a></p>
 """,
         "faq": [],
@@ -560,20 +560,20 @@ PAGES = [
 <tr><td>Цена</td><td>Бесплатно</td><td>Бесплатно</td></tr>
 <tr><td>Код</td><td>Открыт, GPL-3.0</td><td>Открыт, GPL-3.0</td></tr>
 <tr><td>Браузеры</td><td>Chrome, Firefox</td><td>Chrome</td></tr>
-<tr><td>Chrome Web Store</td><td>100 000 пользователей, 3,9 по 832 оценкам, версия 0.4.8 от 9 февраля 2026 (на 24 ноября 2026)</td><td>Вышел {SHOO_LIVE_RU}, оценок пока нет</td></tr>
-<tr><td>Firefox Add-ons</td><td>34 412 пользователей в день, 3,87 по 538 оценкам, обновлён 20 февраля 2026 (на 24 ноября 2026)</td><td>Нет</td></tr>
+<tr><td>Chrome Web Store</td><td>100 000 пользователей, 3,9 по 832 оценкам, версия 0.4.8 от 9 февраля 2026 (на 25 ноября 2026)</td><td>Вышел {SHOO_LIVE_RU}, оценок пока нет</td></tr>
+<tr><td>Firefox Add-ons</td><td>34 527 пользователей в день, 3,87 по 538 оценкам, обновлён 20 февраля 2026 (на 25 ноября 2026)</td><td>Нет</td></tr>
 <tr><td>Каналы</td><td>Да</td><td>Да</td></tr>
 <tr><td>Слова в названиях</td><td>Обычные слова или регулярные выражения</td><td>Только обычные слова</td></tr>
 <tr><td>Отдельные видео</td><td>Да</td><td>Нет</td></tr>
 <tr><td>Фильтр по длине видео</td><td>Да</td><td>Нет</td></tr>
 <tr><td>Фильтры комментариев</td><td>Да</td><td>Нет</td></tr>
 <tr><td>Фильтры на JavaScript</td><td>Да</td><td>Нет</td></tr>
-<tr><td>Языки страницы в магазине</td><td>Английский</td><td>Английский, русский, испанский, португальский (Бразилия), немецкий</td></tr>
+<tr><td>Языки страницы в магазине</td><td>Английский (США)</td><td>Английский, русский, испанский, испанский (Латинская Америка), португальский (Бразилия), немецкий</td></tr>
 </tbody>
 </table>
 </div>
 <p>Shoo прячет видео в поиске и рядом с плеером. Главную и подписки пока не обещаю: с входом в аккаунт я их ещё не проверил.</p>
-<p class="small">Цифры магазинов на 24 ноября 2026, со страниц BlockTube в Chrome Web Store и Firefox Add-ons. Что умеет BlockTube, видно по его коду на GitHub (версия от 7 февраля 2026). Цифры меняются; если что-то устарело, <a href="{SHOO_GH}/issues">напишите мне</a>.</p>
+<p class="small">Цифры магазинов на 25 ноября 2026, со страниц BlockTube в Chrome Web Store и Firefox Add-ons. Что умеет BlockTube, видно по его коду на GitHub (версия от 7 февраля 2026). Цифры меняются; если что-то устарело, <a href="{SHOO_GH}/issues">напишите мне</a>.</p>
 
 <h2>Как перенести список</h2>
 <ol>
@@ -604,7 +604,7 @@ PAGES = [
 </ul>
 
 <h2>BlockTube ещё работает в Chrome?</h2>
-<p>На 24 ноября 2026 года страница BlockTube в Chrome Web Store открывалась: версия 0.4.8 от 9 февраля 2026 года, 100 000 пользователей. Версию для Firefox последний раз обновляли 20 февраля 2026 года. Если BlockTube у вас всё ещё прячет то, что нужно, менять его незачем.</p>
+<p>На 25 ноября 2026 года страница BlockTube в Chrome Web Store открывалась: версия 0.4.8 от 9 февраля 2026 года, 100 000 пользователей. Пакет там собран под Manifest V3. Версию для Firefox последний раз обновляли 20 февраля 2026 года. Если BlockTube у вас всё ещё прячет то, что нужно, менять его незачем.</p>
 <p><a href="../shoo/">Подробнее о Shoo</a> · Код на GitHub: <a href="{SHOO_GH}">github.com/SomeStay07/shoo-for-youtube</a></p>
 """,
         "faq": [],
