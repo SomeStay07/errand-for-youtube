@@ -339,7 +339,7 @@
       fitPlayer = player;
     }
     if (!pill) return;
-    const covers = Boolean(player) && !pill.contains(document.activeElement) && L.pillCovers(pill.getBoundingClientRect(), player.getBoundingClientRect());
+    const covers = Boolean(player) && !pill.querySelector(":focus-visible") && L.pillCovers(pill.getBoundingClientRect(), player.getBoundingClientRect());
     if (pill.hasAttribute("data-er-covered") !== covers) pill.toggleAttribute("data-er-covered", covers);
   }
 

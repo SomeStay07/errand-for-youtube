@@ -129,7 +129,10 @@ if (!theatreOn || !(await theater())) {
     check(focusName, null, `precondition: the pill is not shown clear of the player at 1366×600; ${JSON.stringify(before)}`);
     check(innerName, null, "precondition: see above");
   } else {
+    // Keyboard focus, as a Tab user gets it: Shift+Tab then Tab lands back on × with :focus-visible.
     await page.locator("#er-pill button").focus();
+    await page.keyboard.press("Shift+Tab");
+    await page.keyboard.press("Tab");
     await page.setViewportSize({ width: 1366, height: 513 });
     await sleep(1500);
     const focused = await fit();
@@ -142,6 +145,31 @@ if (!theatreOn || !(await theater())) {
     const blurredAt = Date.now();
     const { value: after, ok: hid } = await until(fit, (s) => s?.shown === false, 1000, 100);
     check(focusName, focused?.shown === true && focused.focusIn && focused.near === true && hid && after.near === true, { focused, after, hideMs: Date.now() - blurredAt });
+  }
+}
+
+// Code review r2 #1: focus left by a mouse click (Cmd-click opens the search in a new tab, the video stays)
+// must not keep the pill over the player; only keyboard focus does.
+const mouseName = "E1 after a mouse Cmd-click on the pill (theatre 1366×600 → 513), the pill still hides over the player";
+if (!theatreOn || !(await theater())) check(mouseName, null, "precondition: theatre mode is off");
+else {
+  await page.setViewportSize({ width: 1366, height: 600 });
+  await sleep(1500);
+  const before = await fit();
+  if (!before?.pill || !before.shown || before.near) check(mouseName, null, `precondition: the pill is not shown clear of the player at 1366×600; ${JSON.stringify(before)}`);
+  else {
+    const opened = context.waitForEvent("page", { timeout: 5000 }).catch(() => null);
+    await page.locator("#er-pill a").click({ modifiers: ["Meta"] });
+    const extra = await opened;
+    await extra?.close().catch(() => {});
+    await page.bringToFront();
+    await sleep(300);
+    const focusIn = (await fit())?.focusIn;
+    await page.setViewportSize({ width: 1366, height: 513 });
+    await sleep(1500);
+    const after = await fit();
+    if (!focusIn) check(mouseName, null, `precondition: the click left no focus in the pill (nothing to test); ${JSON.stringify(after)}`);
+    else check(mouseName, after?.near === true && after.shown === false, { after, newTab: Boolean(extra) });
   }
 }
 
