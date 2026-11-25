@@ -4,7 +4,7 @@
 
 YouTube always has one more video for you. **Errand for YouTube is a free, open-source Chrome extension that hides YouTube Shorts, the home feed, recommendations and the end screen, and offers to close the tab when your video ends.**
 
-An alternative to Unhook, UnTrap and Remove YouTube Suggestions ([comparison](https://somestay07.github.io/errand-for-youtube/alternatives/)).
+An alternative to Unhook, UnTrap and Remove YouTube Suggestions ([comparison](https://somestay07.github.io/errand-for-youtube/alternatives/)). To hide particular channels, see [Shoo for YouTube](https://somestay07.github.io/errand-for-youtube/shoo/).
 
 [Chrome Web Store](https://chromewebstore.google.com/detail/jhpaobkpbnidoaemnkojmkmnddoegdhg) · [Website](https://somestay07.github.io/errand-for-youtube) · [По-русски](#по-русски)
 
@@ -13,7 +13,7 @@ An alternative to Unhook, UnTrap and Remove YouTube Suggestions ([comparison](ht
 ## What it does
 
 - Home shows one question, "What are you here for?", instead of the feed. It can also open Subscriptions, Watch later or YouTube's feed.
-- Shorts are hidden on home, search, subscriptions, channel pages and the sidebar. Their links open as normal videos with no endless scrolling (unless YouTube keeps sending one back to the Shorts player), or are blocked. Playables, YouTube's games, are hidden on home and in the sidebar.
+- Shorts are hidden on home, search, subscriptions, channel pages and the sidebar. Their links open as normal videos with no endless scrolling, or are blocked. If YouTube keeps bouncing a Short back to its player, Errand leaves it there and stops redirecting in that tab, and the icon shows "!". A new tab works as usual. Playables, YouTube's games, are hidden on home and in the sidebar.
 - Video pages have no recommendations column. "Show recommendations" reveals it after 10 seconds. Comments are behind a button.
 - At the end of a video the next one doesn't start by itself, and the end screen, end cards and fullscreen "More videos" grid are hidden. Errand asks "Got what you came for?" and offers to close the tab. The menu can also skip the question, or leave autoplay to YouTube.
 - With the default look, Mix tiles and empty-search suggestions are hidden too. Playlists and Mixes you open keep playing. Optional: live chat, the notification bell, view, like and subscriber counts, dimmed thumbnails.
