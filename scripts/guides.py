@@ -9,6 +9,7 @@ SITE = "https://somestay07.github.io/errand-for-youtube"
 GH = "https://github.com/SomeStay07/errand-for-youtube"
 PUBLISHED = "2026-11-03"
 UPDATED = "2026-11-07"
+V05_UPDATED = "2026-11-25"
 STORE = {"chrome": "https://chromewebstore.google.com/detail/jhpaobkpbnidoaemnkojmkmnddoegdhg", "firefox": GH, "edge": GH}
 
 SHOO_LIVE = "2026-11-25"
@@ -111,7 +112,7 @@ PAIRS = {
 
 PAGES = [
     {
-        "slug": "hide-youtube-shorts", "loc": "en", "depth": 1,
+        "slug": "hide-youtube-shorts", "loc": "en", "depth": 1, "modified": V05_UPDATED,
         "title": "How to hide YouTube Shorts on desktop in Chrome",
         "h1": "How to hide YouTube Shorts on desktop",
         "desc": "YouTube has no switch to turn Shorts off. What the built-in options do, a uBlock Origin filter, and a free extension that removes Shorts from home, search, subscriptions and channels.",
@@ -262,7 +263,7 @@ PAGES = [
         ],
     },
     {
-        "slug": "kak-ubrat-shorts-youtube", "loc": "ru", "depth": 2,
+        "slug": "kak-ubrat-shorts-youtube", "loc": "ru", "depth": 2, "modified": V05_UPDATED,
         "title": "Как убрать Shorts на YouTube на компьютере",
         "h1": "Как убрать Shorts на YouTube на компьютере",
         "desc": "Выключить Shorts в настройках YouTube нельзя. Что дают встроенные кнопки, фильтр для uBlock Origin и бесплатное расширение, которое убирает шортсы с главной, из поиска, подписок и каналов.",
@@ -704,7 +705,7 @@ for p in PAGES:
         f.write(page_html(p))
     print(os.path.relpath(os.path.join(folder, "index.html"), ROOT))
 
-urls = [(f"{SITE}/", SHOO_PUBLISHED), (f"{SITE}/ru/", SHOO_PUBLISHED)] + [(f"{SITE}/{u}/", UPDATED) for u in ["breakage", "changes", "ru/changes", "es/changes", "pt-br/changes", "de/changes"]] + [(f"{SITE}/{'ru/' if p['loc'] == 'ru' else ''}{p['slug']}/", p.get("modified", UPDATED)) for p in PAGES]
+urls = [(f"{SITE}/", SHOO_PUBLISHED), (f"{SITE}/ru/", SHOO_PUBLISHED)] + [(f"{SITE}/{u}/", V05_UPDATED) for u in ["breakage", "changes", "ru/changes", "es/changes", "pt-br/changes", "de/changes"]] + [(f"{SITE}/{'ru/' if p['loc'] == 'ru' else ''}{p['slug']}/", p.get("modified", UPDATED)) for p in PAGES]
 with open(os.path.join(ROOT, "sitemap.xml"), "w") as f:
     f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n')
     for u, mod in urls:
