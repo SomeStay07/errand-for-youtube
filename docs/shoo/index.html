@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Free YouTube channel blocker for Chrome: Shoo for YouTube</title>
+  <meta name="description" content="Free Chrome extension: block a YouTube channel in one click from search or next to the player, hide videos by title words, import your BlockTube list.">
+  <link rel="canonical" href="https://somestay07.github.io/errand-for-youtube/shoo/">
+  <link rel="alternate" hreflang="en" href="https://somestay07.github.io/errand-for-youtube/shoo/">
+  <link rel="alternate" hreflang="ru" href="https://somestay07.github.io/errand-for-youtube/ru/shoo/">
+  <link rel="alternate" hreflang="x-default" href="https://somestay07.github.io/errand-for-youtube/shoo/">
+  <link rel="icon" href="../assets/shoo/favicon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Free YouTube channel blocker for Chrome: Shoo for YouTube">
+  <meta property="og:description" content="Free Chrome extension: block a YouTube channel in one click from search or next to the player, hide videos by title words, import your BlockTube list.">
+  <meta property="og:url" content="https://somestay07.github.io/errand-for-youtube/shoo/">
+  <meta property="og:image" content="https://somestay07.github.io/errand-for-youtube/assets/shoo/screenshot-1.png">
+  <meta property="og:image:alt" content="Shoo for YouTube">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="../style.css">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Shoo for YouTube", "applicationCategory": "BrowserApplication", "operatingSystem": "Chrome", "inLanguage": "en", "description": "Blocks YouTube channels and title keywords in search and next to the player, and imports BlockTube lists.", "url": "https://somestay07.github.io/errand-for-youtube/shoo/", "image": "https://somestay07.github.io/errand-for-youtube/assets/shoo/screenshot-1.png", "installUrl": "https://chromewebstore.google.com/detail/pcihlbcfalicbiclgcfndjhigpeffbcl", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "license": "https://www.gnu.org/licenses/gpl-3.0.html", "author": {"@type": "Person", "name": "Timur Cheberda", "url": "https://github.com/SomeStay07"}, "sameAs": ["https://github.com/SomeStay07/shoo-for-youtube"]}</script>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="../shoo/"><img src="../assets/shoo/icon.png" alt="" width="32" height="32"> Shoo</a>
+    <nav><a href="../ru/shoo/" hreflang="ru">Русский</a> · <a href="https://github.com/SomeStay07/shoo-for-youtube">GitHub</a></nav>
+  </header>
+  <main>
+    <article>
+      <section class="hero">
+        <h1>Block a YouTube channel in one click</h1>
+        
+<p class="lead">You press "Not interested" or "Don't recommend channel", and the same channel turns up in your search again. YouTube's own Block keeps a channel out of your comments, live chats and mentions. Its videos still show up in your search. Shoo puts a block button on the videos themselves: hover a video, press ⊘, and that channel's videos leave the page at once. After that Shoo keeps hiding them in search results and next to the player.</p>
+<p class="cta"><a class="button primary shoo" href="https://chromewebstore.google.com/detail/pcihlbcfalicbiclgcfndjhigpeffbcl">Add to Chrome</a></p>
+<p class="small">Free and open source, no account needed. Shoo makes no network requests.</p>
+<img class="shot" src="../assets/shoo/screenshot-1.png" alt="YouTube search results with Shoo&#x27;s ⊘ button next to a channel name" width="1280" height="800">
+
+<h2>Block a channel where you see it</h2>
+<p>In search results and next to the player, ⊘ appears when you hover a video. After you press it, that video's slot says "Shoo hid videos from" and the channel's name, with Undo in case you picked the wrong one. Only that video keeps the line. The channel's other videos disappear with no gap and no "blocked" sign.</p>
+<p>On a video page, "Hide this channel's videos" sits next to the channel name under the video. The video keeps playing.</p>
+<p>A collab video is hidden if any of the names it shows is on your list. Its button asks which of them you want to hide.</p>
+<img class="shot" src="../assets/shoo/screenshot-2.png" alt="Search results after Shoo hid a channel, with Undo in its place" width="1280" height="800" loading="lazy">
+
+<h2>Hide videos by words in the title</h2>
+<p>Add a word or a short phrase to your list, and a video with it in the title is hidden, whoever posted it. Shoo checks titles only, not channel names or descriptions. Case doesn't matter. A word also hides longer words that start with it, so "alpha" hides "alphas". Words of 3 letters or fewer match whole words only: "AI" hides "AI tools" but not "air". There are no regex or wildcard fields.</p>
+<p>Words help with spoilers too. Add the name of a game or a show you haven't seen yet, and the names of its characters. Shoo reads titles only, so a spoiler in a thumbnail or a description still gets through.</p>
+<img class="shot" src="../assets/shoo/screenshot-5.png" alt="Shoo&#x27;s list page with hidden channels and title words" width="1280" height="800" loading="lazy">
+
+<h2>Moving from BlockTube or Channel Blocker</h2>
+<p>Shoo's welcome page starts with an import box: drop a BlockTube backup (blocktube_backup.json) or a Channel Blocker .save file there, or paste channel links, @handles or names. Shoo adds the channels and plain title words it can read, and counts the regex patterns and other entries it skipped.</p>
+<p>Export your list from the old extension before you remove it. Removing an extension deletes its list.</p>
+<p><a href="../blocktube-alternative/">What moves over from BlockTube, and what stays behind</a></p>
+<img class="shot" src="../assets/shoo/screenshot-3.png" alt="Shoo&#x27;s welcome page with the import box and the result of a BlockTube import" width="1280" height="800" loading="lazy">
+
+<h2>See what's hidden, and undo it</h2>
+<p>Shoo's menu shows how many channels and words are on your list. "Show hidden on this page" brings hidden videos back, dimmed. Each one shows why it was hidden, a channel or a word, and a button that takes that channel or word off your list. On the next page they're hidden again. If Shoo hid every result of a search, it says so in their place and offers "Show them".</p>
+<p>The list page has a search field and words you can edit in place. Each row has "Stop hiding this channel" or "Remove word from list", with Undo after it. Export gives you one file you can import again.</p>
+<img class="shot" src="../assets/shoo/screenshot-4.png" alt="Shoo&#x27;s menu with Show hidden on this page and dimmed videos with their reasons" width="1280" height="800" loading="lazy">
+
+<h2>If YouTube changes something, you'll know</h2>
+<p>Channel blockers break when YouTube changes its pages, and their reviews say "still shows up". Shoo watches for two signs where it hides videos. One: video cards no longer say who posted them. Two: a channel from your list stays on screen for several seconds. When it sees either, Shoo's icon shows "!" and its menu says where.</p>
+<p>YouTube's ad-blocker warning usually appears when an extension blocks requests or rewrites the data YouTube sends. Shoo does neither: it hides cards on the page and adds its own button.</p>
+
+<h2>What Shoo doesn't do yet</h2>
+<ul>
+<li>Home and Subscriptions use the same video cards, but I haven't checked them with a signed-in account yet. Until I do, Shoo promises search results and the videos next to the player.</li>
+<li>Playlists and mixes you open stay as they are, on the playlist page and next to the player. Videos Shoo hides elsewhere can still show up and play there.</li>
+<li>It doesn't touch the Shorts player or comments. In the row of Shorts in search, cards don't say who posted them, so only your words work there.</li>
+<li>A creator's own channel page still shows their videos: you went there on purpose.</li>
+<li>Next to the player YouTube shows only names. There Shoo may also hide another channel with the same name, and it misses a renamed channel until it sees one of its videos in search.</li>
+<li>It doesn't detect AI videos. YouTube marks them only on the video page, so Shoo has nothing to go on in search. If AI slop is why you're here, hide each slop channel you run into with one click.</li>
+<li>It works on youtube.com in desktop Chrome. Not on a phone, a TV or in the YouTube app.</li>
+<li>It doesn't block ads. Use uBlock Origin Lite for that.</li>
+<li>There's no password. Anyone at this computer can open the list and change it.</li>
+</ul>
+
+<h2>Privacy</h2>
+<p>Your list stays in your browser. Shoo makes no network requests, and there's no AI in it. "Report a problem" in the menu opens a Google Form you fill in yourself. Its link already carries the Shoo version, your browser with its version and language, the page type and where Shoo found a problem. Opening the form sends those to Google. Your list and the addresses of pages you opened are not in the link.</p>
+<p>Permissions: storage, to keep your list, and access to www.youtube.com, to hide videos there. The same access lets the welcome page reload YouTube tabs you already had open, when you press its button.</p>
+<p><a href="https://github.com/SomeStay07/shoo-for-youtube/blob/main/PRIVACY.md">Privacy policy</a></p>
+
+      </section>
+    </article>
+  </main>
+  <footer>Shoo is free and open source under GPL-3.0. Code on GitHub: <a href="https://github.com/SomeStay07/shoo-for-youtube">github.com/SomeStay07/shoo-for-youtube</a><br>I also make <a href="../">Errand for YouTube</a>, which hides Shorts, the home feed and recommendations.</footer>
+</body>
+</html>

@@ -37,15 +37,19 @@ if (off.length) fail(`version ${version} in manifest.json, but ${off.map(([f, v]
 else pass(`version ${version} in ${Object.keys(versions).join(", ")}`);
 
 const STORE_URL = /STORE_URL\s*=\s*"([^"]+)"/.exec(read("lib.js"))?.[1];
+const SHOO_STORE_URL = "https://chromewebstore.google.com/detail/pcihlbcfalicbiclgcfndjhigpeffbcl";
 if (!STORE_URL) fail("STORE_URL not found in lib.js");
 else {
   const bad = [];
   let checked = 0;
+  let shoo = 0;
   for (const file of walk("docs").filter((f) => f.endsWith(".html"))) {
-    for (const m of read(file).matchAll(/<a class="button primary" href="([^"]+)"[^>]*>([^<]*)</g)) {
-      if (m[1].includes("docs.google.com/forms")) continue;
-      checked++;
-      if (m[1] !== STORE_URL) bad.push(`${file}: "${m[2]}" → ${m[1]}`);
+    for (const m of read(file).matchAll(/<a class="(button primary(?: [^"]*)?)" href="([^"]+)"[^>]*>([^<]*)</g)) {
+      if (m[2].includes("docs.google.com/forms")) continue;
+      const isShoo = m[1].split(" ").includes("shoo");
+      const want = isShoo ? SHOO_STORE_URL : STORE_URL;
+      isShoo ? shoo++ : checked++;
+      if (m[2] !== want) bad.push(`${file}: ${isShoo ? "Shoo " : ""}"${m[3]}" → ${m[2]}`);
     }
   }
   for (const m of read("README.md").matchAll(/\[([^\]]*)\]\(([^)]+)\)/g)) {
@@ -55,8 +59,12 @@ else {
   }
   if (bad.length) bad.forEach((b) => fail(`install link not STORE_URL: ${b}`));
   else if (!checked) fail("no install buttons found in docs/ or README.md");
-  else pass(`${checked} install links point to ${STORE_URL}`);
+  else pass(`${checked} install links point to ${STORE_URL}${shoo ? `, ${shoo} Shoo buttons (class "shoo") to ${SHOO_STORE_URL}` : ""}`);
 }
+
+const tokens = ["README.md", ...walk("docs").filter((f) => /\.(html|xml|txt)$/.test(f))].flatMap((file) => [...new Set(read(file).match(/\{\{[A-Z_]+\}\}/g) || [])].map((t) => `${file} ${t}`));
+if (tokens.length) fail(`publish-day tokens left in the site: ${tokens.join(", ")}: run node scripts/shoo-live.mjs <Shoo live date> on publish day`);
+else pass("no {{TOKEN}} placeholders in docs/ or README.md");
 
 const strayTiles = walk("store/images").filter((f) => /(^|\/)promo-[^/]*$/.test(f) && !f.startsWith(join("store", "images", "en") + "/"));
 if (strayTiles.length) fail(`promo tiles outside store/images/en/: ${strayTiles.join(", ")}`);

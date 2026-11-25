@@ -40,6 +40,7 @@ Preguntas
 ¿Vas a poner un video en clase? Elige "Siempre" en el modo estricto: el feed, las recomendaciones, los comentarios y la pantalla final quedan ocultos, y no hay botones de "mostrar". En "Al final del video", "Solo detener" evita que empiece el siguiente, salvo en listas de reproducción y Mixes. Errand no filtra videos, así que no es un control parental.
 [Solo en Chrome Web Store] ¿Brave, Vivaldi, Yandex Browser? Instálala desde Chrome Web Store.
 [Solo en Chrome Web Store] ¿La instalación no avanza o hay un aviso? La protección mejorada aún no incluye Errand, así que Chrome te pide confirmar.
+[Solo en Chrome Web Store] ¿Hay canales que no quieres ver? Shoo para YouTube, del mismo autor, oculta sus videos en la búsqueda y junto al reproductor.
 ¿Y en el teléfono? Todavía no.
 ¿Se coló algo? Abre un issue en GitHub con una captura de pantalla. Lo que rompen las actualizaciones es lo primero que arreglo.
 
