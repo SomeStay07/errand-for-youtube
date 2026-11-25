@@ -40,7 +40,7 @@ Preciso fazer login? Não.
 Vai mostrar um vídeo para uma turma? No modo rígido, escolha "Sempre": o feed, as recomendações, os comentários e a tela final ficam ocultos, e não há botões de "mostrar". Em "No fim do vídeo", "Só parar" impede que o próximo comece, a não ser numa playlist ou num Mix. O Errand não filtra vídeos, então não serve como controle parental.
 [Só na Chrome Web Store] Brave, Vivaldi, Yandex Browser? Instale pela Chrome Web Store.
 [Só na Chrome Web Store] Apareceu um aviso na instalação? A proteção reforçada ainda não inclui o Errand, então o Chrome pede confirmação.
-[Só na Chrome Web Store] Tem canais que você não quer ver? O Shoo para YouTube, do mesmo autor, oculta os vídeos deles na pesquisa e ao lado do player.
+[Só na Chrome Web Store] Tem canais que você não quer ver? O Shoo para YouTube oculta os vídeos deles na pesquisa e ao lado do player. Também sou eu que faço.
 Celular? Ainda não.
 Alguma coisa escapou? Abra uma issue no GitHub com uma captura de tela. Consertar o que as atualizações quebram é o que eu faço primeiro.
 

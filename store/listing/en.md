@@ -40,7 +40,7 @@ Do I need to sign in? No.
 Showing a video to a class? Set strict mode to "Always": the feed, recommendations, comments and the end screen stay hidden, and there are no "show" buttons. Under "When a video ends", "Just stop" keeps the next video from starting, unless it's a playlist or a Mix. Errand doesn't filter videos, so it isn't parental control.
 [Chrome Web Store only] Brave, Vivaldi, Yandex Browser? Install it from the Chrome Web Store.
 [Chrome Web Store only] Install stuck, or a safety warning? Enhanced Safe Browsing doesn't list Errand yet, so Chrome asks you to confirm.
-[Chrome Web Store only] Want particular channels gone? Shoo for YouTube, from the same maker, hides their videos in search and next to the player.
+[Chrome Web Store only] Want particular channels gone? Shoo for YouTube hides their videos in search and next to the player. I make it too.
 Phone? Not yet.
 Something leaked through? Open an issue on GitHub with a screenshot. Fixes after updates are what I work on first.
 

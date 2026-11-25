@@ -537,7 +537,7 @@ PAGES = [
 </ul>
 
 <h2>Does BlockTube still work in Chrome?</h2>
-<p>On November 25, 2026, its Chrome Web Store listing was up, with version 0.4.8 from February 9, 2026 and 100,000 users. The package there is Manifest V3. Its Firefox version was last updated February 20, 2026. If it still hides what you need, there's no reason to switch.</p>
+<p>On November 25, 2026, its Chrome Web Store listing was up, with version 0.4.8 from February 9, 2026 and 100,000 users. That version is built on Manifest V3, so Chrome turning off older extensions doesn't affect it. Its Firefox version was last updated February 20, 2026. If it still hides what you need, there's no reason to switch.</p>
 <p><a href="../shoo/">More about Shoo</a> · Code on GitHub: <a href="{SHOO_GH}">github.com/SomeStay07/shoo-for-youtube</a></p>
 """,
         "faq": [],
@@ -605,7 +605,7 @@ PAGES = [
 </ul>
 
 <h2>BlockTube ещё работает в Chrome?</h2>
-<p>На 25 ноября 2026 года страница BlockTube в Chrome Web Store открывалась: версия 0.4.8 от 9 февраля 2026 года, 100 000 пользователей. Пакет там собран под Manifest V3. Версию для Firefox последний раз обновляли 20 февраля 2026 года. Если BlockTube у вас всё ещё прячет то, что нужно, менять его незачем.</p>
+<p>На 25 ноября 2026 года страница BlockTube в Chrome Web Store открывалась: версия 0.4.8 от 9 февраля 2026 года, 100 000 пользователей. Версия там уже на Manifest V3, так что отключение старых расширений в Chrome её не касается. Версию для Firefox последний раз обновляли 20 февраля 2026 года. Если BlockTube у вас всё ещё прячет то, что нужно, менять его незачем.</p>
 <p><a href="../shoo/">Подробнее о Shoo</a> · Код на GitHub: <a href="{SHOO_GH}">github.com/SomeStay07/shoo-for-youtube</a></p>
 """,
         "faq": [],
