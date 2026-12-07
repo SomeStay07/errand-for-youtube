@@ -645,7 +645,7 @@ PAGES = [
 <ol>
 <li>Install <a href="{SHOO_STORE}">Shoo for YouTube</a> from the Chrome Web Store. Reload YouTube tabs that were already open.</li>
 <li>Search for anything. Hover a video from the channel you don't want and click ⊘.</li>
-<li>That channel's videos leave the page at once. Where the clicked video was, a line says "Shoo hid videos from" and the channel's name, with Undo.</li>
+<li>That channel's videos leave the page at once. Where the clicked video was, a line says "Shoo hid videos from" and the channel's name, with an Undo button in case you clicked the wrong one.</li>
 <li>From then on, Shoo hides that channel in your searches and in the column next to the player.</li>
 </ol>
 <p>On a video's page, "Hide this channel's videos" sits next to the channel name. The video keeps playing. To block videos by words in their titles instead, see <a href="../block-youtube-videos-by-keyword/">How to block YouTube videos with certain words in the title</a>.</p>
@@ -654,6 +654,7 @@ PAGES = [
 <h2>What it doesn't do</h2>
 <ul>
 <li>The row of Shorts in search doesn't say who posted each Short, so a blocked channel's Shorts can still show up there. Title words still work in that row.</li>
+<li>Shoo doesn't hide Shorts in the Shorts player: as you scroll there, a blocked channel's Shorts can still come up.</li>
 <li>Next to the player YouTube shows only channel names. There Shoo may also hide another channel with the same name, and it misses a renamed channel until it sees it in search.</li>
 <li>Playlists and mixes you open stay as they are.</li>
 <li>The channel's own page still shows its videos: you went there on purpose.</li>
@@ -700,6 +701,7 @@ PAGES = [
 <h2>Чего Shoo не делает</h2>
 <ul>
 <li>На полке Shorts в поиске не указано, кто выложил ролик, поэтому Shorts скрытого канала там могут остаться. Слова из названий на этой полке работают.</li>
+<li>Shoo не скрывает ролики в плеере Shorts: пока вы их листаете, там могут попасться Shorts скрытого канала.</li>
 <li>Рядом с плеером YouTube показывает только имя канала. Там Shoo может заодно скрыть тёзку, а переименованный канал пропустит, пока не увидит его в поиске.</li>
 <li>Плейлисты и миксы, которые вы открыли, остаются как есть.</li>
 <li>На странице самого канала его видео остаются: туда вы пришли сами.</li>
@@ -748,6 +750,7 @@ PAGES = [
 <h2>What it doesn't do</h2>
 <ul>
 <li>Words in thumbnails and descriptions get through: Shoo reads titles only.</li>
+<li>Shoo doesn't hide Shorts in the Shorts player: as you scroll there, Shorts with your words in the title can still come up.</li>
 <li>It doesn't filter comments.</li>
 <li>Playlists and mixes you open stay as they are.</li>
 </ul>
@@ -793,6 +796,7 @@ PAGES = [
 <h2>Чего Shoo не делает</h2>
 <ul>
 <li>Слова на обложках и в описаниях Shoo пропустит: он читает только названия.</li>
+<li>Shoo не скрывает ролики в плеере Shorts: пока вы их листаете, там могут попасться Shorts с вашими словами в названии.</li>
 <li>Комментарии Shoo не фильтрует.</li>
 <li>Плейлисты и миксы, которые вы открыли, остаются как есть.</li>
 </ul>
