@@ -7,6 +7,8 @@ const COMMENTS_PANEL = 'ytd-engagement-panel-section-list-renderer[target-id="en
 const SIDE_RAIL_FLAGS = ["enable_web_side_rail", "web_side_rail_dismissible_panels", "web_side_rail_with_border"];
 const LAYOUT_ATTR = { forced: "split-scroll", "side-rail": "side-rail-dismissible-panels" };
 const GAP_PX = 24;
+const SHOWN_PX = 100;
+const shown = (r) => Boolean(r) && r.width > SHOWN_PX && r.visibility === "visible";
 
 for (const mode of MODES) {
   const forced = mode === "forced" || mode === "side-rail";
@@ -26,9 +28,11 @@ for (const mode of MODES) {
   const layout = () =>
     page.evaluate((leak) => {
       const related = document.querySelector("ytd-watch-flexy #related");
+      const col = document.querySelector("ytd-watch-flexy #secondary");
       return {
         split: Boolean(document.querySelector("ytd-watch-flexy[split-scroll]")),
         sideRail: Boolean(document.querySelector("ytd-watch-flexy[side-rail-dismissible-panels]")),
+        column: { panelExpanded: Boolean(document.querySelector("ytd-watch-flexy[panel-expanded]")), width: Math.round(col?.getBoundingClientRect().width ?? 0), visibility: col ? getComputedStyle(col).visibility : null },
         relatedVisible: Boolean(related && related.getBoundingClientRect().height > 0),
         revealBeforeRelated: Boolean(related) && document.getElementById("er-reveal")?.nextElementSibling === related,
         health: document.documentElement.getAttribute("data-er-health"),
@@ -42,9 +46,11 @@ for (const mode of MODES) {
     await page.waitForSelector("ytd-watch-flexy", { timeout: 20000 }).catch(() => {});
     return at;
   };
-  const forcedLayout = (l) => (mode === "side-rail" ? l.sideRail : l.split);
+  const columnDrawn = (l) => l.column.panelExpanded && shown(l.column);
+  const forcedLayout = (l) => (mode === "side-rail" ? l.sideRail && columnDrawn(l) : l.split);
+  const miss = (l) => (mode === "side-rail" && l.sideRail ? `YouTube did not render the side-rail panel column (same without Errand); #secondary ${JSON.stringify(l.column)}` : `the ${LAYOUT_ATTR[mode]} layout did not take`);
   const testable = (ok, l) => (forced && !forcedLayout(l) ? null : ok);
-  const why = (detail, l) => (forced && !forcedLayout(l) ? `precondition: the ${LAYOUT_ATTR[mode]} layout did not take; ${JSON.stringify(detail)}` : detail);
+  const why = (detail, l) => (forced && !forcedLayout(l) ? `precondition: ${miss(l)}; ${JSON.stringify(detail)}` : detail);
   const geom = () =>
     page.evaluate(() => {
       const flexy = document.querySelector("ytd-watch-flexy, ytd-watch-grid");
@@ -66,6 +72,7 @@ for (const mode of MODES) {
         theater: flexy?.hasAttribute("theater") ?? null,
         split: flexy?.hasAttribute("split-scroll") ?? null,
         sideRail: flexy?.hasAttribute("side-rail-dismissible-panels") ?? null,
+        column: { panelExpanded: flexy?.hasAttribute("panel-expanded") ?? false, width: Math.round(sec?.getBoundingClientRect().width ?? 0), visibility: sec ? getComputedStyle(sec).visibility : null },
         chat: Boolean(document.querySelector("ytd-watch-flexy #chat-container ytd-live-chat-frame")?.getClientRects().length),
         strict: document.documentElement.hasAttribute("data-er-strict"),
         player: p ? Math.round(p.width * 10) / 10 : null,
@@ -116,7 +123,7 @@ for (const mode of MODES) {
       const precondition = mode === "baseline" ? classic : mode === "grid" ? d.layout === "ytd-watch-grid" : forcedLayout(d);
       const detail = { width, default: d, strict: s };
       const label = `P12 ${mode} ${width}`;
-      check(`${label} default: reveal button visible and clickable, right column not hidden by Errand`, precondition ? d.revealClickable === true && d.secondaryHidden === false : null, precondition ? detail : `precondition: ${mode} layout not served; ${JSON.stringify(detail)}`);
+      check(`${label} default: reveal button visible and clickable, right column not hidden by Errand`, precondition ? d.revealClickable === true && d.secondaryHidden === false : null, precondition ? detail : `precondition: ${forced ? miss(d) : `${mode} layout not served`}; ${JSON.stringify(detail)}`);
       if (!precondition) continue;
       if (classic) check(`${label} strict: empty right column hidden, page centered (gaps differ ≤ ${GAP_PX} px), player width unchanged ±1 px`, s.secondaryHidden === true && centered(s) && sameWidth(s, d), detail);
       else check(`${label} strict: layout excluded from centering, column untouched, player width unchanged ±1 px`, s.secondaryHidden === false && sameWidth(s, d), detail);
@@ -252,19 +259,23 @@ for (const mode of MODES) {
       active: a ? `${a.tagName.toLowerCase()}#${a.id}[${a.getAttribute("target-id") || ""}]` : null,
       onPanel: Boolean(p) && a === p,
       panelWidth: Math.round(p?.getBoundingClientRect().width ?? 0),
+      panelVisibility: p ? getComputedStyle(p).visibility : null,
       onComments: a?.matches?.("ytd-comments#comments") ?? false,
       commentsHidden: document.querySelector("ytd-comments#comments")?.hidden ?? null,
     };
   }, COMMENTS_PANEL);
-  if (forced) check(`F6c ${mode}: Show comments → comments panel visible and focused`, testable(focus.onPanel && focus.panelWidth > 0, l1), why(focus, l1));
+  if (forced) check(`F6c ${mode}: Show comments → comments panel focused, wider than ${SHOWN_PX} px, visibility visible`, testable(focus.onPanel && shown({ width: focus.panelWidth, visibility: focus.panelVisibility }), l1), why(focus, l1));
   else check("F6c baseline: Show comments → focus on ytd-comments#comments", focus.onComments, focus);
 
   if (forced) {
     const rail = page.locator(".ytSideRailViewModelHost button, #fixed-side-menu button").first();
     await rail.click({ timeout: 5000 }).catch(() => {});
     await sleep(1000);
-    const desc = await page.evaluate(() => Math.round(document.querySelector('ytd-engagement-panel-section-list-renderer[target-id="engagement-panel-structured-description"]')?.getBoundingClientRect().width ?? 0));
-    check(`F6 ${mode}: rail's first tab opens the description panel (not hidden by Errand)`, testable(desc > 0, l1), why({ descWidth: desc }, l1));
+    const desc = await page.evaluate(() => {
+      const p = document.querySelector('ytd-engagement-panel-section-list-renderer[target-id="engagement-panel-structured-description"]');
+      return { width: Math.round(p?.getBoundingClientRect().width ?? 0), visibility: p ? getComputedStyle(p).visibility : null };
+    });
+    check(`F6 ${mode}: rail's first tab opens the description panel (wider than ${SHOWN_PX} px, visibility visible, not hidden by Errand)`, testable(shown(desc), l1), why({ descWidth: desc.width, descVisibility: desc.visibility }, l1));
   }
 
   const { revealSeconds } = await settings();
