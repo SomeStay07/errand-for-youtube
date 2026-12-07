@@ -2,10 +2,12 @@ import { spawn, execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { distStale, sourceHash } from "../tests/e2e/harness.mjs";
+import { acquireGateLock, distStale, sourceHash, GATE_LOCK } from "../tests/e2e/harness.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-const LOGS = join(ROOT, ".e2e-out/gate");
+const LOGS = process.env.E2E_LOGS || join(ROOT, ".e2e-out/gate");
+const SCRIPTS = process.env.E2E_DIR || join(ROOT, "tests/e2e");
+const LOCK = process.env.E2E_GATE_LOCK || GATE_LOCK;
 const TIMEOUT_MS = Number(process.env.E2E_SCRIPT_TIMEOUT_MS || 15 * 60 * 1000);
 
 const SUITES = {
@@ -74,12 +76,26 @@ if (stale.length) {
   process.exit(1);
 }
 
+try {
+  await acquireGateLock({ path: LOCK });
+} catch (e) {
+  console.log(`FAIL ${e.message}`);
+  process.exit(1);
+}
+console.log(`e2e gate: holding ${LOCK} (pid ${process.pid})`);
+
 mkdirSync(LOGS, { recursive: true });
 let current = null;
+let stopping = null;
 for (const sig of ["SIGINT", "SIGTERM"]) {
-  process.once(sig, () => {
+  process.on(sig, () => {
+    if (stopping) {
+      current?.kill("SIGKILL");
+      return;
+    }
+    stopping = sig;
+    console.log(`e2e gate: ${sig}, ${current ? "waiting for the running script to close (send it again to kill it)" : "stopping"}; no further scripts start`);
     current?.kill(sig);
-    setTimeout(() => process.exit(130), 3000).unref();
   });
 }
 
@@ -87,7 +103,7 @@ function run(name, env, timeoutMs = TIMEOUT_MS) {
   return new Promise((resolve) => {
     const started = Date.now();
     let out = "";
-    const child = spawn(process.execPath, [join(ROOT, "tests/e2e", `${name}.mjs`)], { cwd: ROOT, env: { ...process.env, ...env, E2E_GATE: "1" }, stdio: ["ignore", "pipe", "pipe"] });
+    const child = spawn(process.execPath, [join(SCRIPTS, `${name}.mjs`)], { cwd: ROOT, env: { ...process.env, ...env, E2E_GATE: "1" }, stdio: ["ignore", "pipe", "pipe"] });
     current = child;
     child.stdout.on("data", (d) => (out += d));
     child.stderr.on("data", (d) => (out += d));
@@ -105,6 +121,7 @@ function run(name, env, timeoutMs = TIMEOUT_MS) {
 
 const rows = [];
 for (const [name, opts = {}] of plan) {
+  if (stopping) break;
   if (skip.has(name)) {
     rows.push({ name, status: "SKIP", note: "E2E_SKIP" });
     console.log(`SKIP ${name}`);
@@ -112,6 +129,11 @@ for (const [name, opts = {}] of plan) {
   }
   const { code, out, seconds } = await run(name, opts.env || {}, opts.timeoutMs);
   writeFileSync(join(LOGS, `${name}.log`), out);
+  if (stopping) {
+    rows.push({ name, status: "STOP", note: `stopped by ${stopping} after ${seconds} s` });
+    console.log(`STOP ${name} — stopped by ${stopping} after ${seconds} s`);
+    break;
+  }
   const lines = out.split("\n");
   const result = /RESULT pass=(\d+) fail=(\d+) nt=(\d+)/.exec(out);
   const failed = lines.filter((l) => l.startsWith("FAIL "));
@@ -135,4 +157,8 @@ for (const r of rows) console.log(`${r.name.padEnd(26)} ${r.status.padEnd(5)} ${
 console.log(`\ne2e gate: ${count("PASS")} PASS, ${count("FAIL")} FAIL, ${count("SKIP")} SKIP · commit ${commit} · sources ${SOURCES} · logs in .e2e-out/gate/`);
 const after = distStale(EXT);
 if (after.length) console.log(`WARN sources changed while the gate ran (${after.join(", ")}); results are for the build checked at the start`);
+if (stopping) {
+  console.log(`e2e gate stopped by ${stopping}: ${rows.length} of ${plan.length} scripts started; not a result`);
+  process.exit(130);
+}
 process.exitCode = count("FAIL") ? 1 : 0;

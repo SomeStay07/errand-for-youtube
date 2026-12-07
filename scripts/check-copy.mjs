@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdtempSync, readdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -64,7 +64,7 @@ export const SCOPE = {
     never: words(["nie", "niemals", "nicht mehr", "kein\\p{L}* mehr"]),
     none: words(["kein\\p{L}*", "nichts", "niemand"]),
     always: words(["immer", "stets", "jedes Mal"]),
-    all: words(["alle\\p{L}*", "jede\\p{L}*", "sämtlich\\p{L}*"]),
+    all: words(["alle[mnrs]?", "jede\\p{L}*", "sämtlich\\p{L}*"]),
   },
   es: {
     only: words(["solo", "sólo", "solamente", "únicamente"]),
@@ -160,6 +160,46 @@ export function staleQuotes(html, messages, lang) {
   return { checked: found.quotes.length, problems };
 }
 
+export const LANGS = ["en", "es", "pt_BR", "de", "ru"];
+
+export const countRegex = (word) => words([word.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+")], "giu");
+
+export function listingFields(md) {
+  const [head, body = ""] = md.split(/\n## [^\n]*\n/);
+  const field = (key) => new RegExp(`\\(${key}, [^)]*\\):[ \\t]*(.*)`).exec(head)?.[1] || "";
+  return { name: field("extName"), summary: field("extDescription"), description: body, "short name": field("extNameShort") };
+}
+
+const coverage = (lang, gate) => {
+  if (WORD_LISTS[lang]) return `format, ${[...new Set(WORD_LISTS[lang].map(([, label]) => label))].join(", ")}`;
+  if (lang === "ru") return gate ? "format only here; slop: text gate below" : "format only: text gate not on this machine, no slop check for ru";
+  return `format only: no slop list for ${lang}`;
+};
+
+function lineReport(lang, text) {
+  const hits = [];
+  const warns = [];
+  text.split("\n").forEach((line, i) => {
+    for (const hit of lineHits(lang, line)) hits.push(`${i + 1}: ${hit}: ${line.trim().slice(0, 90)}`);
+    for (const w of lineWarnings(lang, line)) warns.push(`warn ${i + 1}: ${w}`);
+  });
+  return { hits, warns };
+}
+
+function runGate(dir, name, text) {
+  const file = join(dir, `${name.replace(/[^\w.-]+/g, "_")}.txt`);
+  writeFileSync(file, text);
+  let out = "";
+  let code = 0;
+  try {
+    out = execFileSync(process.execPath, [GATE, file], { env: { ...process.env, CHECK_TEXT_NO_LT: "1" }, encoding: "utf8" });
+  } catch (error) {
+    out = String(error.stdout || "");
+    code = error.status || 1;
+  }
+  return { code, errors: out.split("\n").filter((line) => line.trim().startsWith("✕") && !/критичн/.test(line)) };
+}
+
 const localeDirs = () =>
   readdirSync(join(ROOT, "_locales"), { withFileTypes: true })
     .filter((entry) => entry.isDirectory() && !entry.name.startsWith("."))
@@ -197,19 +237,9 @@ function main() {
   }
   for (const doc of ["README.md", "PRIVACY.md"]) multi[doc] = ["en", read(doc)];
 
-  const coverage = (lang) => {
-    if (WORD_LISTS[lang]) return `format, ${[...new Set(WORD_LISTS[lang].map(([, label]) => label))].join(", ")}`;
-    if (lang === "ru") return gate ? "format only here; slop: text gate below" : "format only: text gate not on this machine, no slop check for ru";
-    return `format only: no slop list for ${lang}`;
-  };
   for (const [name, [lang, text]] of Object.entries(multi)) {
-    const hits = [];
-    const warns = [];
-    text.split("\n").forEach((line, i) => {
-      for (const hit of lineHits(lang, line)) hits.push(`${i + 1}: ${hit}: ${line.trim().slice(0, 90)}`);
-      for (const w of lineWarnings(lang, line)) warns.push(`warn ${i + 1}: ${w}`);
-    });
-    console.log(`${hits.length ? "FAIL" : "ok  "} ${name} (${coverage(lang)})${[...hits, ...warns].length ? `\n  ${[...hits, ...warns].join("\n  ")}` : ""}`);
+    const { hits, warns } = lineReport(lang, text);
+    console.log(`${hits.length ? "FAIL" : "ok  "} ${name} (${coverage(lang, gate)})${[...hits, ...warns].length ? `\n  ${[...hits, ...warns].join("\n  ")}` : ""}`);
     if (hits.length) failed += 1;
     warned += warns.length;
   }
@@ -260,17 +290,7 @@ function main() {
 
   const dir = mkdtempSync(join(tmpdir(), "errand-copy-"));
   for (const [name, text] of Object.entries(sources)) {
-    const file = join(dir, `${name.replace(/[^\w.-]+/g, "_")}.txt`);
-    writeFileSync(file, text);
-    let out = "";
-    let code = 0;
-    try {
-      out = execFileSync(process.execPath, [GATE, file], { env: { ...process.env, CHECK_TEXT_NO_LT: "1" }, encoding: "utf8" });
-    } catch (error) {
-      out = String(error.stdout || "");
-      code = error.status || 1;
-    }
-    const errors = out.split("\n").filter((line) => line.trim().startsWith("✕") && !/критичн/.test(line));
+    const { code, errors } = runGate(dir, name, text);
     console.log(`${code ? "FAIL" : "ok  "} ${name}${errors.length ? `\n  ${errors.join("\n  ")}` : ""}`);
     if (code) failed += 1;
   }
@@ -278,4 +298,54 @@ function main() {
   return failed;
 }
 
-if (process.argv[1] && realpathSync(fileURLToPath(import.meta.url)) === realpathSync(process.argv[1])) process.exitCode = main() ? 1 : 0;
+function fileMain(file, lang) {
+  if (!LANGS.includes(lang)) {
+    console.log(`--lang must be one of ${LANGS.join(", ")} (got ${lang || "nothing"}); usage: check-copy.mjs --file <path> --lang <xx>`);
+    return 2;
+  }
+  if (!file || !existsSync(resolve(file))) {
+    console.log(`--file ${file || "<path>"} not found`);
+    return 2;
+  }
+  const raw = readFileSync(resolve(file), "utf8");
+  const text = /\.html?$/i.test(file) ? strip(raw) : raw;
+  const gate = existsSync(GATE);
+  const { hits, warns } = lineReport(lang, text);
+  console.log(`${hits.length ? "FAIL" : "ok  "} ${file} (${coverage(lang, gate)})${[...hits, ...warns].length ? `\n  ${[...hits, ...warns].join("\n  ")}` : ""}`);
+  let failed = hits.length ? 1 : 0;
+  if (lang === "ru" && gate) {
+    const { code, errors } = runGate(mkdtempSync(join(tmpdir(), "errand-copy-")), "draft", text);
+    console.log(`${code ? "FAIL" : "ok  "} ${file} (text gate)${errors.length ? `\n  ${errors.join("\n  ")}` : ""}`);
+    if (code) failed = 1;
+  }
+  console.log(`check:copy --file: ${failed ? "errors" : "clean"}${warns.length ? `, ${warns.length} warning(s) to reread` : ""}`);
+  return failed;
+}
+
+function countMain(word) {
+  if (!word || !word.trim()) {
+    console.log("usage: check-copy.mjs --count <word or phrase>");
+    return 2;
+  }
+  const re = countRegex(word);
+  console.log(`count "${word}" in store/listing/<lang>.md: regex ${re} (case-insensitive, whole word; cws total = name + summary + description, short name is the Edge/Firefox title)`);
+  const dir = join(ROOT, "store/listing");
+  for (const file of readdirSync(dir).filter((f) => f.endsWith(".md")).sort()) {
+    const n = Object.fromEntries(Object.entries(listingFields(readFileSync(join(dir, file), "utf8"))).map(([field, text]) => [field, (text.match(re) || []).length]));
+    console.log(`${file.replace(/\.md$/, "").padEnd(6)} name ${n.name} · summary ${n.summary} · description ${n.description} · cws total ${n.name + n.summary + n.description} · short name ${n["short name"]}`);
+  }
+  return 0;
+}
+
+const option = (name) => {
+  const i = process.argv.indexOf(name);
+  const value = i < 0 ? undefined : process.argv[i + 1];
+  return value && !value.startsWith("--") ? value : undefined;
+};
+
+if (process.argv[1] && realpathSync(fileURLToPath(import.meta.url)) === realpathSync(process.argv[1])) {
+  const argv = process.argv.slice(2);
+  if (argv.includes("--count")) process.exitCode = countMain(option("--count"));
+  else if (argv.includes("--file") || argv.includes("--lang")) process.exitCode = fileMain(option("--file"), option("--lang"));
+  else process.exitCode = main() ? 1 : 0;
+}

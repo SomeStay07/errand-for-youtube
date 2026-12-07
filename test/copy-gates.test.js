@@ -183,3 +183,199 @@ test("check:copy EN list: our own words pass, advisory words only warn", async (
     assert.ok(lineWarnings("en", line).length, `${entry} gives no warning: ${line}`);
   }
 });
+
+test("check:copy SCOPE de: alle, allen, aller, alles, allem count as 'all'; allein and allerdings don't", async () => {
+  const { SCOPE } = await import("../scripts/check-copy.mjs");
+  for (const w of ["alle", "allen", "aller", "alles", "allem", "Alle"]) assert.ok(SCOPE.de.all.test(`Errand blendet ${w} Shorts aus.`), w);
+  for (const w of ["allein", "allerdings", "Allerdings", "Allein"]) assert.ok(!SCOPE.de.all.test(`${w} bleibt die Suche.`), w);
+});
+
+const hasGate = fs.existsSync(path.join(root, ".claude/text-gate/check-text.mjs"));
+test("check:copy --file --lang: runs that language's lists on one draft, not the whole repo", () => {
+  const dir = sandbox(hasGate ? [".claude/text-gate"] : []);
+  const draft = path.join(dir, "draft.md");
+  const write = (text, name = draft) => fs.writeFileSync(name, text);
+  write("# Notes for the RU agent\n\nA powerful way to unlock your evening.\nДанный функционал является уникальным.\n");
+  let res = run(dir, "check-copy.mjs", "--file", draft, "--lang", "en");
+  assert.equal(res.code, 1, res.out);
+  assert.match(res.out, /^FAIL .*draft\.md \(format, cliche/m, res.out);
+  assert.match(res.out, /cliche "(powerful|unlock)"/, res.out);
+  assert.doesNotMatch(res.out, /_locales\/|store\/listing|docs\/changes|канцеляр|✕/, "only the draft, only the en lists");
+  write("Errand hides Shorts.\nSimply open YouTube.\n");
+  res = run(dir, "check-copy.mjs", "--file", draft, "--lang", "en");
+  assert.equal(res.code, 0, res.out);
+  assert.match(res.out, /^ok   .*draft\.md/m, res.out);
+  assert.match(res.out, /often slop, reread: "Simply"/, res.out);
+  write("Mühelos und nahtlos zum Ziel.\n");
+  res = run(dir, "check-copy.mjs", "--file", draft, "--lang", "de");
+  assert.equal(res.code, 1, res.out);
+  assert.match(res.out, /cliche "Mühelos"/, res.out);
+  const html = path.join(dir, "draft.html");
+  write('<p class="x">Mira el vídeo y cierra la pestaña.</p>\n', html);
+  res = run(dir, "check-copy.mjs", "--file", html, "--lang", "es");
+  assert.equal(res.code, 1, res.out);
+  assert.match(res.out, /Spain-only "vídeo"/, res.out);
+  assert.doesNotMatch(res.out, /class=/, "html is stripped to text");
+  if (hasGate) {
+    write("Данный функционал является уникальным.\n");
+    res = run(dir, "check-copy.mjs", "--file", draft, "--lang", "ru");
+    assert.equal(res.code, 1, res.out);
+    assert.match(res.out, /^FAIL .*draft\.md \(text gate\)/m, res.out);
+  }
+  res = run(dir, "check-copy.mjs", "--file", draft, "--lang", "fr");
+  assert.equal(res.code, 2, res.out);
+  assert.match(res.out, /--lang must be one of en, es, pt_BR, de, ru/, res.out);
+  res = run(dir, "check-copy.mjs", "--file", path.join(dir, "nope.md"), "--lang", "en");
+  assert.equal(res.code, 2, res.out);
+  assert.match(res.out, /not found/, res.out);
+  fs.rmSync(dir, { recursive: true });
+});
+
+test("check:copy --count: prints the count per locale listing and the regex it used", () => {
+  const dir = sandbox();
+  fs.appendFileSync(path.join(dir, "store/listing/de.md"), "\nZählwort, zählwort und ZÄHLWORT. Zählwörter und Vorzählwort nicht.\n");
+  let res = run(dir, "check-copy.mjs", "--count", "Zählwort");
+  assert.equal(res.code, 0, res.out);
+  assert.match(res.out, /regex \/\(\?<!\[\\p\{L\}\\p\{N\}\]\)\(Zählwort\)\(\?!\[\\p\{L\}\\p\{N\}\]\)\/giu/, res.out);
+  const row = (lang) => res.out.split("\n").find((line) => line.startsWith(`${lang} `)) || "";
+  assert.match(row("de"), /description 3 .*cws total 3/, res.out);
+  for (const lang of ["en", "es", "pt_BR", "ru"]) assert.match(row(lang), /cws total 0/, `${lang}\n${res.out}`);
+  res = run(dir, "check-copy.mjs", "--count", "Shorts");
+  const listing = fs.readFileSync(path.join(dir, "store/listing/en.md"), "utf8");
+  const body = listing.split(/\n## [^\n]*\n/)[1];
+  const tokens = body.split(/[^\p{L}\p{N}]+/u).filter((t) => t.toLowerCase() === "shorts").length;
+  assert.ok(tokens > 0);
+  assert.match(row("en"), new RegExp(`description ${tokens} `), `token count ${tokens}\n${res.out}`);
+  res = run(dir, "check-copy.mjs", "--count");
+  assert.equal(res.code, 2, res.out);
+  fs.rmSync(dir, { recursive: true });
+});
+
+const git = (dir, ...args) => spawnSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false", "-c", "init.defaultBranch=main", ...args], { cwd: dir, encoding: "utf8" });
+const daysAgo = (n) => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10);
+const roadmapWith = (dir, lines) => {
+  fs.mkdirSync(path.join(dir, "notes/release"), { recursive: true });
+  const version = json(dir, "manifest.json").version;
+  fs.writeFileSync(path.join(dir, "notes/roadmap.md"), `# Roadmap\n\n## Status\n\n${lines.join("\n")}\n- **v${version}** — собрана.\n\n## Next\n`);
+};
+
+test("check:release: prints the branch and ahead/behind origin/main", () => {
+  const dir = sandbox();
+  const remote = fs.mkdtempSync(path.join(os.tmpdir(), "errand-remote-"));
+  git(remote, "init", "--bare", "-q");
+  git(dir, "init", "-q");
+  git(dir, "add", "-A");
+  git(dir, "commit", "-qm", "one");
+  git(dir, "remote", "add", "origin", remote);
+  git(dir, "push", "-q", "origin", "HEAD:main");
+  git(dir, "fetch", "-q", "origin");
+  fs.writeFileSync(path.join(dir, "extra.txt"), "x");
+  git(dir, "add", "extra.txt");
+  git(dir, "commit", "-qm", "two");
+  const res = run(dir, "check-release.mjs", "--offline");
+  assert.match(res.out, /^(INFO|WARN) branch main, 1 ahead, 0 behind origin\/main/m, res.out);
+  git(dir, "checkout", "-qb", "side");
+  assert.match(run(dir, "check-release.mjs", "--offline").out, /^WARN branch side, 1 ahead, 0 behind origin\/main/m);
+  fs.rmSync(dir, { recursive: true });
+  fs.rmSync(remote, { recursive: true });
+});
+
+test("check:release: warns on a published version without a v tag, quiet once it is tagged", () => {
+  const dir = sandbox();
+  roadmapWith(dir, [`- **v9.8.0** — опубликована ${daysAgo(1)} (кабинет).`, `- **v9.7.0** — published ${daysAgo(30)}.`, "- **Shoo for YouTube 0.1.0 — опубликована 2026-11-25**"]);
+  git(dir, "init", "-q");
+  git(dir, "add", "-A");
+  git(dir, "commit", "-qm", "one");
+  git(dir, "tag", "v9.7.0");
+  let res = run(dir, "check-release.mjs", "--offline");
+  assert.match(res.out, /^WARN v9\.8\.0 is published .* no git tag v9\.8\.0/m, res.out);
+  assert.doesNotMatch(res.out, /no git tag v9\.7\.0|no git tag v0\.1\.0/, res.out);
+  git(dir, "tag", "v9.8.0");
+  res = run(dir, "check-release.mjs", "--offline");
+  assert.doesNotMatch(res.out, /no git tag/, res.out);
+  assert.match(res.out, /^PASS published versions are tagged \(v9\.8\.0, v9\.7\.0\)/m, res.out);
+  fs.rmSync(dir, { recursive: true });
+});
+
+test("check:release: warns when the newest published version is past day 7 without notes/release/<ver>/day7.md", () => {
+  const dir = sandbox();
+  roadmapWith(dir, [`- **v9.8.0** — опубликована ${daysAgo(9)}.`, `- **v9.7.0** — опубликована ${daysAgo(40)}.`]);
+  let res = run(dir, "check-release.mjs", "--offline");
+  assert.match(res.out, /^WARN v9\.8\.0 published 9 days ago, notes\/release\/9\.8\.0\/day7\.md missing/m, res.out);
+  assert.doesNotMatch(res.out, /9\.7\.0\/day7/, "only the newest published version");
+  fs.mkdirSync(path.join(dir, "notes/release/9.8.0"), { recursive: true });
+  fs.writeFileSync(path.join(dir, "notes/release/9.8.0/day7.md"), "count 0\n");
+  res = run(dir, "check-release.mjs", "--offline");
+  assert.doesNotMatch(res.out, /day7\.md missing/, res.out);
+  assert.match(res.out, /^PASS v9\.8\.0 day-7 record: notes\/release\/9\.8\.0\/day7\.md/m, res.out);
+  roadmapWith(dir, [`- **v9.9.0** — опубликована ${daysAgo(2)}.`]);
+  res = run(dir, "check-release.mjs", "--offline");
+  assert.doesNotMatch(res.out, /day7\.md missing/, res.out);
+  fs.rmSync(dir, { recursive: true });
+});
+
+const runAsync = (dir, script, env, ...args) =>
+  new Promise((resolve) => {
+    const child = require("node:child_process").spawn(process.execPath, [path.join(dir, "scripts", script), ...args], { cwd: dir, env: { ...process.env, CHECK_RELEASE_OFFLINE: "1", ...env } });
+    let out = "";
+    child.stdout.on("data", (d) => (out += d));
+    child.stderr.on("data", (d) => (out += d));
+    child.on("close", (code) => resolve({ code, out }));
+  });
+
+test("check:release: FAILs when PRIVACY.md on GitHub main differs from the local file", async () => {
+  const dir = sandbox();
+  let served = fs.readFileSync(path.join(dir, "PRIVACY.md"), "utf8");
+  const server = require("node:http").createServer((req, res) => res.end(served));
+  await new Promise((r) => server.listen(0, "127.0.0.1", r));
+  const env = { CHECK_RELEASE_PRIVACY_URL: `http://127.0.0.1:${server.address().port}/PRIVACY.md` };
+  const privacyLine = (out) => out.split("\n").find((line) => line.includes("PRIVACY.md on")) || "";
+  let res;
+  try {
+    res = await runAsync(dir, "check-release.mjs", env, "--offline");
+    assert.match(privacyLine(res.out), /^PASS PRIVACY\.md on .* matches the local file/, res.out);
+    served = served.replace("Last updated", "Last changed");
+    res = await runAsync(dir, "check-release.mjs", env, "--offline");
+    assert.match(privacyLine(res.out), /^FAIL PRIVACY\.md on .* differs from the local file/, res.out);
+    assert.equal(res.code, 1);
+  } finally {
+    server.close();
+  }
+  res = run(dir, "check-release.mjs", "--offline");
+  assert.match(res.out, /^INFO PRIVACY\.md on GitHub main NOT checked/m, res.out);
+  fs.rmSync(dir, { recursive: true });
+});
+
+test("check:release online: a failed git fetch warns and marks ahead/behind as of the last fetch", () => {
+  const dir = sandbox();
+  const remote = fs.mkdtempSync(path.join(os.tmpdir(), "errand-remote-"));
+  try {
+    const lib = path.join(dir, "lib.js");
+    fs.writeFileSync(lib, fs.readFileSync(lib, "utf8").replace(/SITE_URL = "[^"]+"/, 'SITE_URL = "http://127.0.0.1:9"').replace(/STORE_URL = "[^"]+"/, 'STORE_URL = "http://127.0.0.1:9/detail/none"'));
+    git(remote, "init", "--bare", "-q");
+    git(dir, "init", "-q");
+    git(dir, "add", "-A");
+    git(dir, "commit", "-qm", "one");
+    git(dir, "remote", "add", "origin", remote);
+    git(dir, "push", "-q", "origin", "HEAD:main");
+    git(dir, "fetch", "-q", "origin");
+    const online = () => {
+      const res = spawnSync(process.execPath, [path.join(dir, "scripts/check-release.mjs")], {
+        cwd: dir,
+        encoding: "utf8",
+        env: { ...process.env, CHECK_RELEASE_OFFLINE: "0", CHECK_RELEASE_PRIVACY_URL: "http://127.0.0.1:9/PRIVACY.md", GIT_TERMINAL_PROMPT: "0" },
+      });
+      return res.stdout + res.stderr;
+    };
+    let out = online();
+    assert.match(out, /^INFO branch main, 0 ahead, 0 behind origin\/main$/m, out);
+    assert.doesNotMatch(out, /git fetch origin main failed/, out);
+    git(dir, "remote", "set-url", "origin", path.join(remote, "missing"));
+    out = online();
+    assert.match(out, /^WARN git fetch origin main failed: ahead\/behind as of the last fetch/m, out);
+    assert.match(out, /^INFO branch main, 0 ahead, 0 behind origin\/main \(as of the last fetch\)$/m, out);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+    fs.rmSync(remote, { recursive: true, force: true });
+  }
+});

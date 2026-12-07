@@ -1,5 +1,6 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { consent, sleep, setLang, resetLang } from "/Users/timurceberda/Developer/errand-for-youtube/tests/e2e/harness.mjs";
 import { chromium } from "/Users/timurceberda/Developer/errand-for-youtube/node_modules/playwright-core/index.mjs";
 import { rmSync } from "node:fs";
@@ -30,9 +31,26 @@ const BLUR = `
   { filter: blur(12px) !important; }
 `;
 
-const report = [];
+export const CHROME_BRANDS = { brands: [{ brand: "Google Chrome", version: "151" }, { brand: "Chromium", version: "151" }, { brand: "Not/A)Brand", version: "24" }], platform: "macOS", platformVersion: "15.0.0", architecture: "arm", model: "", mobile: false };
 
-try {
+export function hintProblem(text, dir) {
+  const M = JSON.parse(readFileSync(join(ROOT, "_locales", dir, "messages.json"), "utf8"));
+  const got = (text || "").trim();
+  if (got === M.intentFooter.message) return null;
+  const variant = Object.keys(M).find((k) => k.startsWith("intentFooter") && M[k].message === got) || "unknown text";
+  return `FAIL ${dir} home.png: question-page hint is ${variant}, not the "default" variant (intentFooter, lib.js browserHint ^Google Chrome$): "${got}"`;
+}
+
+async function asChrome(page) {
+  const cdp = await page.context().newCDPSession(page);
+  const ua = await page.evaluate(() => navigator.userAgent);
+  await cdp.send("Emulation.setUserAgentOverride", { userAgent: ua.replace(/HeadlessChrome/, "Chrome"), userAgentMetadata: CHROME_BRANDS });
+}
+
+const report = [];
+const isMain = process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1]);
+
+if (isMain) try {
   for (const [lang, dir] of LOCALES) {
     setLang(lang);
     const out = join(OUTDIR, dir);
@@ -42,6 +60,7 @@ try {
     for (const p of ctx.context.pages()) if (p.url().includes("welcome.html")) await p.close().catch(() => {});
     await ctx.context.addCookies([{ name: "PREF", value: "f6=400", domain: ".youtube.com", path: "/", secure: true }]);
     const page = await ctx.context.newPage();
+    await asChrome(page);
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto("https://www.youtube.com/", { waitUntil: "domcontentloaded" });
     await consent(page);
@@ -56,7 +75,12 @@ try {
     await page.locator("#er-intent input").fill(QUERY);
     await page.mouse.move(1, 790);
     await sleep(500);
-    await page.screenshot({ path: join(out, "home.png") });
+    const hint = await page.locator("#er-intent .er-footnote").textContent().catch(() => "");
+    const hintFail = hintProblem(hint, dir);
+    if (hintFail) {
+      console.log(hintFail);
+      process.exitCode = 1;
+    } else await page.screenshot({ path: join(out, "home.png") });
     const homeText = await page.locator("#er-intent").innerText();
     await page.locator("#er-intent input").press("Enter");
     await page.waitForURL(/results/, { timeout: 30000, waitUntil: "commit" });
@@ -117,7 +141,7 @@ try {
     await sleep(500);
     await comp.screenshot({ path: join(out, "popup.png") });
     await comp.close();
-    report.push({ dir, ui: lang, homeText, health: ytTabHealth, popup: info, errors: ctx.errors });
+    report.push({ dir, ui: lang, homeText, hint, hintFail, health: ytTabHealth, popup: info, errors: ctx.errors });
     await ctx.context.close();
   }
 } finally {

@@ -82,3 +82,46 @@ test("crop warning threshold: 0 and 30 px are silent, 31 px warns", async () => 
     { side: "right", px: 31 },
   ]);
 });
+
+const chrome = process.env.CHROME_BIN || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
+
+test("caption line check: the FAIL line names locale, image, line count and slot", async () => {
+  const { captionFail, MAX_CAPTION_LINES } = await load();
+  assert.equal(MAX_CAPTION_LINES, 2);
+  assert.equal(captionFail({ locale: "ru", file: "watch.png", lines: 2, slot: 4 }), null);
+  assert.equal(captionFail({ locale: "ru", file: "watch.png", lines: 3, slot: 4 }), "FAIL ru watch.png: caption wraps to 3 lines (slot 4)");
+});
+
+test("caption lines are measured in the rendered page: a long RU caption wraps past the slot, a short one does not", { skip: !fs.existsSync(chrome) && "no Chrome" }, async () => {
+  const { captionLines, captionFail } = await load();
+  const long = "Рекомендации справа больше не показываются: кнопка под видео возвращает их через десять секунд ожидания, если очень нужно.";
+  const lines = captionLines(long);
+  assert.ok(lines >= 3, `long RU caption measured ${lines} line(s)`);
+  assert.match(captionFail({ locale: "ru", file: "watch.png", lines, slot: 4 }), /^FAIL ru watch\.png: caption wraps to \d+ lines \(slot 4\)$/);
+  assert.equal(captionLines("Поиск без Shorts."), 1);
+});
+
+test("a caption that wraps past the slot never overwrites the image on disk; a fitting one is written", async () => {
+  const { renderScreens } = await load();
+  const shot = [];
+  const io = {
+    shots: "/shots",
+    out: "/nowhere-out",
+    exists: (p) => p.startsWith("/shots/"),
+    measure: (html) => ({ box: { width: 1120, height: 651 }, lines: html.includes("LONG") ? 3 : 1 }),
+    pngSize: () => ({ width: 1280, height: 800 }),
+    shoot: (html, w, h, target) => shot.push(target),
+  };
+  const log = console.log;
+  const printed = [];
+  console.log = (line) => printed.push(String(line));
+  const code = process.exitCode;
+  try {
+    renderScreens("ru", [["home.png", "short"], ["search.png", "LONG caption"]], io);
+  } finally {
+    console.log = log;
+    process.exitCode = code;
+  }
+  assert.deepEqual(shot, [path.join("/nowhere-out", "ru", "screenshot-1.png")]);
+  assert.ok(printed.some((l) => l.startsWith("FAIL ru search.png: caption wraps to 3 lines (slot 2)")), printed.join("\n"));
+});

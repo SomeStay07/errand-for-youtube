@@ -3,6 +3,7 @@ import { launch, reporter, sleep, OUT, setLang, resetLang, finish } from "./harn
 
 const { check, save } = reporter();
 const LOCALES = (process.env.LOCALES || "en-US,ru-RU,es-ES,pt-BR,de-DE").split(",");
+const CLASSIC_SCROLLBAR = "html { overflow-y: scroll; } ::-webkit-scrollbar { width: 15px; }";
 
 try {
   for (const locale of LOCALES) {
@@ -21,8 +22,9 @@ try {
     for (const id of ["ask", "shorts", "subs"]) {
       await page.locator(`label.choice:has(input[value="${id}"])`).click();
       await sleep(250);
-      const m = await page.evaluate(() => {
+      const measure = (classic) => page.evaluate((css) => {
         const doc = document.documentElement;
+        const style = css ? document.head.appendChild(Object.assign(document.createElement("style"), { textContent: css })) : null;
         const over = [];
         for (const node of document.querySelectorAll("main, main *")) {
           const r = node.getBoundingClientRect();
@@ -33,7 +35,9 @@ try {
           const lh = parseFloat(getComputedStyle(node).lineHeight) || 22;
           return Math.round(node.getBoundingClientRect().height / lh);
         };
-        return {
+        const result = {
+          clientWidth: doc.clientWidth,
+          innerWidth,
           ui: chrome.i18n.getUILanguage(),
           lang: doc.lang,
           dir: doc.dir,
@@ -51,12 +55,23 @@ try {
           pinAny: chrome.i18n.getMessage("welcomePinAny"),
           pinDefault: chrome.i18n.getMessage("welcomePin"),
         };
-      });
+        style?.remove();
+        return result;
+      }, classic);
+      const m = await measure(null);
       const shot = join(OUT, `B-welcome-${locale}-${id}.png`);
       await page.screenshot({ path: shot, fullPage: true });
       const maxRows = Math.max(...m.lines.map((l) => l.rows));
       const ok = !m.hScroll && m.over.length === 0 && maxRows <= 3 && m.empty.length === 0 && m.dir === "ltr";
       check(`A6 ${locale} ${id}: no overflow at 420px, lines ≤3 rows`, ok, `ui=${m.ui} lang=${m.lang} dir=${m.dir} title="${m.title}" hScroll=${m.hScroll} overflowing=${JSON.stringify(m.over)} lineRows=${m.lines.map((l) => l.rows).join("/")} labelRows=${m.maxLabelRows} h1Rows=${m.h1Rows} buttonRows=${m.buttonRows} hintRows=${m.hintRows} empty=${m.empty.join(",")} → ${shot}`);
+      const cm = await measure(CLASSIC_SCROLLBAR);
+      const cmRows = Math.max(...cm.lines.map((l) => l.rows));
+      const scrollbarTook = cm.clientWidth < cm.innerWidth;
+      check(
+        `A6 ${locale} ${id}: with a classic scrollbar (html{overflow-y:scroll}) no overflow, lines ≤3 rows`,
+        scrollbarTook ? !cm.hScroll && cm.over.length === 0 && cmRows <= 3 && cm.empty.length === 0 : null,
+        `${scrollbarTook ? "" : "precondition: the forced scrollbar took no width; "}clientWidth=${cm.clientWidth}/${cm.innerWidth} hScroll=${cm.hScroll} overflowing=${JSON.stringify(cm.over)} lineRows=${cm.lines.map((l) => l.rows).join("/")} labelRows=${cm.maxLabelRows} h1Rows=${cm.h1Rows} buttonRows=${cm.buttonRows}`,
+      );
       if (id === "ask") check(`A6 ${locale} UI language applied`, m.ui.slice(0, 2) === locale.slice(0, 2), m.ui);
       if (id === "ask") {
         const expected = m.pinAny || m.pinDefault;

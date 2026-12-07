@@ -3,6 +3,9 @@ import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
+import { alive, PW_CACHE } from "./gate-lock.mjs";
+
+export { acquireGateLock, e2eBusy, GATE_LOCK, gateRunnerFailures, readGateLock, withGateLock } from "./gate-lock.mjs";
 
 const ROOT = new URL("../..", import.meta.url).pathname;
 export const EXT = process.env.EXT || join(ROOT, "dist/chrome");
@@ -56,18 +59,9 @@ export function sourceHash() {
   return h.digest("hex").slice(0, 12);
 }
 
-const LANG_LOCK = join(ROOT, ".e2e-out/.lang.lock");
+export const LANG_LOCK = join(PW_CACHE, ".lang.lock");
 const LANG_WAIT_MS = Number(process.env.LANG_LOCK_WAIT_MS || 600000);
 let langLocked = false;
-
-const alive = (pid) => {
-  try {
-    process.kill(pid, 0);
-    return true;
-  } catch (e) {
-    return e.code === "EPERM";
-  }
-};
 
 const writeLang = (locale) => execFileSync("defaults", ["write", "com.google.chrome.for.testing", "AppleLanguages", `("${locale}")`]);
 const readLang = () => {
@@ -287,8 +281,43 @@ function devtoolsPort(profile) {
   return existsSync(file) ? Number(readFileSync(file, "utf8").split("\n")[0]) : null;
 }
 
-export async function launch({ name, locale = "en-US", extension = true, width = 1280, height = 800, ext = EXT, keep = false, args: extra = [], video = null }) {
+const THEMES = { dark: "400", light: "80000" };
+const launchTheme = new WeakMap();
+const themeChecked = new WeakSet();
+const prefCookieOf = (value) => ({ name: "PREF", value, domain: ".youtube.com", path: "/", secure: true, sameSite: "Lax", expires: Math.floor(Date.now() / 1000) + 86400 });
+
+export function themeOfPref(value = "") {
+  const m = /(?:^|&)f6=([0-9a-f]+)/i.exec(value || "");
+  if (!m) return null;
+  const bits = parseInt(m[1], 16);
+  return bits & 0x400 ? "dark" : bits & 0x80000 ? "light" : null;
+}
+
+export async function assertTheme(page, theme, { timeout = 5000 } = {}) {
+  if (!THEMES[theme]) throw new Error(`assertTheme: theme is "${theme}", expected dark or light`);
+  if (!/^https:\/\/www\.youtube\.com\//.test(page.url())) return null;
+  const probe = () => page.evaluate(() => ({ app: Boolean(document.querySelector("ytd-app")), dark: document.documentElement.hasAttribute("dark") })).catch(() => ({ app: false, dark: false }));
+  const { value } = await until(probe, (s) => s.app && s.dark === (theme === "dark"), timeout, 200);
+  if (!value.app) return null;
+  const got = value.dark ? "dark" : "light";
+  if (got !== theme) throw new Error(`YouTube rendered ${got} but the run asked for ${theme} (html[dark]=${value.dark} at ${page.url().split("?")[0]}): the PREF cookie f6 did not take`);
+  return got;
+}
+
+export async function assertThemeOnce(page, opts = {}) {
+  const context = page.context?.();
+  if (!context || themeChecked.has(context) || !/^https:\/\/www\.youtube\.com\//.test(page.url())) return null;
+  const pref = (await context.cookies("https://www.youtube.com")).find((c) => c.name === "PREF");
+  const theme = themeOfPref(pref?.value);
+  if (!theme) return null;
+  const got = await assertTheme(page, theme, opts);
+  if (got) themeChecked.add(context);
+  return got;
+}
+
+export async function launch({ name, locale = "en-US", theme = "dark", extension = true, width = 1280, height = 800, ext = EXT, keep = false, args: extra = [], video = null }) {
   assertEnglishBrowser();
+  if (!THEMES[theme]) throw new Error(`launch: theme is "${theme}", expected dark or light`);
   if (ext === join(ROOT, "dist/chrome") && !process.env.E2E_GATE && !process.env.E2E_ALLOW_STALE) {
     const stale = distStale(ext);
     if (stale.length) throw new Error(`${ext} is older than the sources (${stale.slice(0, 5).join(", ")}${stale.length > 5 ? ", …" : ""}); run npm run build (or E2E_ALLOW_STALE=1)`);
@@ -303,11 +332,13 @@ export async function launch({ name, locale = "en-US", extension = true, width =
     headless: false,
     locale,
     ignoreDefaultArgs: ["--enable-automation"],
-    colorScheme: "dark",
+    colorScheme: theme,
     viewport: { width, height },
     args,
     ...(video ? { recordVideo: video } : {}),
   });
+  launchTheme.set(context, theme);
+  await context.addCookies([prefCookieOf(`f6=${THEMES[theme]}`)]);
   let port = null;
   for (let i = 0; i < 50 && !port; i++) {
     port = devtoolsPort(profile);
@@ -365,10 +396,33 @@ export async function consent(page) {
     await reject.click();
     await page.waitForTimeout(2500);
   }
+  await assertThemeOnce(page);
 }
 
-export async function prefCookie(context, hl, gl = "US") {
-  await context.addCookies([{ name: "PREF", value: `hl=${hl}&gl=${gl}`, domain: ".youtube.com", path: "/", secure: true, sameSite: "Lax", expires: Math.floor(Date.now() / 1000) + 86400 }]);
+export async function prefCookie(context, hl, gl = "US", theme = launchTheme.get(context) || "dark") {
+  if (!THEMES[theme]) throw new Error(`prefCookie: theme is "${theme}", expected dark or light`);
+  await context.addCookies([prefCookieOf(`hl=${hl}&gl=${gl}&f6=${THEMES[theme]}`)]);
+}
+
+export async function loadUnpacked(port, dir, { timeoutMs = 30000 } = {}) {
+  const { webSocketDebuggerUrl } = await (await fetch(`http://127.0.0.1:${port}/json/version`, { signal: AbortSignal.timeout(timeoutMs) })).json();
+  const ws = new WebSocket(webSocketDebuggerUrl);
+  let timer;
+  const reply = await new Promise((resolve, reject) => {
+    timer = setTimeout(() => reject(new Error(`Extensions.loadUnpacked ${dir}: no reply in ${timeoutMs} ms`)), timeoutMs);
+    ws.addEventListener("error", () => reject(new Error(`Extensions.loadUnpacked ${dir}: browser socket failed and closed before the reply`)));
+    ws.addEventListener("close", () => reject(new Error(`Extensions.loadUnpacked ${dir}: browser socket closed before the reply`)));
+    ws.addEventListener("message", (e) => {
+      const msg = JSON.parse(e.data);
+      if (msg.id === 1) resolve(msg);
+    });
+    ws.addEventListener("open", () => ws.send(JSON.stringify({ id: 1, method: "Extensions.loadUnpacked", params: { path: dir } })));
+  }).finally(() => {
+    clearTimeout(timer);
+    ws.close();
+  });
+  if (reply.error) throw new Error(`Extensions.loadUnpacked ${dir}: ${JSON.stringify(reply.error)} (launch with --enable-unsafe-extension-debugging)`);
+  return reply.result?.id ?? null;
 }
 
 export const WATCH_LAYOUT_FLAGS = [

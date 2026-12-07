@@ -2,7 +2,7 @@ import { join } from "node:path";
 import { launch, reporter, consent, until, finish, sleep, closeWelcome, OUT, QUERY } from "./harness.mjs";
 
 const { check, save } = reporter();
-const ctx = await launch({ name: "light" });
+const ctx = await launch({ name: "light", theme: "light" });
 const { context, extId } = ctx;
 await closeWelcome(ctx);
 const page = context.pages().find((p) => !p.url().startsWith("chrome-extension://")) || (await context.newPage());

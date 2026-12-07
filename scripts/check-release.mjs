@@ -12,11 +12,14 @@ const read = (p) => readFileSync(join(ROOT, p), "utf8");
 const walk = (dir) => readdirSync(join(ROOT, dir), { recursive: true }).map((f) => join(dir, String(f)));
 const git = (...args) => {
   try {
-    return execFileSync("git", args, { cwd: ROOT, stdio: ["ignore", "pipe", "ignore"] }).toString().trim();
+    return execFileSync("git", args, { cwd: ROOT, stdio: ["ignore", "pipe", "ignore"], timeout: 20000 }).toString().trim();
   } catch {
     return "";
   }
 };
+const PRIVACY_URL_SET = process.env.CHECK_RELEASE_PRIVACY_URL;
+const PRIVACY_URL = PRIVACY_URL_SET || "https://raw.githubusercontent.com/SomeStay07/errand-for-youtube/main/PRIVACY.md";
+const DAY = 864e5;
 
 let failed = 0;
 const fail = (msg) => {
@@ -26,6 +29,29 @@ const fail = (msg) => {
 const pass = (msg) => console.log(`PASS ${msg}`);
 const warn = (msg) => console.log(`WARN ${msg}`);
 const info = (msg) => console.log(`INFO ${msg}`);
+
+const branch = git("rev-parse", "--abbrev-ref", "HEAD");
+if (!branch) info("branch: not a git repository, ahead/behind and tags not checked");
+else {
+  let fetched = false;
+  if (!OFFLINE) {
+    try {
+      execFileSync("git", ["fetch", "--quiet", "origin", "main"], { cwd: ROOT, stdio: ["ignore", "ignore", "pipe"], timeout: 20000, env: { ...process.env, GIT_TERMINAL_PROMPT: "0" } });
+      fetched = true;
+    } catch (e) {
+      warn(`git fetch origin main failed: ahead/behind as of the last fetch (${String(e.stderr || e.message).trim().split("\n").pop()})`);
+    }
+  }
+  const counts = git("rev-list", "--left-right", "--count", "origin/main...HEAD");
+  if (!counts) warn(`branch ${branch}, no origin/main to compare with`);
+  else {
+    const [behind, ahead] = counts.split(/\s+/).map(Number);
+    const line = `branch ${branch}, ${ahead} ahead, ${behind} behind origin/main${fetched ? "" : " (as of the last fetch)"}`;
+    const why = [branch !== "main" && "release from main", behind && "pull first", ahead && "the site and PRIVACY.md on GitHub don't have these commits until pushed"].filter(Boolean);
+    if (why.length) warn(`${line}: ${why.join("; ")}`);
+    else info(line);
+  }
+}
 
 const version = JSON.parse(read("manifest.json")).version;
 const versions = { "manifest.json": version, "package.json": JSON.parse(read("package.json")).version };
@@ -70,8 +96,44 @@ const strayTiles = walk("store/images").filter((f) => /(^|\/)promo-[^/]*$/.test(
 if (strayTiles.length) fail(`promo tiles outside store/images/en/: ${strayTiles.join(", ")}`);
 else pass("promo tiles only in store/images/en/");
 
+const roadmap = join(ROOT, "notes/roadmap.md");
+const roadmapStatus = (() => {
+  if (!existsSync(roadmap)) return null;
+  const text = readFileSync(roadmap, "utf8");
+  const start = text.indexOf("## Status");
+  if (start < 0) return "";
+  const end = text.indexOf("\n## ", start + 1);
+  return text.slice(start, end < 0 ? undefined : end);
+})();
+const semver = (v) => v.split(".").map(Number);
+const newer = (a, b) => semver(a).reduce((d, n, i) => d || n - semver(b)[i], 0) > 0;
+const published = [...(roadmapStatus || "").matchAll(/^- \*\*v(\d+\.\d+\.\d+)\*\*\s*[—–-]\s*(?:опубликована|published)[^\n]*?(\d{4}-\d{2}-\d{2})/gm)].map((m) => ({ ver: m[1], date: m[2] }));
+const latest = published.reduce((best, p) => (!best || newer(p.ver, best.ver) ? p : best), null);
+const tags = new Set(git("tag", "--list", "v*").split("\n").filter(Boolean));
+if (roadmapStatus === null) info("notes/roadmap.md not present (private notes): published versions, tags and the day-7 record not checked");
+else if (!published.length) warn("roadmap Status has no version marked «опубликована» / published: tags and the day-7 record not checked");
+else {
+  if (branch) {
+    const untagged = published.filter((p) => !tags.has(`v${p.ver}`));
+    for (const p of untagged) warn(`v${p.ver} is published (roadmap Status, ${p.date}) but has no git tag v${p.ver}: tag the commit the store package was built from and push the tag with Timur's OK; until then "UI changed since" compares with an older tag`);
+    if (!untagged.length) pass(`published versions are tagged (${published.map((p) => `v${p.ver}`).join(", ")})`);
+    if (!OFFLINE && !untagged.length) {
+      const remote = git("ls-remote", "--tags", "origin");
+      const unpushed = published.filter((p) => remote && !remote.includes(`refs/tags/v${p.ver}`)).map((p) => `v${p.ver}`);
+      if (!remote) info("tags on origin: git ls-remote failed, not checked");
+      else if (unpushed.length) warn(`tags not on origin: ${unpushed.join(", ")} (push with Timur's OK)`);
+      else pass("published version tags are on origin");
+    }
+  }
+  const days = Math.floor((Date.now() - Date.parse(latest.date)) / DAY);
+  const day7 = `notes/release/${latest.ver}/day7.md`;
+  if (existsSync(join(ROOT, day7))) pass(`v${latest.ver} day-7 record: ${day7}`);
+  else if (days > 7) warn(`v${latest.ver} published ${days} days ago, ${day7} missing: run the day-7 pass (support-triage, metrics) and write the file even at zero`);
+  else info(`v${latest.ver} published ${days} days ago: day-7 pass due ${new Date(Date.parse(latest.date) + 7 * DAY).toISOString().slice(0, 10)}, then ${day7}`);
+}
+
 const UI = ["popup.html", "popup.css", "popup.js", "welcome.html", "welcome.css", "welcome.js", "content.js", "hide.css"];
-const tag = git("describe", "--tags", "--abbrev=0");
+const tag = latest && tags.has(`v${latest.ver}`) ? `v${latest.ver}` : git("describe", "--tags", "--match", "v*", "--abbrev=0");
 const since = tag ? [`${tag}..HEAD`] : [];
 const changed = new Set([...git("diff", "--name-only", ...since, "--", ...UI).split("\n"), ...git("diff", "--name-only", "HEAD", "--", ...UI).split("\n")].filter(Boolean));
 if (!changed.size) pass(`no UI files changed since ${tag || "the first commit"}`);
@@ -182,13 +244,24 @@ else {
   }
 }
 
-const roadmap = join(ROOT, "notes/roadmap.md");
-if (!existsSync(roadmap)) info("notes/roadmap.md not present (private notes), Status not checked");
+if (roadmapStatus === null) info("notes/roadmap.md not present (private notes), Status not checked");
+else if (roadmapStatus.includes(version)) pass(`roadmap Status mentions ${version}`);
+else fail(`roadmap Status does not mention ${version} (${relative(ROOT, roadmap)})`);
+
+if (OFFLINE && !PRIVACY_URL_SET) info("PRIVACY.md on GitHub main NOT checked (--offline / CHECK_RELEASE_OFFLINE=1): the store dashboard links blob/main/PRIVACY.md, check it before submitting");
 else {
-  const text = readFileSync(roadmap, "utf8");
-  const status = text.slice(text.indexOf("## Status"), text.indexOf("\n## ", text.indexOf("## Status") + 1));
-  if (status.includes(version)) pass(`roadmap Status mentions ${version}`);
-  else fail(`roadmap Status does not mention ${version} (${relative(ROOT, roadmap)})`);
+  try {
+    const res = await fetch(PRIVACY_URL, { signal: AbortSignal.timeout(10000), cache: "no-store" });
+    if (res.status !== 200) fail(`PRIVACY.md on ${PRIVACY_URL} HTTP ${res.status}`);
+    else {
+      const [live, local] = [await res.text(), read("PRIVACY.md")].map((t) => t.replace(/\r\n/g, "\n").split("\n"));
+      const at = live.findIndex((line, i) => line !== local[i]);
+      if (at < 0 && live.length === local.length) pass(`PRIVACY.md on ${PRIVACY_URL} matches the local file`);
+      else fail(`PRIVACY.md on ${PRIVACY_URL} differs from the local file (first at line ${(at < 0 ? Math.min(live.length, local.length) : at) + 1}): push it before submitting, the store links the GitHub copy (raw can lag ~5 min after a push)`);
+    }
+  } catch (e) {
+    fail(`PRIVACY.md on ${PRIVACY_URL} unreachable (${e.name})`);
+  }
 }
 
 const id = /detail\/(?:[^/]+\/)?([a-p]{32})/.exec(STORE_URL || "")?.[1];

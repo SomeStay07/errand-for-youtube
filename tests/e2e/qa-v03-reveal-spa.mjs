@@ -1,7 +1,7 @@
 import { join } from "node:path";
 import { launch, consent, sleep, until, closeWelcome, QUERY, OUT } from "./harness.mjs";
 const ARM = process.env.ARM || "ext";
-const ctx = await launch({ name: `reveal-spa-${ARM}`, extension: ARM === "ext" });
+const ctx = await launch({ name: `reveal-spa-${ARM}`, extension: ARM === "ext", theme: process.env.SCHEME === "light" ? "light" : "dark" });
 if (ARM === "ext") await closeWelcome(ctx);
 const page = ctx.context.pages().find((p) => !p.url().startsWith("chrome-extension://")) || (await ctx.context.newPage());
 if (process.env.SCHEME) await page.emulateMedia({ colorScheme: process.env.SCHEME });

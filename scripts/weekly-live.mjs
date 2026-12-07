@@ -3,6 +3,7 @@ import { createWriteStream, existsSync, mkdirSync, readFileSync, rmSync, symlink
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { e2eBusy, gateRunnerFailures, withGateLock } from "../tests/e2e/gate-lock.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const SHOO = resolve(process.env.SHOO_DIR || join(ROOT, "../shoo-for-youtube"));
@@ -24,25 +25,9 @@ mkdirSync(OUT_DIR, { recursive: true });
 const git = (cwd, ...args) => execFileSync("git", ["-C", cwd, ...args], { stdio: ["ignore", "pipe", "pipe"] }).toString().trim();
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-const E2E_ARGS = /(tests\/e2e\/[\w.-]+|scripts\/run-e2e)\.mjs/;
-
-function busy() {
-  try {
-    return execFileSync("ps", ["-axo", "comm=,args="])
-      .toString()
-      .split("\n")
-      .some((line) => {
-        const [comm = "", ...rest] = line.trim().split(/\s+/);
-        return /(^|\/)node$/.test(comm) && E2E_ARGS.test(rest.join(" "));
-      });
-  } catch {
-    return false;
-  }
-}
-
 async function waitIdle() {
   const t0 = Date.now();
-  while (busy()) {
+  while (e2eBusy()) {
     if (Date.now() - t0 > WAIT_MS) return false;
     await sleep(30000);
   }
@@ -114,6 +99,14 @@ function parseGate(out, gateLogs) {
 }
 
 async function preflight() {
+  try {
+    return await withGateLock(preflightChrome, { waitMs: WAIT_MS });
+  } catch (e) {
+    return { ok: false, why: String(e.message || e).slice(0, 300) };
+  }
+}
+
+async function preflightChrome() {
   const { launch, consent } = await import("../tests/e2e/harness.mjs");
   const ctx = await launch({ name: "weekly-preflight", extension: false, ext: WORK });
   try {
@@ -190,7 +183,9 @@ for (const p of PROJECTS) {
     else {
       res.sources = out.sources;
       res.rows = parseGate(out.gate.out, join(dir, ".e2e-out/gate"));
-      if (!res.rows.length) res.error = `the e2e gate printed no results (exit ${out.gate.code}), see ${join(LOG_DIR, `${p.id}-e2e.log`)}`;
+      const runner = gateRunnerFailures(out.gate.out);
+      if (runner.length) res.error = `run-e2e: ${runner.join("; ").slice(0, 400)}`;
+      else if (!res.rows.length) res.error = `the e2e gate printed no results (exit ${out.gate.code}), see ${join(LOG_DIR, `${p.id}-e2e.log`)}`;
     }
   } catch (e) {
     res.error = String(e.message || e).slice(0, 300);
