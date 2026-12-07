@@ -8,6 +8,8 @@ An alternative to Unhook, UnTrap and Remove YouTube Suggestions ([comparison](ht
 
 [Chrome Web Store](https://chromewebstore.google.com/detail/jhpaobkpbnidoaemnkojmkmnddoegdhg) · [Website](https://somestay07.github.io/errand-for-youtube) · [По-русски](#по-русски)
 
+Status, 2026-12-07: version 0.4.0 is in the Chrome Web Store; 0.5.0 is built and waiting to be sent. Automated end-to-end tests run every week on live YouTube in a signed-out browser, last on 2026-12-07, and a test checks that the shipped code makes no network requests. Video playback and the end-of-video question are checked by hand before each release, last on 2026-11-10 for 0.4.0.
+
 ![Errand: YouTube home asks what you came for](store/images/en/screenshot-1.png)
 
 ## What it does
@@ -54,5 +56,7 @@ YouTube всегда подсунет ещё одно видео. Errand пря�
 Бесплатно, код открыт, аккаунт не нужен. Запросов в сеть расширение не делает. Ставится из Chrome Web Store, в том числе в Яндекс Браузер, Brave и Vivaldi. Скрыть отдельные каналы можно в [Shoo for YouTube](https://somestay07.github.io/errand-for-youtube/ru/shoo/).
 
 [Установить из Chrome Web Store](https://chromewebstore.google.com/detail/jhpaobkpbnidoaemnkojmkmnddoegdhg)
+
+Состояние на 2026-12-07: в Chrome Web Store версия 0.4.0, версия 0.5.0 собрана и ждёт отправки. Автотесты гоняются раз в неделю на живом YouTube без входа в аккаунт, последний раз 2026-12-07. Отдельный тест проверяет, что код расширения не делает запросов в сеть. Воспроизведение видео и вопрос в конце видео проверяются вручную перед каждым выпуском, последний раз 2026-11-10 для 0.4.0.
 
 Помочь с переводом: Errand есть на английском, русском, испанском, португальском (Бразилия) и немецком. Чтобы добавить язык или поправить строку, [напишите на GitHub](https://github.com/SomeStay07/errand-for-youtube/issues).
