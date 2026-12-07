@@ -7,8 +7,17 @@ const docs = path.join(__dirname, "..", "docs");
 const SITE = "https://somestay07.github.io/errand-for-youtube";
 const ERRAND_STORE = "https://chromewebstore.google.com/detail/jhpaobkpbnidoaemnkojmkmnddoegdhg";
 const SHOO_STORE = "https://chromewebstore.google.com/detail/pcihlbcfalicbiclgcfndjhigpeffbcl";
-const SHOO_PAGES = ["shoo", "ru/shoo", "blocktube-alternative", "ru/zamena-blocktube", "block-youtube-channel-from-search", "ru/kak-ubrat-kanal-iz-poiska-youtube", "block-youtube-videos-by-keyword", "ru/kak-zablokirovat-video-po-slovam-youtube"];
-const SHOO_QUESTIONS = { "block-youtube-channel-from-search": "block-youtube-videos-by-keyword", "ru/kak-ubrat-kanal-iz-poiska-youtube": "ru/kak-zablokirovat-video-po-slovam-youtube" };
+// Shoo pages in five languages: [en, ru, es, pt-br, de]. The /shoo/ landing exists in en and ru only.
+const SHOO_FAMILIES = {
+  blocktube: ["blocktube-alternative", "ru/zamena-blocktube", "es/alternativa-blocktube", "pt-br/alternativa-blocktube", "de/blocktube-alternative"],
+  channelBlocker: ["channel-blocker-alternative", "ru/zamena-channel-blocker", "es/alternativa-channel-blocker", "pt-br/alternativa-channel-blocker", "de/channel-blocker-alternative"],
+  search: ["block-youtube-channel-from-search", "ru/kak-ubrat-kanal-iz-poiska-youtube", "es/bloquear-canal-youtube-busqueda", "pt-br/bloquear-canal-youtube-pesquisa", "de/youtube-kanal-in-der-suche-blockieren"],
+  keyword: ["block-youtube-videos-by-keyword", "ru/kak-zablokirovat-video-po-slovam-youtube", "es/bloquear-videos-youtube-por-palabras-clave", "pt-br/bloquear-videos-youtube-por-palavras-chave", "de/youtube-videos-nach-stichwoertern-blockieren"],
+};
+const SHOO_PAGES = ["shoo", "ru/shoo", ...Object.values(SHOO_FAMILIES).flat()];
+const SHOO_QUESTIONS = Object.fromEntries(SHOO_FAMILIES.search.map((slug, i) => [slug, SHOO_FAMILIES.keyword[i]]));
+const leaf = (slug) => slug.replace(/^(ru|es|pt-br|de)\//, "");
+const prefix = (slug) => (/^(ru|es|pt-br|de)\//.exec(slug) || [""])[0];
 
 const pages = fs
   .readdirSync(docs, { recursive: true })
@@ -52,29 +61,35 @@ test("the Shoo pages exist, pair up, sit in the sitemap and link to each other",
     const page = byUrl[url];
     assert.ok(page, `${url} missing from docs/`);
     assert.ok(sitemap.includes(`<loc>${url}</loc>`), `${url} not in sitemap.xml`);
-    assert.equal(Object.keys(alternates(page.html)).length, 3, `${slug}: expected en, ru and x-default`);
-    assert.match(page.html, /<a href="[^"]+" hreflang="(en|ru)">(English|Русский)<\/a>/, `${slug}: no visible language link`);
+    const langs = leaf(slug) === "shoo" ? ["en", "ru", "x-default"] : ["en", "ru", "es", "pt-BR", "pt", "de", "x-default"];
+    assert.deepEqual(Object.keys(alternates(page.html)).sort(), langs.sort(), `${slug}: hreflang languages`);
+    const visible = [...page.html.matchAll(/<a href="[^"]+" hreflang="(en|ru|es|pt-BR|de)"[^>]*>(English|Русский|EN|RU|ES|PT|DE)<\/a>/g)].length;
+    assert.equal(visible, langs.filter((l) => !["x-default", "pt"].includes(l)).length - 1, `${slug}: ${visible} visible language links`);
     assert.doesNotMatch(page.html, /Errand for YouTube" ?>|og-(en|ru)\.png/, `${slug}: Errand identity in OG`);
+    const own = Object.entries(alternates(page.html)).find(([l, u]) => l !== "x-default" && u === url)?.[0];
+    assert.match(page.html, new RegExp(`<html lang="${own}">`), `${slug}: <html lang> is not its hreflang ${own}`);
   }
   assert.match(byUrl[`${SITE}/shoo/`].html, /href="\.\.\/blocktube-alternative\/"/);
   assert.match(byUrl[`${SITE}/ru/shoo/`].html, /href="\.\.\/zamena-blocktube\/"/);
+  assert.match(byUrl[`${SITE}/shoo/`].html, /href="\.\.\/channel-blocker-alternative\/"/);
+  assert.match(byUrl[`${SITE}/ru/shoo/`].html, /href="\.\.\/zamena-channel-blocker\/"/);
   assert.match(byUrl[`${SITE}/alternatives/`].html, /href="\.\.\/shoo\/"/);
   for (const [a, b] of Object.entries(SHOO_QUESTIONS)) {
-    const [la, lb] = [a, b].map((slug) => slug.replace(/^ru\//, ""));
-    const shoo = byUrl[`${SITE}/${a.startsWith("ru/") ? "ru/" : ""}shoo/`].html;
-    for (const slug of [la, lb]) assert.match(shoo, new RegExp(`href="\\.\\./${slug}/"`), `/shoo/ does not link ${slug}`);
+    const [la, lb] = [a, b].map(leaf);
+    const landing = byUrl[`${SITE}/${prefix(a)}shoo/`];
+    if (["", "ru/"].includes(prefix(a))) for (const slug of [la, lb]) assert.match(landing.html, new RegExp(`href="\\.\\./${slug}/"`), `/${prefix(a)}shoo/ does not link ${slug}`);
     assert.match(byUrl[`${SITE}/${a}/`].html, new RegExp(`href="\\.\\./${lb}/"`), `${a} does not link ${b}`);
     assert.match(byUrl[`${SITE}/${b}/`].html, new RegExp(`href="\\.\\./${la}/"`), `${b} does not link ${a}`);
-    for (const slug of [a, b]) {
-      const { html } = byUrl[`${SITE}/${slug}/`];
-      const ld = JSON.parse(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(html)[1]);
-      assert.equal(ld["@type"], "TechArticle", `${slug}: JSON-LD`);
-      assert.equal(ld.about.name, "Shoo for YouTube", `${slug}: JSON-LD about`);
-      assert.equal(ld.datePublished, ld.dateModified, `${slug}: dates`);
-      assert.ok(ld.datePublished >= "2026-11-25", `${slug}: datePublished ${ld.datePublished} is before Shoo went live`);
-      assert.doesNotMatch(html, /Errand (makes|не делает)|FAQPage/, `${slug}: Errand FAQ tail on a Shoo page`);
-      assert.match(fs.readFileSync(path.join(docs, "sitemap.xml"), "utf8"), new RegExp(`<loc>${SITE}/${slug}/</loc><lastmod>${ld.dateModified}</lastmod>`), `${slug}: sitemap lastmod`);
-    }
+  }
+  for (const slug of SHOO_PAGES.filter((s) => leaf(s) !== "shoo")) {
+    const { html } = byUrl[`${SITE}/${slug}/`];
+    const ld = JSON.parse(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(html)[1]);
+    assert.equal(ld["@type"], "TechArticle", `${slug}: JSON-LD`);
+    assert.equal(ld.about.name, "Shoo for YouTube", `${slug}: JSON-LD about`);
+    assert.ok(ld.dateModified >= ld.datePublished, `${slug}: dateModified ${ld.dateModified} before datePublished ${ld.datePublished}`);
+    assert.ok(ld.datePublished >= "2026-11-25", `${slug}: datePublished ${ld.datePublished} is before Shoo went live`);
+    assert.doesNotMatch(html, /Errand (makes|не делает)|FAQPage/, `${slug}: Errand FAQ tail on a Shoo page`);
+    assert.match(fs.readFileSync(path.join(docs, "sitemap.xml"), "utf8"), new RegExp(`<loc>${SITE}/${slug}/</loc><lastmod>${ld.dateModified}</lastmod>`), `${slug}: sitemap lastmod`);
   }
   for (const rel of ["index.html", "ru/index.html"]) assert.match(fs.readFileSync(path.join(docs, rel), "utf8"), /<a href="shoo\/">Shoo/);
 });

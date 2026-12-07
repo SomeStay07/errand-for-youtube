@@ -81,6 +81,12 @@ export const SCOPE = {
     all: words(["todo", "toda", "todos", "todas", "cada", "qualquer"]),
   },
 };
+// Shoo site pages in es, pt-BR and de (scripts/guides.py PAIRS): format, slop lists and long sentences per language.
+export const SHOO_PAGES_I18N = [
+  ...["es/alternativa-blocktube", "es/alternativa-channel-blocker", "es/bloquear-canal-youtube-busqueda", "es/bloquear-videos-youtube-por-palabras-clave"].map((p) => ["es", p]),
+  ...["pt-br/alternativa-blocktube", "pt-br/alternativa-channel-blocker", "pt-br/bloquear-canal-youtube-pesquisa", "pt-br/bloquear-videos-youtube-por-palavras-chave"].map((p) => ["pt_BR", p]),
+  ...["de/blocktube-alternative", "de/channel-blocker-alternative", "de/youtube-kanal-in-der-suche-blockieren", "de/youtube-videos-nach-stichwoertern-blockieren"].map((p) => ["de", p]),
+];
 export const CHANGES_PAGES = { en: "docs/changes", ru: "docs/ru/changes", es: "docs/es/changes", pt_BR: "docs/pt-br/changes", de: "docs/de/changes" };
 export const QUOTE_ALLOW = {
   "*": ["!"],
@@ -223,7 +229,7 @@ function main() {
     multi[`_locales/${lang}`] = [lang, Object.values(allMessages[lang]).map((m) => m.message).join("\n")];
   }
   multi["docs/index.html"] = ["en", strip(read("docs/index.html"))];
-  for (const page of ["hide-youtube-shorts", "youtube-without-recommendations", "alternatives", "hide-youtube-end-screen", "shoo", "blocktube-alternative", "block-youtube-channel-from-search", "block-youtube-videos-by-keyword", "breakage", "bye", "changes"]) {
+  for (const page of ["hide-youtube-shorts", "youtube-without-recommendations", "alternatives", "hide-youtube-end-screen", "shoo", "blocktube-alternative", "channel-blocker-alternative", "block-youtube-channel-from-search", "block-youtube-videos-by-keyword", "breakage", "bye", "changes"]) {
     const file = join(ROOT, "docs", page, "index.html");
     if (existsSync(file)) multi[`docs/${page}`] = ["en", strip(readFileSync(file, "utf8"))];
   }
@@ -232,6 +238,14 @@ function main() {
     if (existsSync(file)) multi[`docs/${dir}/changes`] = [lang, strip(readFileSync(file, "utf8"))];
     else {
       console.log(`FAIL docs/${dir}/changes missing`);
+      failed += 1;
+    }
+  }
+  for (const [lang, page] of SHOO_PAGES_I18N) {
+    const file = join(ROOT, "docs", page, "index.html");
+    if (existsSync(file)) multi[`docs/${page}`] = [lang, strip(readFileSync(file, "utf8"))];
+    else {
+      console.log(`FAIL docs/${page} missing`);
       failed += 1;
     }
   }
@@ -283,7 +297,7 @@ function main() {
     "_locales/ru": Object.values(ru).map((m) => m.message.replace(/\$\w+\$/g, "X")).join(".\n"),
     "docs/ru/index.html": strip(read("docs/ru/index.html")),
   };
-  for (const page of ["kak-ubrat-shorts-youtube", "youtube-bez-rekomendaciy", "kak-ubrat-konechnuyu-zastavku-youtube", "shoo", "zamena-blocktube", "kak-ubrat-kanal-iz-poiska-youtube", "kak-zablokirovat-video-po-slovam-youtube", "changes"]) {
+  for (const page of ["kak-ubrat-shorts-youtube", "youtube-bez-rekomendaciy", "kak-ubrat-konechnuyu-zastavku-youtube", "shoo", "zamena-blocktube", "zamena-channel-blocker", "kak-ubrat-kanal-iz-poiska-youtube", "kak-zablokirovat-video-po-slovam-youtube", "changes"]) {
     const file = join(ROOT, "docs/ru", page, "index.html");
     if (existsSync(file)) sources[`docs/ru/${page}`] = strip(readFileSync(file, "utf8"));
   }
