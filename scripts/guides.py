@@ -14,6 +14,7 @@ STORE = {"chrome": "https://chromewebstore.google.com/detail/jhpaobkpbnidoaemnko
 
 SHOO_LIVE = "2026-11-25"
 SHOO_PUBLISHED = "2026-11-25"
+SHOO_QUESTIONS = "2026-12-06"
 SHOO_STORE = "https://chromewebstore.google.com/detail/pcihlbcfalicbiclgcfndjhigpeffbcl"
 SHOO_GH = "https://github.com/SomeStay07/shoo-for-youtube"
 MONTHS = {
@@ -76,6 +77,18 @@ def blocktube_article(loc, headline):
         "mentions": {"@type": "SoftwareApplication", "name": "BlockTube", "url": "https://github.com/amitbl/blocktube"},
     }
 
+def shoo_question(loc, slug, headline, desc):
+    ru = loc == "ru"
+    about = {"@type": "SoftwareApplication", "name": "Shoo for YouTube", "url": f"{SITE}/{'ru/' if ru else ''}shoo/"}
+    if ru:
+        about["alternateName"] = "Shoo для YouTube"
+    return {
+        "@context": "https://schema.org", "@type": "TechArticle", "headline": headline, "description": desc, "inLanguage": loc,
+        "url": f"{SITE}/{'ru/' if ru else ''}{slug}/", "image": PRODUCTS["shoo"]["og"][loc],
+        "datePublished": SHOO_QUESTIONS, "dateModified": SHOO_QUESTIONS, "author": AUTHOR, "about": about,
+    }
+
+
 UBLOCK = """www.youtube.com##ytd-rich-shelf-renderer[is-shorts]
 www.youtube.com##ytd-reel-shelf-renderer
 www.youtube.com##ytd-rich-item-renderer:has(a[href^="/shorts/"])
@@ -108,6 +121,8 @@ PAIRS = {
     "hide-youtube-end-screen": "kak-ubrat-konechnuyu-zastavku-youtube",
     "shoo": "shoo",
     "blocktube-alternative": "zamena-blocktube",
+    "block-youtube-channel-from-search": "kak-ubrat-kanal-iz-poiska-youtube",
+    "block-youtube-videos-by-keyword": "kak-zablokirovat-video-po-slovam-youtube",
 }
 
 PAGES = [
@@ -357,7 +372,7 @@ PAGES = [
         ],
     },
     {
-        "slug": "shoo", "loc": "en", "depth": 1, "product": "shoo", "og_type": "website", "modified": SHOO_PUBLISHED,
+        "slug": "shoo", "loc": "en", "depth": 1, "product": "shoo", "og_type": "website", "modified": SHOO_QUESTIONS,
         "title": "Free YouTube channel blocker for Chrome: Shoo for YouTube",
         "h1": "Block a YouTube channel in one click",
         "desc": "Free Chrome extension: block a YouTube channel in one click from search or next to the player, hide videos by title words, import your BlockTube list.",
@@ -372,11 +387,13 @@ PAGES = [
 <p>In search results and next to the player, ⊘ appears when you hover a video. After you press it, that video's slot says "Shoo hid videos from" and the channel's name, with Undo in case you picked the wrong one. Only that video keeps the line. The channel's other videos disappear with no gap and no "blocked" sign.</p>
 <p>On a video page, "Hide this channel's videos" sits next to the channel name under the video. The video keeps playing.</p>
 <p>A collab video is hidden if any of the names it shows is on your list. Its button asks which of them you want to hide.</p>
+<p><a href="../block-youtube-channel-from-search/">How to block a YouTube channel from search results on desktop</a></p>
 {shot("en", 2, "Search results after Shoo hid a channel, with Undo in its place")}
 
 <h2>Hide videos by words in the title</h2>
 <p>Add a word or a short phrase to your list, and a video with it in the title is hidden, whoever posted it. Shoo checks titles only, not channel names or descriptions. Case doesn't matter. A word also hides longer words that start with it, so "alpha" hides "alphas". Words of 3 letters or fewer match whole words only: "AI" hides "AI tools" but not "air". There are no regex or wildcard fields.</p>
 <p>Words help with spoilers too. Add the name of a game or a show you haven't seen yet, and the names of its characters. Shoo reads titles only, so a spoiler in a thumbnail or a description still gets through.</p>
+<p><a href="../block-youtube-videos-by-keyword/">How to block YouTube videos with certain words in the title</a></p>
 {shot("en", 5, "Shoo's list page with hidden channels and title words")}
 
 <h2>Moving from BlockTube or Channel Blocker</h2>
@@ -416,7 +433,7 @@ PAGES = [
         "faq": [],
     },
     {
-        "slug": "shoo", "loc": "ru", "depth": 2, "product": "shoo", "og_type": "website", "modified": SHOO_PUBLISHED,
+        "slug": "shoo", "loc": "ru", "depth": 2, "product": "shoo", "og_type": "website", "modified": SHOO_QUESTIONS,
         "title": "Как заблокировать канал на YouTube: расширение Shoo",
         "h1": "Заблокировать канал на YouTube в один клик",
         "desc": "Бесплатное расширение для Chrome: блокируйте канал YouTube в один клик в поиске и рядом с плеером, скрывайте видео по словам, переносите список BlockTube.",
@@ -431,11 +448,13 @@ PAGES = [
 <p>В поиске и рядом с плеером кнопка ⊘ появляется, когда вы наводите курсор на видео. После нажатия на месте этого видео появится строка "Shoo скрыл видео канала" с его именем и кнопка "Отменить", если промахнулись. Строка остаётся только на этом видео. Остальные ролики канала исчезают без пустого места и без надписи "заблокировано".</p>
 <p>На странице видео кнопка "Скрыть видео этого канала" стоит рядом с именем автора. Само видео продолжает играть.</p>
 <p>Совместное видео скрывается, если в вашем списке есть хотя бы один из авторов, названных на нём. Кнопка на таком видео спросит, кого из них скрыть.</p>
+<p><a href="../kak-ubrat-kanal-iz-poiska-youtube/">Как убрать канал YouTube из поиска на компьютере</a></p>
 {shot("ru", 2, "Поиск после того, как Shoo скрыл канал, на его месте кнопка Отменить")}
 
 <h2>Скрывайте видео по словам в названии</h2>
 <p>Добавьте в список слово или короткую фразу, и видео с этим словом в названии пропадут, кто бы их ни выложил. Shoo ищет только в названиях, не в именах каналов и не в описаниях. Регистр не важен. Слово находит и более длинные слова с тем же началом, так что пишите начало: "нейросет" скроет и "нейросеть", и "нейросети". Слова из трёх букв и короче ищутся только целиком: "кот" не скроет "котлеты". Регулярных выражений и масок нет.</p>
 <p>Так же можно спрятаться от спойлеров. Впишите название игры или сериала, который ещё не видели, и имена героев. Shoo читает только названия, поэтому спойлер на обложке или в описании он пропустит.</p>
+<p><a href="../kak-zablokirovat-video-po-slovam-youtube/">Как заблокировать видео на YouTube по словам в названии</a></p>
 {shot("ru", 5, "Список Shoo: скрытые каналы и слова")}
 
 <h2>Переезд с BlockTube или Channel Blocker</h2>
@@ -607,6 +626,188 @@ PAGES = [
 <h2>BlockTube ещё работает в Chrome?</h2>
 <p>На 25 ноября 2026 года страница BlockTube в Chrome Web Store открывалась: версия 0.4.8 от 9 февраля 2026 года, 100 000 пользователей. Версия там уже на Manifest V3, так что отключение старых расширений в Chrome её не касается. Версию для Firefox последний раз обновляли 20 февраля 2026 года. Если BlockTube у вас всё ещё прячет то, что нужно, менять его незачем.</p>
 <p><a href="../shoo/">Подробнее о Shoo</a> · Код на GitHub: <a href="{SHOO_GH}">github.com/SomeStay07/shoo-for-youtube</a></p>
+""",
+        "faq": [],
+    },
+    {
+        "slug": "block-youtube-channel-from-search", "loc": "en", "depth": 1, "product": "shoo", "modified": SHOO_QUESTIONS,
+        "title": "How to block a YouTube channel from search results (desktop)",
+        "h1": "How to block a YouTube channel from search results on desktop",
+        "desc": "YouTube search has no ⋮ menu item to say you're not interested in a channel. In Chrome, Shoo for YouTube blocks it from search results in one click. Free.",
+        "ld": shoo_question("en", "block-youtube-channel-from-search", "How to block a YouTube channel from search results on desktop", "YouTube search has no ⋮ menu item to say you're not interested in a channel. In Chrome, Shoo for YouTube blocks it from search results in one click. Free."),
+        "body": f"""
+<p class="small">Timur, who makes Shoo</p>
+<p class="lead">On a YouTube search result, the ⋮ menu has no item to say you're not interested in a video or its channel. That item shows up on videos next to the player, and <a href="https://support.google.com/youtube/answer/6342839">YouTube Help</a> describes it as a way to tune your recommendations. On a computer, an extension can block a channel from search results. In Chrome, Shoo for YouTube adds a ⊘ button to videos in search, and one click hides that channel's videos on the page.</p>
+<p class="cta"><a class="button primary shoo" href="{SHOO_STORE}">Add to Chrome</a></p>
+{shot("en", 1, "YouTube search results with Shoo's ⊘ button next to a channel name", lazy=False)}
+
+<h2>Steps</h2>
+<ol>
+<li>Install <a href="{SHOO_STORE}">Shoo for YouTube</a> from the Chrome Web Store. Reload YouTube tabs that were already open.</li>
+<li>Search for anything. Hover a video from the channel you don't want and click ⊘.</li>
+<li>That channel's videos leave the page at once. Where the clicked video was, a line says "Shoo hid videos from" and the channel's name, with Undo.</li>
+<li>From then on, Shoo hides that channel in your searches and in the column next to the player.</li>
+</ol>
+<p>On a video's page, "Hide this channel's videos" sits next to the channel name. The video keeps playing. To block videos by words in their titles instead, see <a href="../block-youtube-videos-by-keyword/">How to block YouTube videos with certain words in the title</a>.</p>
+{shot("en", 2, "Search results after Shoo hid a channel, with Undo in its place")}
+
+<h2>What it doesn't do</h2>
+<ul>
+<li>The row of Shorts in search doesn't say who posted each Short, so a blocked channel's Shorts can still show up there. Title words still work in that row.</li>
+<li>Next to the player YouTube shows only channel names. There Shoo may also hide another channel with the same name, and it misses a renamed channel until it sees it in search.</li>
+<li>Playlists and mixes you open stay as they are.</li>
+<li>The channel's own page still shows its videos: you went there on purpose.</li>
+</ul>
+<p>The full list of limits is on <a href="../shoo/">Shoo's page</a>.</p>
+
+<h2>Other extensions</h2>
+<p><a href="https://chromewebstore.google.com/detail/bbeaicapbccfllodepmimpkgecanonai">BlockTube</a> (100,000 users, last updated 2026-02-09) blocks channels too, plus titles, video IDs and comments, with keywords or regex. <a href="https://chromewebstore.google.com/detail/nfkmalbckemmklibjddenhnofgnfcdfp">Channel Blocker</a> (100,000 users, last updated 2024-08-05) blocks channels, title words and comments, with regex. Figures are from the Chrome Web Store, 2026-12-06. Shoo imports channels and plain title words from both. Regex, single videos, comment filters, exceptions and BlockTube's JavaScript filters stay behind (<a href="../blocktube-alternative/">moving from BlockTube</a>).</p>
+
+<h2>Questions</h2>
+<h3>How do I unblock a channel?</h3>
+<p>Open Shoo's menu, choose "Edit list" and press "Stop hiding this channel" on its row.</p>
+<h3>What about YouTube's own Block?</h3>
+<p>It's for live chat, comments and mentions: you stop seeing that channel's messages there. <a href="https://support.google.com/youtube/answer/7663906">YouTube Help</a> says nothing about its videos in search.</p>
+<h3>Does it work on a TV or in the YouTube app?</h3>
+<p>No. Shoo for YouTube runs on youtube.com in Chrome on a computer.</p>
+
+<p>Shoo for YouTube is free and open source (<a href="{SHOO_GH}">GPL-3.0 on GitHub</a>). Your list stays in Chrome on your computer, and the extension makes no network requests.</p>
+""",
+        "faq": [],
+    },
+    {
+        "slug": "kak-ubrat-kanal-iz-poiska-youtube", "loc": "ru", "depth": 2, "product": "shoo", "modified": SHOO_QUESTIONS,
+        "title": "Как убрать канал YouTube из поиска на компьютере",
+        "h1": "Как убрать канал YouTube из поиска на компьютере",
+        "desc": "В меню видео в поиске YouTube нет пункта \"Не рекомендовать видео с этого канала\". В Chrome канал из поиска убирает Shoo для YouTube. Бесплатно.",
+        "ld": shoo_question("ru", "kak-ubrat-kanal-iz-poiska-youtube", "Как убрать канал YouTube из поиска на компьютере", "В меню видео в поиске YouTube нет пункта \"Не рекомендовать видео с этого канала\". В Chrome канал из поиска убирает Shoo для YouTube. Бесплатно."),
+        "body": f"""
+<p class="small">Тимур, автор Shoo</p>
+<p class="lead">В меню ⋮ у видео в результатах поиска YouTube нет пунктов "Не интересует" и "Не рекомендовать видео с этого канала". Второй пункт есть у видео рядом с плеером, и <a href="https://support.google.com/youtube/answer/6342839?hl=ru">справка YouTube</a> называет его способом настроить рекомендации. На компьютере канал из поиска убирает расширение. В Chrome Shoo для YouTube добавляет к видео в поиске кнопку ⊘: один клик, и ролики этого канала пропадут со страницы.</p>
+<p class="cta"><a class="button primary shoo" href="{SHOO_STORE}">Установить в Chrome</a></p>
+{shot("ru", 1, "Поиск YouTube, рядом с именем канала кнопка Shoo ⊘", lazy=False)}
+
+<h2>Как это сделать</h2>
+<ol>
+<li>Установите <a href="{SHOO_STORE}">Shoo для YouTube</a> из Chrome Web Store. Вкладки YouTube, которые уже были открыты, перезагрузите.</li>
+<li>Найдите что-нибудь в поиске. Наведите курсор на видео ненужного канала и нажмите ⊘.</li>
+<li>Видео этого канала сразу уйдут со страницы. На месте ролика, по которому вы нажали, останется строка "Shoo скрыл видео канала" с именем канала и кнопка "Отменить", если промахнулись.</li>
+<li>Дальше Shoo скрывает этот канал в поиске и в колонке рядом с плеером.</li>
+</ol>
+<p>На странице видео кнопка "Скрыть видео этого канала" стоит рядом с именем автора. Само видео продолжает играть. Если нужно убрать видео по словам в названии, вот <a href="../kak-zablokirovat-video-po-slovam-youtube/">как заблокировать видео на YouTube по словам в названии</a>.</p>
+{shot("ru", 2, "Поиск после того, как Shoo скрыл канал, на его месте кнопка Отменить")}
+
+<h2>Чего Shoo не делает</h2>
+<ul>
+<li>На полке Shorts в поиске не указано, кто выложил ролик, поэтому Shorts скрытого канала там могут остаться. Слова из названий на этой полке работают.</li>
+<li>Рядом с плеером YouTube показывает только имя канала. Там Shoo может заодно скрыть тёзку, а переименованный канал пропустит, пока не увидит его в поиске.</li>
+<li>Плейлисты и миксы, которые вы открыли, остаются как есть.</li>
+<li>На странице самого канала его видео остаются: туда вы пришли сами.</li>
+</ul>
+<p>Все ограничения перечислены на <a href="../shoo/">странице Shoo</a>.</p>
+
+<h2>Другие расширения</h2>
+<p><a href="https://chromewebstore.google.com/detail/bbeaicapbccfllodepmimpkgecanonai">BlockTube</a> (100 000 пользователей, последнее обновление 9 февраля 2026) тоже блокирует каналы, а ещё названия, отдельные видео и комментарии, по словам или регулярным выражениям. <a href="https://chromewebstore.google.com/detail/nfkmalbckemmklibjddenhnofgnfcdfp">Channel Blocker</a> (100 000 пользователей, последнее обновление 5 августа 2024) блокирует каналы, слова в названиях и комментарии, тоже с регулярными выражениями. Цифры из Chrome Web Store на 6 декабря 2026. Shoo переносит из обоих каналы и обычные слова. Регулярные выражения, отдельные видео, фильтры комментариев, исключения и фильтры BlockTube на JavaScript он пропускает (<a href="../zamena-blocktube/">переезд с BlockTube</a>).</p>
+
+<h2>Вопросы</h2>
+<h3>Как вернуть канал?</h3>
+<p>Откройте меню Shoo, выберите "Изменить список" и в строке канала нажмите "Больше не скрывать канал".</p>
+<h3>А блокировка в самом YouTube?</h3>
+<p>Она для чатов трансляций, комментариев и упоминаний: вы перестаёте видеть там сообщения этого канала. Про его видео в поиске <a href="https://support.google.com/youtube/answer/7663906?hl=ru">справка YouTube</a> ничего не говорит.</p>
+<h3>Работает ли на телевизоре или в приложении YouTube?</h3>
+<p>Нет. Shoo для YouTube работает на youtube.com в Chrome на компьютере.</p>
+
+<p>Shoo для YouTube бесплатный, код открыт (<a href="{SHOO_GH}">GPL-3.0 на GitHub</a>). Список хранится в Chrome на вашем компьютере, а расширение ничего не отправляет в сеть.</p>
+""",
+        "faq": [],
+    },
+    {
+        "slug": "block-youtube-videos-by-keyword", "loc": "en", "depth": 1, "product": "shoo", "modified": SHOO_QUESTIONS,
+        "title": "How to block YouTube videos with certain words in the title",
+        "h1": "How to block YouTube videos with certain words in the title",
+        "desc": "Block YouTube videos by keyword: add a word, and videos with it in the title leave search. How to do it in Chrome with Shoo for YouTube, and its limits.",
+        "ld": shoo_question("en", "block-youtube-videos-by-keyword", "How to block YouTube videos with certain words in the title", "Block YouTube videos by keyword: add a word, and videos with it in the title leave search. How to do it in Chrome with Shoo for YouTube, and its limits."),
+        "body": f"""
+<p class="small">Timur, who makes Shoo</p>
+<p class="lead">On YouTube, the ⋮ menu on a search result has no item to say you're not interested in a video or its channel. <a href="https://support.google.com/youtube/answer/6342839">YouTube Help</a> says nothing about blocking videos with certain words in the title. On a computer, an extension does it. In Chrome, Shoo for YouTube hides every video whose title has a word or phrase from your list, in search results and next to the player.</p>
+<p class="cta"><a class="button primary shoo" href="{SHOO_STORE}">Add to Chrome</a></p>
+
+<h2>Steps</h2>
+<ol>
+<li>Install <a href="{SHOO_STORE}">Shoo for YouTube</a> from the Chrome Web Store. Reload YouTube tabs that were already open.</li>
+<li>Click the puzzle icon in Chrome's toolbar, open Shoo and choose "Edit list".</li>
+<li>Type a word or phrase into "Add a word or phrase" and press Add.</li>
+</ol>
+{shot("en", 5, "Shoo's list page with hidden channels and title words")}
+
+<h2>How words match</h2>
+<p>Shoo checks video titles only. Capital letters don't matter. A word also blocks longer words that start with it: "spoiler" catches "spoilers" and "spoilered". Words of 3 letters or fewer must match a whole word, so "GTA" catches "GTA 6" but not "GTAV". A phrase needs its words in a row: "season finale" catches "Season Finale Reaction" but not "finale of the season". There's no regex and no wildcards.</p>
+<p>Words also work in the row of Shorts in search, where channels can't be matched: those cards don't say who posted them.</p>
+<p>To see what your words caught, press "Show hidden on this page" in Shoo's menu. Each one comes back dimmed with its reason, a word or a channel, and a button that takes it off your list.</p>
+
+<h2>What it doesn't do</h2>
+<ul>
+<li>Words in thumbnails and descriptions get through: Shoo reads titles only.</li>
+<li>It doesn't filter comments.</li>
+<li>Playlists and mixes you open stay as they are.</li>
+</ul>
+<p>The full list of limits is on <a href="../shoo/">Shoo's page</a>.</p>
+
+<h2>Other extensions</h2>
+<p><a href="https://chromewebstore.google.com/detail/bbeaicapbccfllodepmimpkgecanonai">BlockTube</a> (100,000 users, last updated 2026-02-09) blocks by title too, plus channels, video IDs and comments, with keywords or regex. <a href="https://chromewebstore.google.com/detail/nfkmalbckemmklibjddenhnofgnfcdfp">Channel Blocker</a> (100,000 users, last updated 2024-08-05) blocks title words, channels and comments, with regex. Figures are from the Chrome Web Store, 2026-12-06. Shoo imports plain title words and channels from both. Regex, single videos, comment filters, exceptions and BlockTube's JavaScript filters stay behind (<a href="../blocktube-alternative/">moving from BlockTube</a>).</p>
+
+<h2>Questions</h2>
+<h3>Can it block AI videos?</h3>
+<p>Not by itself. YouTube's AI label shows only on the video page, not in search. If those videos share words in their titles, add the words, and <a href="../block-youtube-channel-from-search/">block each channel</a> that posts them with ⊘.</p>
+<h3>Can I block spoilers?</h3>
+<p>In titles, yes: add the game or show and its characters' names. Words stay on your list until you remove them, so take them off once you've seen it.</p>
+
+<p>Shoo for YouTube is free and open source (<a href="{SHOO_GH}">GPL-3.0 on GitHub</a>). Your list stays in Chrome on your computer, and the extension makes no network requests.</p>
+""",
+        "faq": [],
+    },
+    {
+        "slug": "kak-zablokirovat-video-po-slovam-youtube", "loc": "ru", "depth": 2, "product": "shoo", "modified": SHOO_QUESTIONS,
+        "title": "Как заблокировать видео на YouTube по ключевым словам",
+        "h1": "Как заблокировать видео на YouTube по словам в названии",
+        "desc": "Добавьте слово, и видео с ним в названии пропадут из поиска YouTube. Как заблокировать видео по ключевым словам в Chrome с Shoo для YouTube.",
+        "ld": shoo_question("ru", "kak-zablokirovat-video-po-slovam-youtube", "Как заблокировать видео на YouTube по словам в названии", "Добавьте слово, и видео с ним в названии пропадут из поиска YouTube. Как заблокировать видео по ключевым словам в Chrome с Shoo для YouTube."),
+        "body": f"""
+<p class="small">Тимур, автор Shoo</p>
+<p class="lead">На YouTube пункт "Не интересует" отмечает одно видео, пункт "Не рекомендовать видео с этого канала" отмечает канал. В меню видео в результатах поиска нет ни того, ни другого. Про блокировку видео по словам в названии в <a href="https://support.google.com/youtube/answer/6342839?hl=ru">справке YouTube</a> ничего нет. На компьютере это делает расширение. В Chrome Shoo для YouTube скрывает в поиске и рядом с плеером все видео, в названии которых есть слово или фраза из вашего списка.</p>
+<p class="cta"><a class="button primary shoo" href="{SHOO_STORE}">Установить в Chrome</a></p>
+
+<h2>Как это сделать</h2>
+<ol>
+<li>Установите <a href="{SHOO_STORE}">Shoo для YouTube</a> из Chrome Web Store и перезагрузите вкладки YouTube, которые уже были открыты.</li>
+<li>Нажмите значок пазла на панели Chrome, откройте Shoo и выберите "Изменить список".</li>
+<li>Впишите слово или фразу в поле "Добавить слово или фразу" и нажмите "Добавить".</li>
+</ol>
+{shot("ru", 5, "Список Shoo: скрытые каналы и слова")}
+
+<h2>Как ищутся слова</h2>
+<p>Shoo проверяет только названия видео. Заглавные буквы не важны. Слово ловит и более длинные слова с тем же началом: "спойлер" скроет и "спойлеры", и "спойлерами". Слова из трёх букв и короче должны совпасть целиком, поэтому "GTA" скроет "GTA 6", но не "GTAV". Слова фразы должны идти подряд: "финал сезона" скроет "Финал сезона: разбор", но не "сезона финал". Регулярных выражений и масок нет.</p>
+<p>На полке Shorts в поиске слова тоже работают, хотя каналы там не распознать: на этих карточках не указано, кто выложил ролик.</p>
+<p>Чтобы увидеть, какие видео спрятали слова, откройте меню Shoo и нажмите "Показать скрытое на странице". Скрытые видео вернутся бледными. На каждом написано, почему его скрыли: из-за слова или из-за канала. Рядом кнопка, которая убирает это слово или канал из списка.</p>
+
+<h2>Чего Shoo не делает</h2>
+<ul>
+<li>Слова на обложках и в описаниях Shoo пропустит: он читает только названия.</li>
+<li>Комментарии Shoo не фильтрует.</li>
+<li>Плейлисты и миксы, которые вы открыли, остаются как есть.</li>
+</ul>
+<p>Все ограничения перечислены на <a href="../shoo/">странице Shoo</a>.</p>
+
+<h2>Другие расширения</h2>
+<p><a href="https://chromewebstore.google.com/detail/bbeaicapbccfllodepmimpkgecanonai">BlockTube</a> (100 000 пользователей, последнее обновление 9 февраля 2026) тоже блокирует по названиям, а ещё каналы, отдельные видео и комментарии, по словам или регулярным выражениям. <a href="https://chromewebstore.google.com/detail/nfkmalbckemmklibjddenhnofgnfcdfp">Channel Blocker</a> (100 000 пользователей, последнее обновление 5 августа 2024) блокирует слова в названиях, каналы и комментарии, тоже с регулярными выражениями. Цифры из Chrome Web Store на 6 декабря 2026. Shoo переносит из обоих обычные слова и каналы. Регулярные выражения, отдельные видео, фильтры комментариев, исключения и фильтры BlockTube на JavaScript он пропускает (<a href="../zamena-blocktube/">переезд с BlockTube</a>).</p>
+
+<h2>Вопросы</h2>
+<h3>Можно ли заблокировать ролики, сделанные нейросетью?</h3>
+<p>Сам Shoo их не распознаёт. Метка YouTube про ИИ видна только на странице видео, в поиске её нет. Если в названиях таких роликов повторяются одни и те же слова, добавьте их, а каналы, которые их выкладывают, <a href="../kak-ubrat-kanal-iz-poiska-youtube/">скройте кнопкой ⊘</a>.</p>
+<h3>Можно ли спрятаться от спойлеров?</h3>
+<p>В названиях да: добавьте название игры или сериала и имена героев. Слова остаются в списке, пока вы их не уберёте, так что после просмотра их можно удалить.</p>
+
+<p>Shoo для YouTube бесплатный, код открыт (<a href="{SHOO_GH}">GPL-3.0 на GitHub</a>). Список хранится в Chrome на вашем компьютере, а расширение ничего не отправляет в сеть.</p>
 """,
         "faq": [],
     },

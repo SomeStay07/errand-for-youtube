@@ -8,7 +8,8 @@
     "e2e": "node scripts/run-e2e.mjs fast",
     "e2e:release": "node scripts/run-e2e.mjs fast release",
     "check:copy": "node scripts/check-copy.mjs",
-    "check:release": "node scripts/check-release.mjs"
+    "check:release": "node scripts/check-release.mjs",
+    "indexnow": "node scripts/indexnow.mjs"
   },
   "devDependencies": {
     "playwright-core": "1.56.1"

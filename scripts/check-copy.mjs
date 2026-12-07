@@ -183,7 +183,7 @@ function main() {
     multi[`_locales/${lang}`] = [lang, Object.values(allMessages[lang]).map((m) => m.message).join("\n")];
   }
   multi["docs/index.html"] = ["en", strip(read("docs/index.html"))];
-  for (const page of ["hide-youtube-shorts", "youtube-without-recommendations", "alternatives", "hide-youtube-end-screen", "shoo", "blocktube-alternative", "breakage", "bye", "changes"]) {
+  for (const page of ["hide-youtube-shorts", "youtube-without-recommendations", "alternatives", "hide-youtube-end-screen", "shoo", "blocktube-alternative", "block-youtube-channel-from-search", "block-youtube-videos-by-keyword", "breakage", "bye", "changes"]) {
     const file = join(ROOT, "docs", page, "index.html");
     if (existsSync(file)) multi[`docs/${page}`] = ["en", strip(readFileSync(file, "utf8"))];
   }
@@ -253,7 +253,7 @@ function main() {
     "_locales/ru": Object.values(ru).map((m) => m.message.replace(/\$\w+\$/g, "X")).join(".\n"),
     "docs/ru/index.html": strip(read("docs/ru/index.html")),
   };
-  for (const page of ["kak-ubrat-shorts-youtube", "youtube-bez-rekomendaciy", "kak-ubrat-konechnuyu-zastavku-youtube", "shoo", "zamena-blocktube", "changes"]) {
+  for (const page of ["kak-ubrat-shorts-youtube", "youtube-bez-rekomendaciy", "kak-ubrat-konechnuyu-zastavku-youtube", "shoo", "zamena-blocktube", "kak-ubrat-kanal-iz-poiska-youtube", "kak-zablokirovat-video-po-slovam-youtube", "changes"]) {
     const file = join(ROOT, "docs/ru", page, "index.html");
     if (existsSync(file)) sources[`docs/ru/${page}`] = strip(readFileSync(file, "utf8"));
   }

@@ -7,7 +7,8 @@ const docs = path.join(__dirname, "..", "docs");
 const SITE = "https://somestay07.github.io/errand-for-youtube";
 const ERRAND_STORE = "https://chromewebstore.google.com/detail/jhpaobkpbnidoaemnkojmkmnddoegdhg";
 const SHOO_STORE = "https://chromewebstore.google.com/detail/pcihlbcfalicbiclgcfndjhigpeffbcl";
-const SHOO_PAGES = ["shoo", "ru/shoo", "blocktube-alternative", "ru/zamena-blocktube"];
+const SHOO_PAGES = ["shoo", "ru/shoo", "blocktube-alternative", "ru/zamena-blocktube", "block-youtube-channel-from-search", "ru/kak-ubrat-kanal-iz-poiska-youtube", "block-youtube-videos-by-keyword", "ru/kak-zablokirovat-video-po-slovam-youtube"];
+const SHOO_QUESTIONS = { "block-youtube-channel-from-search": "block-youtube-videos-by-keyword", "ru/kak-ubrat-kanal-iz-poiska-youtube": "ru/kak-zablokirovat-video-po-slovam-youtube" };
 
 const pages = fs
   .readdirSync(docs, { recursive: true })
@@ -58,6 +59,23 @@ test("the Shoo pages exist, pair up, sit in the sitemap and link to each other",
   assert.match(byUrl[`${SITE}/shoo/`].html, /href="\.\.\/blocktube-alternative\/"/);
   assert.match(byUrl[`${SITE}/ru/shoo/`].html, /href="\.\.\/zamena-blocktube\/"/);
   assert.match(byUrl[`${SITE}/alternatives/`].html, /href="\.\.\/shoo\/"/);
+  for (const [a, b] of Object.entries(SHOO_QUESTIONS)) {
+    const [la, lb] = [a, b].map((slug) => slug.replace(/^ru\//, ""));
+    const shoo = byUrl[`${SITE}/${a.startsWith("ru/") ? "ru/" : ""}shoo/`].html;
+    for (const slug of [la, lb]) assert.match(shoo, new RegExp(`href="\\.\\./${slug}/"`), `/shoo/ does not link ${slug}`);
+    assert.match(byUrl[`${SITE}/${a}/`].html, new RegExp(`href="\\.\\./${lb}/"`), `${a} does not link ${b}`);
+    assert.match(byUrl[`${SITE}/${b}/`].html, new RegExp(`href="\\.\\./${la}/"`), `${b} does not link ${a}`);
+    for (const slug of [a, b]) {
+      const { html } = byUrl[`${SITE}/${slug}/`];
+      const ld = JSON.parse(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(html)[1]);
+      assert.equal(ld["@type"], "TechArticle", `${slug}: JSON-LD`);
+      assert.equal(ld.about.name, "Shoo for YouTube", `${slug}: JSON-LD about`);
+      assert.equal(ld.datePublished, ld.dateModified, `${slug}: dates`);
+      assert.ok(ld.datePublished >= "2026-11-25", `${slug}: datePublished ${ld.datePublished} is before Shoo went live`);
+      assert.doesNotMatch(html, /Errand (makes|не делает)|FAQPage/, `${slug}: Errand FAQ tail on a Shoo page`);
+      assert.match(fs.readFileSync(path.join(docs, "sitemap.xml"), "utf8"), new RegExp(`<loc>${SITE}/${slug}/</loc><lastmod>${ld.dateModified}</lastmod>`), `${slug}: sitemap lastmod`);
+    }
+  }
   for (const rel of ["index.html", "ru/index.html"]) assert.match(fs.readFileSync(path.join(docs, rel), "utf8"), /<a href="shoo\/">Shoo/);
 });
 

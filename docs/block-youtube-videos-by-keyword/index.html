@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How to block YouTube videos with certain words in the title</title>
+  <meta name="description" content="Block YouTube videos by keyword: add a word, and videos with it in the title leave search. How to do it in Chrome with Shoo for YouTube, and its limits.">
+  <link rel="canonical" href="https://somestay07.github.io/errand-for-youtube/block-youtube-videos-by-keyword/">
+  <link rel="alternate" hreflang="en" href="https://somestay07.github.io/errand-for-youtube/block-youtube-videos-by-keyword/">
+  <link rel="alternate" hreflang="ru" href="https://somestay07.github.io/errand-for-youtube/ru/kak-zablokirovat-video-po-slovam-youtube/">
+  <link rel="alternate" hreflang="x-default" href="https://somestay07.github.io/errand-for-youtube/block-youtube-videos-by-keyword/">
+  <link rel="icon" href="../assets/shoo/favicon.png">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="How to block YouTube videos with certain words in the title">
+  <meta property="og:description" content="Block YouTube videos by keyword: add a word, and videos with it in the title leave search. How to do it in Chrome with Shoo for YouTube, and its limits.">
+  <meta property="og:url" content="https://somestay07.github.io/errand-for-youtube/block-youtube-videos-by-keyword/">
+  <meta property="og:image" content="https://somestay07.github.io/errand-for-youtube/assets/shoo/screenshot-1.png">
+  <meta property="og:image:alt" content="Shoo for YouTube">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="../style.css">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "How to block YouTube videos with certain words in the title", "description": "Block YouTube videos by keyword: add a word, and videos with it in the title leave search. How to do it in Chrome with Shoo for YouTube, and its limits.", "inLanguage": "en", "url": "https://somestay07.github.io/errand-for-youtube/block-youtube-videos-by-keyword/", "image": "https://somestay07.github.io/errand-for-youtube/assets/shoo/screenshot-1.png", "datePublished": "2026-12-06", "dateModified": "2026-12-06", "author": {"@type": "Person", "name": "Timur Cheberda", "url": "https://github.com/SomeStay07"}, "about": {"@type": "SoftwareApplication", "name": "Shoo for YouTube", "url": "https://somestay07.github.io/errand-for-youtube/shoo/"}}</script>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="../shoo/"><img src="../assets/shoo/icon.png" alt="" width="32" height="32"> Shoo</a>
+    <nav><a href="../ru/kak-zablokirovat-video-po-slovam-youtube/" hreflang="ru">Русский</a> · <a href="https://github.com/SomeStay07/shoo-for-youtube">GitHub</a></nav>
+  </header>
+  <main>
+    <article>
+      <section class="hero">
+        <h1>How to block YouTube videos with certain words in the title</h1>
+        
+<p class="small">Timur, who makes Shoo</p>
+<p class="lead">On YouTube, the ⋮ menu on a search result has no item to say you're not interested in a video or its channel. <a href="https://support.google.com/youtube/answer/6342839">YouTube Help</a> says nothing about blocking videos with certain words in the title. On a computer, an extension does it. In Chrome, Shoo for YouTube hides every video whose title has a word or phrase from your list, in search results and next to the player.</p>
+<p class="cta"><a class="button primary shoo" href="https://chromewebstore.google.com/detail/pcihlbcfalicbiclgcfndjhigpeffbcl">Add to Chrome</a></p>
+
+<h2>Steps</h2>
+<ol>
+<li>Install <a href="https://chromewebstore.google.com/detail/pcihlbcfalicbiclgcfndjhigpeffbcl">Shoo for YouTube</a> from the Chrome Web Store. Reload YouTube tabs that were already open.</li>
+<li>Click the puzzle icon in Chrome's toolbar, open Shoo and choose "Edit list".</li>
+<li>Type a word or phrase into "Add a word or phrase" and press Add.</li>
+</ol>
+<img class="shot" src="../assets/shoo/screenshot-5.png" alt="Shoo&#x27;s list page with hidden channels and title words" width="1280" height="800" loading="lazy">
+
+<h2>How words match</h2>
+<p>Shoo checks video titles only. Capital letters don't matter. A word also blocks longer words that start with it: "spoiler" catches "spoilers" and "spoilered". Words of 3 letters or fewer must match a whole word, so "GTA" catches "GTA 6" but not "GTAV". A phrase needs its words in a row: "season finale" catches "Season Finale Reaction" but not "finale of the season". There's no regex and no wildcards.</p>
+<p>Words also work in the row of Shorts in search, where channels can't be matched: those cards don't say who posted them.</p>
+<p>To see what your words caught, press "Show hidden on this page" in Shoo's menu. Each one comes back dimmed with its reason, a word or a channel, and a button that takes it off your list.</p>
+
+<h2>What it doesn't do</h2>
+<ul>
+<li>Words in thumbnails and descriptions get through: Shoo reads titles only.</li>
+<li>It doesn't filter comments.</li>
+<li>Playlists and mixes you open stay as they are.</li>
+</ul>
+<p>The full list of limits is on <a href="../shoo/">Shoo's page</a>.</p>
+
+<h2>Other extensions</h2>
+<p><a href="https://chromewebstore.google.com/detail/bbeaicapbccfllodepmimpkgecanonai">BlockTube</a> (100,000 users, last updated 2026-02-09) blocks by title too, plus channels, video IDs and comments, with keywords or regex. <a href="https://chromewebstore.google.com/detail/nfkmalbckemmklibjddenhnofgnfcdfp">Channel Blocker</a> (100,000 users, last updated 2024-08-05) blocks title words, channels and comments, with regex. Figures are from the Chrome Web Store, 2026-12-06. Shoo imports plain title words and channels from both. Regex, single videos, comment filters, exceptions and BlockTube's JavaScript filters stay behind (<a href="../blocktube-alternative/">moving from BlockTube</a>).</p>
+
+<h2>Questions</h2>
+<h3>Can it block AI videos?</h3>
+<p>Not by itself. YouTube's AI label shows only on the video page, not in search. If those videos share words in their titles, add the words, and <a href="../block-youtube-channel-from-search/">block each channel</a> that posts them with ⊘.</p>
+<h3>Can I block spoilers?</h3>
+<p>In titles, yes: add the game or show and its characters' names. Words stay on your list until you remove them, so take them off once you've seen it.</p>
+
+<p>Shoo for YouTube is free and open source (<a href="https://github.com/SomeStay07/shoo-for-youtube">GPL-3.0 on GitHub</a>). Your list stays in Chrome on your computer, and the extension makes no network requests.</p>
+
+      </section>
+    </article>
+  </main>
+  <footer><a href="../shoo/">Shoo</a> · <a href="https://github.com/SomeStay07/shoo-for-youtube">GitHub</a> · <a href="https://github.com/SomeStay07/shoo-for-youtube/issues">Open an issue</a> · <a href="../">Errand</a></footer>
+</body>
+</html>
