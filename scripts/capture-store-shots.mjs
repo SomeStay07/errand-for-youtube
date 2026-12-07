@@ -41,7 +41,7 @@ export function hintProblem(text, dir) {
   return `FAIL ${dir} home.png: question-page hint is ${variant}, not the "default" variant (intentFooter, lib.js browserHint ^Google Chrome$): "${got}"`;
 }
 
-async function asChrome(page) {
+export async function asChrome(page) {
   const cdp = await page.context().newCDPSession(page);
   const ua = await page.evaluate(() => navigator.userAgent);
   await cdp.send("Emulation.setUserAgentOverride", { userAgent: ua.replace(/HeadlessChrome/, "Chrome"), userAgentMetadata: CHROME_BRANDS });

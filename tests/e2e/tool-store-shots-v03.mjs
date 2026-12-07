@@ -1,6 +1,7 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { launch, consent, sleep, setLang, resetLang } from "./harness.mjs";
+import { launch, consent, sleep, setLang, resetLang, acquireGateLock } from "./harness.mjs";
+import { CHROME_BRANDS, asChrome, hintProblem } from "../../scripts/capture-store-shots.mjs";
 
 const OUTDIR = process.env.SHOTS_OUT;
 if (!OUTDIR) throw new Error("set SHOTS_OUT");
@@ -22,8 +23,6 @@ const BLUR = `
   html { scrollbar-width: none; }
 `;
 
-const CHROME_BRANDS = { brands: [{ brand: "Google Chrome", version: "151" }, { brand: "Chromium", version: "151" }, { brand: "Not/A)Brand", version: "24" }], platform: "macOS", platformVersion: "15.0.0", architecture: "arm", model: "", mobile: false };
-
 const blurThumbs = (page, ids) =>
   page.evaluate((list) => {
     for (const a of document.querySelectorAll('a[href*="/watch?v="]')) {
@@ -35,6 +34,7 @@ const blurThumbs = (page, ids) =>
   }, ids);
 
 const report = [];
+const releaseGate = await acquireGateLock();
 
 try {
   for (const [lang, dir, hl, gl] of LOCALES) {
@@ -80,6 +80,7 @@ try {
 
     await ctx.context.addCookies([{ name: "PREF", value: `f6=400&hl=${hl}&gl=${gl}`, domain: ".youtube.com", path: "/", secure: true, sameSite: "Lax", expires: Math.floor(Date.now() / 1000) + 86400 }]);
     const page = await ctx.context.newPage();
+    await asChrome(page);
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto("https://www.youtube.com/", { waitUntil: "domcontentloaded" });
     await consent(page);
@@ -89,7 +90,12 @@ try {
     await page.mouse.move(...PARK);
     await sleep(500);
     if (!NO_BLUR) await page.addStyleTag({ content: BLUR });
-    if (ONLY.has("home")) await page.screenshot({ path: join(out, "home.png") });
+    row.hint = await page.locator("#er-intent .er-footnote").textContent().catch(() => "");
+    row.hintFail = hintProblem(row.hint, dir);
+    if (row.hintFail) {
+      console.log(row.hintFail);
+      process.exitCode = 1;
+    } else if (ONLY.has("home")) await page.screenshot({ path: join(out, "home.png") });
     row.home = await page.locator("#er-intent").innerText();
     await page.locator("#er-intent input").press("Enter");
     await page.waitForURL(/results/, { timeout: 30000, waitUntil: "commit" });
@@ -190,4 +196,5 @@ try {
 } finally {
   console.log("AppleLanguages reset:", resetLang());
   writeFileSync(join(OUTDIR, "report.json"), JSON.stringify(report, null, 2));
+  releaseGate();
 }
