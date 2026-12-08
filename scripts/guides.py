@@ -15,7 +15,7 @@ STORE = {"chrome": "https://chromewebstore.google.com/detail/jhpaobkpbnidoaemnko
 SHOO_LIVE = "2026-11-25"
 SHOO_PUBLISHED = "2026-11-25"
 SHOO_QUESTIONS = "2026-12-06"
-SHOO_I18N = "2026-12-07"
+SHOO_I18N = "2026-12-08"
 SHOO_STORE = "https://chromewebstore.google.com/detail/pcihlbcfalicbiclgcfndjhigpeffbcl"
 SHOO_GH = "https://github.com/SomeStay07/shoo-for-youtube"
 MONTHS = {
@@ -472,7 +472,7 @@ PAGES = [
 
 <h2>What Shoo doesn't do yet</h2>
 <ul>
-<li>Home and Subscriptions use the same video cards. I checked Subscriptions by hand while signed in, on November 17 and 24, 2026. One click on ⊘ in three opened the video, and the fix isn't in the Chrome Web Store yet. Home hasn't been checked while signed in. So Shoo promises only search results and the videos next to the player.</li>
+<li>Home and Subscriptions use the same video cards. I checked Subscriptions by hand while signed in, on November 17 and 24, 2026. One click on ⊘ in three opened the video. Version 0.1.1, now in the Chrome Web Store, puts ⊘ on Home and Subscriptions under the channel avatar or after the channel name, off the thumbnail. On December 7, 2026, I checked this version on Subscriptions the same way. Of the first 40 videos, 7 had no ⊘: collab videos and an upcoming premiere. Both clicks on ⊘ hid the channel without opening the video, one of them during YouTube's hover preview. Home hasn't been checked while signed in. So Shoo promises only search results and the videos next to the player.</li>
 <li>Playlists and mixes you open stay as they are, on the playlist page and next to the player. Videos Shoo hides elsewhere can still show up and play there.</li>
 <li>It doesn't touch the Shorts player or comments. In the row of Shorts in search, cards don't say who posted them, so only your words work there.</li>
 <li>A creator's own channel page still shows their videos: you went there on purpose.</li>
@@ -533,7 +533,7 @@ PAGES = [
 
 <h2>Чего Shoo пока не умеет</h2>
 <ul>
-<li>Главная и подписки собраны из тех же карточек. Подписки я проверил вручную со входом в аккаунт 17 и 24 ноября 2026 года. Одно нажатие на ⊘ из трёх открыло видео, а исправления в Chrome Web Store ещё нет. Главную со входом в аккаунт я пока не проверял. Поэтому обещаю только поиск и колонку рядом с плеером.</li>
+<li>Главная и подписки собраны из тех же карточек. Подписки я проверил вручную со входом в аккаунт 17 и 24 ноября 2026 года. Одно нажатие на ⊘ из трёх открыло видео. Версия 0.1.1 уже в Chrome Web Store. В ней ⊘ на главной и в подписках стоит под аватаркой канала или после его названия. На обложке, которую при наведении закрывает превью YouTube, его больше нет. 7 декабря 2026 года я так же проверил эту версию в подписках. Из первых 40 видео у 7 не было ⊘: это совместные видео и запланированная премьера. Я дважды нажал ⊘, один раз во время превью. Оба раза канал скрылся, видео не открылось. Главную со входом в аккаунт я пока не проверял. Поэтому обещаю только поиск и колонку рядом с плеером.</li>
 <li>Плейлисты и миксы, которые вы открыли, Shoo не трогает ни на странице плейлиста, ни рядом с плеером. Там может попасться и заиграть то, что он прячет в других местах.</li>
 <li>Плеер Shorts и комментарии он не трогает. На полке Shorts в поиске автор не указан, там работают только слова.</li>
 <li>На странице самого автора его видео остаются: туда вы пришли сами.</li>
@@ -583,7 +583,7 @@ PAGES = [
 </tbody>
 </table>
 </div>
-<p>Shoo hides videos in search results and next to the player. Home and Subscriptions aren't promised yet. I checked Subscriptions by hand while signed in, on November 17 and 24, 2026. One click on ⊘ in three opened the video, and the fix isn't in the store yet. Home hasn't been checked while signed in.</p>
+<p>Shoo hides videos in search results and next to the player. Home and Subscriptions aren't promised yet. I checked Subscriptions by hand while signed in, on November 17 and 24, 2026. One click on ⊘ in three opened the video. Version 0.1.1, now in the Chrome Web Store, puts ⊘ on Home and Subscriptions under the channel avatar or after the channel name, off the thumbnail. On December 7, 2026, I checked this version on Subscriptions the same way. Of the first 40 videos, 7 had no ⊘: videos by several channels and an upcoming premiere. Both clicks on ⊘ hid the channel without opening the video, one of them during YouTube's hover preview. Home hasn't been checked while signed in.</p>
 <p class="small">Store numbers as of November 25, 2026, from BlockTube's Chrome Web Store and Firefox Add-ons pages. I read BlockTube's features from its code on GitHub (version of February 7, 2026). Numbers change; <a href="{SHOO_GH}/issues">tell me</a> if something here is out of date.</p>
 
 <h2>How to move your list</h2>
@@ -651,7 +651,7 @@ PAGES = [
 </tbody>
 </table>
 </div>
-<p>Shoo прячет видео в поиске и рядом с плеером. Главную и подписки пока не обещаю. Подписки я проверил вручную со входом в аккаунт 17 и 24 ноября 2026 года. Одно нажатие на ⊘ из трёх открыло видео, а исправления в магазине ещё нет. Главную со входом в аккаунт я пока не проверял.</p>
+<p>Shoo прячет видео в поиске и рядом с плеером. Главную и подписки пока не обещаю. Подписки я проверил вручную со входом в аккаунт 17 и 24 ноября 2026 года. Одно нажатие на ⊘ из трёх открыло видео. Версия 0.1.1 уже в Chrome Web Store. В ней ⊘ на главной и в подписках стоит под аватаркой канала или после его названия. На обложке, которую при наведении закрывает превью YouTube, его больше нет. 7 декабря 2026 года я так же проверил эту версию в подписках. Из первых 40 видео у 7 не было ⊘: это ролики нескольких каналов и запланированная премьера. Я дважды нажал ⊘, один раз во время превью. Оба раза канал скрылся, видео не открылось. Главную со входом в аккаунт я пока не проверял.</p>
 <p class="small">Цифры магазинов на 25 ноября 2026, со страниц BlockTube в Chrome Web Store и Firefox Add-ons. Что умеет BlockTube, видно по его коду на GitHub (версия от 7 февраля 2026). Цифры меняются; если что-то устарело, <a href="{SHOO_GH}/issues">напишите мне</a>.</p>
 
 <h2>Как перенести список</h2>
@@ -1043,7 +1043,7 @@ PAGES = [
 </tbody>
 </table>
 </div>
-<p>Shoo oculta videos en los resultados de búsqueda y junto al reproductor. Inicio y Suscripciones todavía no los prometo. Revisé Suscripciones a mano con la sesión iniciada el 17 y el 24 de noviembre de 2026. Uno de cada tres clics en ⊘ abrió el video, y el arreglo todavía no está en la tienda. Inicio aún no lo revisé con la sesión iniciada.</p>
+<p>Shoo oculta videos en los resultados de búsqueda y junto al reproductor. Inicio y Suscripciones todavía no los prometo. Revisé Suscripciones a mano con la sesión iniciada el 17 y el 24 de noviembre de 2026. Uno de cada tres clics en ⊘ abrió el video. La versión 0.1.1 ya está en Chrome Web Store. En ella, ⊘ aparece en Inicio y Suscripciones debajo del avatar del canal o después de su nombre, fuera de la miniatura. El 7 de diciembre de 2026 revisé esta versión en Suscripciones de la misma forma. De los primeros 40 videos, 7 no tenían ⊘: videos de varios canales y un estreno programado. Los dos clics en ⊘ ocultaron el canal sin abrir el video, uno de ellos durante la vista previa de YouTube. Inicio aún no lo revisé con la sesión iniciada.</p>
 <p class="small">Datos de la tienda del 25 de noviembre de 2026, de las páginas de BlockTube en Chrome Web Store y Firefox Add-ons. Saqué las funciones de BlockTube de su código en GitHub (versión del 7 de febrero de 2026). Los números cambian; <a href="{SHOO_GH}/issues">avísame</a> si algo quedó desactualizado.</p>
 
 <h2>Cómo pasar tu lista</h2>
@@ -1273,7 +1273,7 @@ PAGES = [
 </tbody>
 </table>
 </div>
-<p>O Shoo oculta vídeos nos resultados da pesquisa e ao lado do player. Ainda não prometo o Início e as Inscrições. Testei as Inscrições à mão, com a conta conectada, em 17 e 24 de novembro de 2026. Um em cada três cliques no ⊘ abriu o vídeo, e a correção ainda não está na loja. O Início ainda não testei com a conta conectada.</p>
+<p>O Shoo oculta vídeos nos resultados da pesquisa e ao lado do player. Ainda não prometo o Início e as Inscrições. Testei as Inscrições à mão, com a conta conectada, em 17 e 24 de novembro de 2026. Um em cada três cliques no ⊘ abriu o vídeo. A versão 0.1.1 já está na Chrome Web Store. Nela, o ⊘ no Início e nas Inscrições fica abaixo do avatar do canal ou depois do nome dele, fora da miniatura. Em 7 de dezembro de 2026, testei essa versão nas Inscrições do mesmo jeito. Dos primeiros 40 vídeos, 7 não tinham o ⊘: vídeos de vários canais e uma estreia agendada. Os dois cliques no ⊘ ocultaram o canal sem abrir o vídeo, um deles durante a prévia do YouTube. O Início ainda não testei com a conta conectada.</p>
 <p class="small">Números da loja de 25 de novembro de 2026, das páginas do BlockTube na Chrome Web Store e no Firefox Add-ons. Vi o que o BlockTube faz no código dele no GitHub (versão de 7 de fevereiro de 2026). Os números mudam; <a href="{SHOO_GH}/issues">me avise</a> se algo aqui estiver desatualizado.</p>
 
 <h2>Como levar sua lista</h2>
@@ -1503,7 +1503,7 @@ PAGES = [
 </tbody>
 </table>
 </div>
-<p>Shoo blendet Videos in den Suchergebnissen und neben dem Player aus. Startseite und Abos verspreche ich noch nicht. Die Abos habe ich am 17. und 24. November 2026 angemeldet von Hand geprüft. Einer von drei Klicks auf ⊘ hat das Video geöffnet, und die Korrektur ist noch nicht im Store. Die Startseite habe ich angemeldet noch nicht geprüft.</p>
+<p>Shoo blendet Videos in den Suchergebnissen und neben dem Player aus. Startseite und Abos verspreche ich noch nicht. Die Abos habe ich am 17. und 24. November 2026 angemeldet von Hand geprüft. Einer von drei Klicks auf ⊘ hat das Video geöffnet. Version 0.1.1 ist jetzt im Chrome Web Store. Darin steht ⊘ auf der Startseite und in den Abos unter dem Kanalbild oder hinter dem Kanalnamen, nicht mehr auf dem Vorschaubild. Am 7. Dezember 2026 habe ich diese Version genauso in den Abos geprüft. Von den ersten 40 Videos hatten 7 kein ⊘: Videos von mehreren Kanälen und eine geplante Premiere. Beide Klicks auf ⊘ haben den Kanal ausgeblendet, ohne das Video zu öffnen, einer davon während der Videovorschau von YouTube. Die Startseite habe ich angemeldet noch nicht geprüft.</p>
 <p class="small">Store-Zahlen vom 25. November 2026, von den Seiten von BlockTube im Chrome Web Store und bei Firefox Add-ons. Was BlockTube kann, habe ich aus seinem Code auf GitHub gelesen (Version vom 7. Februar 2026). Zahlen ändern sich; <a href="{SHOO_GH}/issues">sag mir Bescheid</a>, wenn hier etwas veraltet ist.</p>
 
 <h2>So ziehst du deine Liste um</h2>
