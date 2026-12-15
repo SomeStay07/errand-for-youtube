@@ -49,10 +49,11 @@
 <tr><td>Chrome Web Store</td><td>100,000 users, 3.9 from 832 ratings, version 0.4.8 from February 9, 2026 (as of November 25, 2026)</td><td>Live since November 25, 2026, no ratings yet</td></tr>
 <tr><td>Firefox Add-ons</td><td>34,527 daily users, 3.87 from 538 ratings, updated February 20, 2026 (as of November 25, 2026)</td><td>Not there</td></tr>
 <tr><td>Channels</td><td>Yes</td><td>Yes</td></tr>
-<tr><td>Title words</td><td>Plain words or regex</td><td>Plain words only</td></tr>
+<tr><td>Title words</td><td>Plain words or regex</td><td>Words, quotes (<code>"word"</code>), edge <code>*</code></td></tr>
 <tr><td>Single videos</td><td>Yes</td><td>No</td></tr>
 <tr><td>Video length filter</td><td>Yes</td><td>No</td></tr>
-<tr><td>Comment filters</td><td>Yes</td><td>No</td></tr>
+<tr><td>Comment filters</td><td>By author &amp; text</td><td>By channel (@handle) + ⊘ on comments</td></tr>
+<tr><td>Shorts feed</td><td>Hides in data feed</td><td>Skips listed channels via Next button</td></tr>
 <tr><td>JavaScript filters</td><td>Yes</td><td>No</td></tr>
 <tr><td>Store page languages</td><td>English (United States)</td><td>English, Russian, Spanish, Spanish (Latin America), Portuguese (Brazil), German</td></tr>
 </tbody>
@@ -81,11 +82,11 @@
 
 <h2>What Shoo doesn't do</h2>
 <ul>
-<li>No regex, no wildcards. Only plain words and phrases.</li>
-<li>No comment filters, no video length filter, no JavaScript filters.</li>
+<li>No full regex (only words, quotes for whole words, and <code>*</code> at the start or end).</li>
+<li>No comment word filters, no video length filter, no JavaScript filters.</li>
 <li>It can't hide a single video, only a channel or a word.</li>
 <li>No Firefox version.</li>
-<li>It doesn't touch the Shorts player or comments.</li>
+<li>Words don't hide comments or skip Shorts; Shorts skip and comment hiding need a channel's @handle.</li>
 <li>Playlists and mixes you open are left alone.</li>
 </ul>
 

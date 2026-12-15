@@ -68,7 +68,7 @@
 <li>Shoo zeigt, wie viele Kanäle und Wörter es hinzugefügt und wie viele Einträge es übersprungen hat, und warum. "Import rückgängig machen" nimmt nur diesen Import zurück.</li>
 </ol>
 <p>Ist Channel Blocker schon weg, füg Kanalnamen, Links oder @Handles ins selbe Feld ein, einen pro Zeile. Später kannst du auf Shoos Listenseite mit "Datei importieren" noch einmal importieren. Ein Import ergänzt deine Liste immer.</p>
-<p>Was mitkommt: die Kanäle aus Blocked Channels und die Einträge aus Blocked Titles, die einfache Wörter sind. Was zurückbleibt: Einträge in Blocked Titles mit Regex-Zeichen wie ^, * oder |, dazu die Bereiche Blocked Names, Blocked Comments und Excluded Channels. Shoo zeigt, wie viele reguläre Ausdrücke und wie viele andere Einträge es übersprungen hat. Die Darstellungseinstellungen von Channel Blocker, etwa Farbe und Größe des Buttons, bleiben ebenfalls zurück, und Shoo erwähnt sie nicht.</p>
+<p>Was mitkommt: die Kanäle aus Blocked Channels, Ausnahmen aus Excluded Channels (unter "Wörter blenden diese Kanäle nicht aus") und Einträge aus Blocked Titles, die einfache Wörter sind. Was zurückbleibt: komplexe reguläre Ausdrücke sowie Blocked Names und Blocked Comments. Shoo zeigt, wie viele reguläre Ausdrücke und wie viele andere Einträge es übersprungen hat. Die Darstellungseinstellungen von Channel Blocker, etwa Farbe und Größe des Buttons, bleiben ebenfalls zurück, und Shoo erwähnt sie nicht.</p>
 <p>Channel Blocker liest jeden Eintrag in Blocked Titles als regulären Ausdruck und sucht ihn überall im Titel, deshalb blendet "reaction" auch "overreaction" aus. In Shoo greift ein Wort ab einem Wortanfang: "reaction" blendet "reactions" aus, aber nicht "overreaction". Wörter mit bis zu 3 Buchstaben zählen nur als ganzes Wort. Groß- und Kleinschreibung unterscheidet Shoo nicht.</p>
 <p>Channel Blocker merkt sich Kanäle am Namen, also kommen sie in Shoo als Namen an, und Shoo vergleicht sie überall nach Namen. Ändert so ein Kanal seinen Namen, kommen seine Videos zurück, und ein anderer Kanal mit gleichem Namen wird mit ausgeblendet. Kanäle, die du in der Suche mit ⊘ ausblendest, speichert Shoo mit @Handle oder ID.</p>
 <img class="shot" src="../../assets/shoo/de/screenshot-3.png" alt="Shoos Willkommensseite mit dem Importfeld und dem Ergebnis eines Imports" width="1280" height="800" loading="lazy">
@@ -81,12 +81,12 @@
 
 <h2>Was Shoo nicht kann</h2>
 <ul>
-<li>Reguläre Ausdrücke und Platzhalter gibt es nicht, nur einfache Wörter und Phrasen.</li>
+<li>Keine vollständigen regulären Ausdrücke (nur Wörter, Anführungszeichen für ganze Wörter und <code>*</code> am Anfang oder Ende).</li>
 <li>Kommentare blendet es nicht aus.</li>
 <li>Eine Liste von Kanälen, die nie ausgeblendet werden, gibt es nicht.</li>
 <li>Startseite und Abos verspreche ich noch nicht. Versprochen sind Suchergebnisse und die Videos neben dem Player.</li>
 <li>Eine Firefox-Version gibt es nicht.</li>
-<li>Den Shorts-Player fasst es nicht an.</li>
+<li>Wörter überspringen keine Shorts; im Shorts-Feed überspringt Shoo Shorts von blockierten Kanälen, deren @Handle es kennt.</li>
 <li>Playlists und Mixe, die du öffnest, bleiben, wie sie sind.</li>
 </ul>
 

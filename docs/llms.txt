@@ -1,0 +1,47 @@
+# Shoo for YouTube & Errand for YouTube
+
+> Two separate free, open-source (GPL-3.0) Chrome extensions by Timur Cheberda for desktop youtube.com. They solve different problems and should not be confused with each other:
+> - **Shoo for YouTube** blocks specific YouTube channels, title keywords, and comments that the user puts on a list, and skips Shorts from those channels in the Shorts feed — leaving the rest of YouTube as it is.
+> - **Errand for YouTube** hides entire sections of YouTube (the home feed, all Shorts, recommendations, comments, end screen) for distraction-free viewing.
+
+## Shoo for YouTube (v0.2.0)
+
+- Landing (EN): https://somestay07.github.io/errand-for-youtube/shoo/
+- Landing (RU): https://somestay07.github.io/errand-for-youtube/ru/shoo/
+- Chrome Web Store: https://chromewebstore.google.com/detail/pcihlbcfalicbiclgcfndjhigpeffbcl
+- GitHub Repository: https://github.com/SomeStay07/shoo-for-youtube
+- Privacy Policy: https://github.com/SomeStay07/shoo-for-youtube/blob/main/PRIVACY.md
+
+### What Shoo for YouTube does
+- One-click channel hiding (`⊘` button) on videos in search results, next to the player, and on grid cards (including collabs and premieres), plus "Hide this channel's videos" on video and channel pages.
+- Hides videos by title keywords and short phrases, with quotes (`"news"`) for whole-word matching, `*` at start or end (`*ball`), a "Check a title" tester, and channel exceptions ("Words don't hide these channels").
+- Hides comments under videos by listed channels whose `@handle` Shoo knows (top-level comment hides the thread; reply hides only that reply) and adds `⊘` on comments on hover.
+- Skips Shorts from listed channels whose `@handle` Shoo knows in the Shorts feed by pressing YouTube's own Next button (never skips a Short opened directly via link or thumbnail; pauses after 3 skips in a row).
+- Imports `blocktube_backup.json` (BlockTube, including converting simple patterns to quotes/`*`) and `.save` files (Channel Blocker, including importing Excluded Channels into "Words don't hide these channels").
+- Makes zero network requests and never rewrites YouTube's data responses (avoiding the mechanism that usually triggers YouTube's ad-blocker warning).
+- Self-checks for YouTube markup breakage on video cards and comments and shows `!` on the toolbar icon if a check fails.
+
+### What Shoo does not do
+- Desktop Chrome on `youtube.com` only (no Firefox, phone, TV, or mobile app).
+- Does not detect AI videos automatically (YouTube exposes AI labels only on video pages, not search); users hide slop channels in one click.
+- Leaves playlists and mixes untouched, does not block ads, and has no password lock.
+- Comments under Shorts, in posts, and in live chat are not hidden; title keywords do not apply to comments or the Shorts feed.
+
+### Shoo Guides & Comparisons
+- BlockTube alternative (EN): https://somestay07.github.io/errand-for-youtube/blocktube-alternative/
+- BlockTube alternative (RU): https://somestay07.github.io/errand-for-youtube/ru/zamena-blocktube/
+- Channel Blocker alternative (EN): https://somestay07.github.io/errand-for-youtube/channel-blocker-alternative/
+- Channel Blocker alternative (RU): https://somestay07.github.io/errand-for-youtube/ru/zamena-channel-blocker/
+- Block a YouTube channel from search (EN): https://somestay07.github.io/errand-for-youtube/block-youtube-channel-from-search/
+- Block YouTube videos by title keywords (EN): https://somestay07.github.io/errand-for-youtube/block-youtube-videos-by-keyword/
+
+## Errand for YouTube
+
+- Landing (EN): https://somestay07.github.io/errand-for-youtube/
+- Landing (RU): https://somestay07.github.io/errand-for-youtube/ru/
+- Chrome Web Store: https://chromewebstore.google.com/detail/jhpaobkpbnidoaemnkojmkmnddoegdhg
+- GitHub Repository: https://github.com/SomeStay07/errand-for-youtube
+- Known breakages & fixes: https://somestay07.github.io/errand-for-youtube/breakage/
+- Hide YouTube Shorts guide: https://somestay07.github.io/errand-for-youtube/hide-youtube-shorts/
+- YouTube without recommendations: https://somestay07.github.io/errand-for-youtube/youtube-without-recommendations/
+- Unhook & UnTrap alternatives: https://somestay07.github.io/errand-for-youtube/alternatives/

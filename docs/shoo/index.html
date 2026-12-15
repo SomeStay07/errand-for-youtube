@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Free YouTube channel blocker for Chrome: Shoo for YouTube</title>
-  <meta name="description" content="Free Chrome extension: block a YouTube channel in one click from search or next to the player, hide videos by title words, import your BlockTube list.">
+  <meta name="description" content="Free, open-source Chrome extension: block YouTube channels, title words and comments, skip their Shorts, and import BlockTube or Channel Blocker lists.">
   <link rel="canonical" href="https://somestay07.github.io/errand-for-youtube/shoo/">
   <link rel="alternate" hreflang="en" href="https://somestay07.github.io/errand-for-youtube/shoo/">
   <link rel="alternate" hreflang="ru" href="https://somestay07.github.io/errand-for-youtube/ru/shoo/">
@@ -12,13 +12,13 @@
   <link rel="icon" href="../assets/shoo/favicon.png">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Free YouTube channel blocker for Chrome: Shoo for YouTube">
-  <meta property="og:description" content="Free Chrome extension: block a YouTube channel in one click from search or next to the player, hide videos by title words, import your BlockTube list.">
+  <meta property="og:description" content="Free, open-source Chrome extension: block YouTube channels, title words and comments, skip their Shorts, and import BlockTube or Channel Blocker lists.">
   <meta property="og:url" content="https://somestay07.github.io/errand-for-youtube/shoo/">
   <meta property="og:image" content="https://somestay07.github.io/errand-for-youtube/assets/shoo/screenshot-1.png">
   <meta property="og:image:alt" content="Shoo for YouTube">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="../style.css">
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Shoo for YouTube", "applicationCategory": "BrowserApplication", "operatingSystem": "Chrome", "inLanguage": "en", "description": "Blocks YouTube channels and title keywords in search and next to the player, and imports BlockTube lists.", "url": "https://somestay07.github.io/errand-for-youtube/shoo/", "image": "https://somestay07.github.io/errand-for-youtube/assets/shoo/screenshot-1.png", "installUrl": "https://chromewebstore.google.com/detail/pcihlbcfalicbiclgcfndjhigpeffbcl", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "license": "https://www.gnu.org/licenses/gpl-3.0.html", "author": {"@type": "Person", "name": "Timur Cheberda", "url": "https://github.com/SomeStay07"}, "sameAs": ["https://github.com/SomeStay07/shoo-for-youtube"]}</script>
+  <script type="application/ld+json">[{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Shoo for YouTube", "applicationCategory": "BrowserApplication", "operatingSystem": "Chrome on desktop", "softwareVersion": "0.2.0", "inLanguage": "en", "description": "Blocks chosen YouTube channels and title keywords in search and next to the player, hides their comments, skips their Shorts in the Shorts feed, and imports lists from BlockTube and Channel Blocker.", "featureList": ["One-click YouTube channel blocking with the ⊘ button", "Title keyword filtering with whole-word quotes, edge *, and title tester", "Channel exceptions (Words don't hide these channels)", "Hides comments under videos by listed channels and adds ⊘ on comments", "Skips Shorts from listed channels in the Shorts feed via YouTube's Next button", "Direct import of BlockTube blocktube_backup.json and Channel Blocker .save files", "Zero network requests, never rewrites YouTube responses, open source GPL-3.0"], "url": "https://somestay07.github.io/errand-for-youtube/shoo/", "image": "https://somestay07.github.io/errand-for-youtube/assets/shoo/screenshot-1.png", "installUrl": "https://chromewebstore.google.com/detail/pcihlbcfalicbiclgcfndjhigpeffbcl", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "license": "https://www.gnu.org/licenses/gpl-3.0.html", "author": {"@type": "Person", "name": "Timur Cheberda", "url": "https://github.com/SomeStay07"}, "sameAs": ["https://github.com/SomeStay07/shoo-for-youtube", "https://chromewebstore.google.com/detail/pcihlbcfalicbiclgcfndjhigpeffbcl"]}, {"@context": "https://schema.org", "@type": "FAQPage", "inLanguage": "en", "mainEntity": [{"@type": "Question", "name": "Why switch to Shoo if BlockTube triggers YouTube's ad-blocker warning?", "acceptedAnswer": {"@type": "Answer", "text": "YouTube's ad-blocker warning usually fires when an extension blocks network requests or rewrites YouTube's data responses. Shoo makes no network requests and never rewrites YouTube data: it hides cards and comments in the page and imports your blocktube_backup.json directly."}}, {"@type": "Question", "name": "Can Shoo import a Channel Blocker .save file or a BlockTube backup?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Drop either blocktube_backup.json (BlockTube) or a .save file (Channel Blocker) into the import box on Shoo's welcome page or list page. Shoo imports channels, title keywords, simple BlockTube patterns (converted to quotes or *) and Channel Blocker exclusions."}}, {"@type": "Question", "name": "How do I stop my title keywords from hiding a channel I subscribe to?", "acceptedAnswer": {"@type": "Answer", "text": "Add that channel to \"Words don't hide these channels\" on Shoo's list page, or open \"Show hidden on this page\" in the menu and click \"Don't hide … by words\" on a dimmed video."}}, {"@type": "Question", "name": "Does Shoo hide comments and Shorts from blocked channels?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Under videos, Shoo hides comments from listed channels whose @handle it knows and adds a ⊘ button to every comment. In the Shorts feed, Shoo skips Shorts from those channels by pressing YouTube's own Next button, while leaving direct Short links alone."}}, {"@type": "Question", "name": "Does Shoo automatically detect and hide AI slop videos?", "acceptedAnswer": {"@type": "Answer", "text": "No. YouTube labels AI videos only on the video page, not in search results or feeds. Shoo hides only the channels and title words you add, and lets you hide any slop channel in one click with ⊘."}}, {"@type": "Question", "name": "What is the difference between Shoo for YouTube and Errand for YouTube?", "acceptedAnswer": {"@type": "Answer", "text": "Shoo hides only the specific channels, title words, comments and Shorts you put on your list, leaving the rest of YouTube as it is. Errand for YouTube is a separate extension that hides entire sections of YouTube (the home feed, all Shorts, recommendations and comments)."}}]}]</script>
 </head>
 <body>
   <header class="top">
@@ -30,44 +30,65 @@
       <section class="hero">
         <h1>Block a YouTube channel in one click</h1>
         
-<p class="lead">You press "Not interested" or "Don't recommend channel", and the same channel turns up in your search again. YouTube's own Block keeps a channel out of your comments, live chats and mentions. Its videos still show up in your search. Shoo puts a block button on the videos themselves: hover a video, press ⊘, and that channel's videos leave the page at once. After that Shoo keeps hiding them in search results and next to the player.</p>
+<p class="lead">Shoo for YouTube is a free, open-source Chrome extension that blocks the YouTube channels and title keywords you pick in search results and next to the player, hides their comments under videos, and skips their Shorts in the Shorts feed. You press "Not interested" or "Don't recommend channel", and the same creator still turns up in search. With Shoo you hover a video or a comment, press ⊘, and their videos and comments leave the page at once.</p>
 <p class="cta"><a class="button primary shoo" href="https://chromewebstore.google.com/detail/pcihlbcfalicbiclgcfndjhigpeffbcl">Add to Chrome</a></p>
-<p class="small">Free and open source, no account needed. Shoo makes no network requests.</p>
+<p class="small">Free and open source (GPL-3.0), no account needed. Shoo makes no network requests and never rewrites YouTube's data.</p>
 <img class="shot" src="../assets/shoo/screenshot-1.png" alt="YouTube search results with Shoo&#x27;s ⊘ button next to a channel name" width="1280" height="800">
 
-<h2>Block a channel where you see it</h2>
-<p>In search results and next to the player, ⊘ appears when you hover a video. After you press it, that video's slot says "Shoo hid videos from" and the channel's name, with Undo in case you picked the wrong one. Only that video keeps the line. The channel's other videos disappear with no gap and no "blocked" sign.</p>
-<p>On a video page, "Hide this channel's videos" sits next to the channel name under the video. The video keeps playing.</p>
-<p>A collab video is hidden if any of the names it shows is on your list. Its button asks which of them you want to hide.</p>
+<h2>Block a channel where you see it — videos, comments and Shorts</h2>
+<p>In search results and next to the player, ⊘ appears when you hover a video. Press it and that video's slot says "Shoo hid videos from" and the channel's name, with Undo in case you picked the wrong one. The channel's other videos disappear with no gap and no "blocked" sign. On a video page, "Hide this channel's videos" sits next to the channel name under the video while the video keeps playing.</p>
+<p>Under videos, Shoo hides comments from channels on your list whose @handle it knows (a top-level comment hides the whole thread; a reply hides only that reply) and puts a ⊘ button on every comment on hover.</p>
+<p>In the Shorts feed, Shoo skips Shorts from listed channels whose @handle it knows by pressing YouTube's own Next button. A Short you opened yourself from a link or thumbnail is never skipped, and after 3 skips in a row Shoo pauses and lets you continue. You may see and hear a Short for a moment before it skips.</p>
+<p>A collab video is hidden if any of the names it shows is on your list. Its ⊘ button asks which one you want to hide.</p>
 <p><a href="../block-youtube-channel-from-search/">How to block a YouTube channel from search results on desktop</a></p>
 <img class="shot" src="../assets/shoo/screenshot-2.png" alt="Search results after Shoo hid a channel, with Undo in its place" width="1280" height="800" loading="lazy">
 
-<h2>Hide videos by words in the title</h2>
-<p>Add a word or a short phrase to your list, and a video with it in the title is hidden, whoever posted it. Shoo checks titles only, not channel names or descriptions. Case doesn't matter. A word also hides longer words that start with it, so "alpha" hides "alphas". Words of 3 letters or fewer match whole words only: "AI" hides "AI tools" but not "air". There are no regex or wildcard fields.</p>
-<p>Words help with spoilers too. Add the name of a game or a show you haven't seen yet, and the names of its characters. Shoo reads titles only, so a spoiler in a thumbnail or a description still gets through.</p>
+<h2>Hide videos by words in the title, with exceptions</h2>
+<p>Add a word or a short phrase to your list, and videos with it in the title are hidden, whoever posted them. Shoo checks video titles only, not channel names or descriptions, and words don't apply to comments or the Shorts feed. Case doesn't matter. A word also hides longer words with the same start ("alpha" hides "alphas"), while words of 3 letters or fewer match whole words only ("AI" hides "AI tools", not "air").</p>
+<p>Open "Whole words, * and a title check" on the list page for finer control: put quotes around a word to match it whole only (<code>"news"</code> won't hide "newsletter"), put <code>*</code> at the start or end (<code>*ball</code> hides "football"), or paste any title into "Check a title" to see which rule catches it.</p>
+<p>To keep chosen channels visible even when a keyword matches — for example channels you subscribe to — add them to "Words don't hide these channels", or click "Don't hide … by words" on a dimmed card.</p>
 <p><a href="../block-youtube-videos-by-keyword/">How to block YouTube videos with certain words in the title</a></p>
-<img class="shot" src="../assets/shoo/screenshot-5.png" alt="Shoo&#x27;s list page with hidden channels and title words" width="1280" height="800" loading="lazy">
+<img class="shot" src="../assets/shoo/screenshot-5.png" alt="Shoo&#x27;s list page with hidden channels, title words and exceptions" width="1280" height="800" loading="lazy">
 
 <h2>Moving from BlockTube or Channel Blocker</h2>
-<p>Shoo's welcome page starts with an import box: drop a BlockTube backup (blocktube_backup.json) or a Channel Blocker .save file there, or paste channel links, @handles or names. Shoo adds the channels and plain title words it can read, and counts the regex patterns and other entries it skipped.</p>
-<p>Export your list from the old extension before you remove it. Removing an extension deletes its list.</p>
+<p>Shoo's welcome page starts with an import box: drop a BlockTube backup (<code>blocktube_backup.json</code>) or a Channel Blocker <code>.save</code> file, or paste channel links, @handles, IDs or names. Shoo imports channels, plain title words, simple BlockTube patterns (converted to quotes or <code>*</code>) and Channel Blocker exclusions (into "Words don't hide these channels"), and reports anything it skipped (complex regex, single videos, comment word filters, JavaScript filters).</p>
+<p>Export your list from the old extension before you remove it. Removing an extension deletes its list. For a channel imported by name alone, open its YouTube page and click "This is the channel" so Shoo saves its @handle for comments and Shorts too.</p>
 <p><a href="../blocktube-alternative/">What moves over from BlockTube, and what stays behind</a> · <a href="../channel-blocker-alternative/">Moving from Channel Blocker</a></p>
 <img class="shot" src="../assets/shoo/screenshot-3.png" alt="Shoo&#x27;s welcome page with the import box and the result of a BlockTube import" width="1280" height="800" loading="lazy">
 
+<h2>Side by side: Shoo vs BlockTube vs Channel Blocker</h2>
+<div class="table">
+<table>
+<thead><tr><th>Feature</th><th>Shoo for YouTube (0.2.0)</th><th>BlockTube</th><th>Channel Blocker</th></tr></thead>
+<tbody>
+<tr><td>Price &amp; license</td><td>Free, open source (GPL-3.0)</td><td>Free, open source (GPL-3.0)</td><td>Free, open source (BSD-3-Clause)</td></tr>
+<tr><td>One-click hide button</td><td>⊘ on videos &amp; comments</td><td>Menu item on videos</td><td>Button on videos &amp; comments</td></tr>
+<tr><td>Title keywords</td><td>Words, quotes (<code>"word"</code>), edge <code>*</code>, title check</td><td>Words &amp; full regex</td><td>Regex</td></tr>
+<tr><td>Channel exceptions for words</td><td>Yes ("Words don't hide these channels")</td><td>No</td><td>Yes (Excluded Channels)</td></tr>
+<tr><td>Comments under videos</td><td>By channel (@handle) + ⊘ on comments</td><td>By author &amp; text</td><td>By author &amp; text</td></tr>
+<tr><td>Shorts feed</td><td>Skips listed channels via Next button</td><td>Hides in data feed</td><td>Hides cards</td></tr>
+<tr><td>Import <code>blocktube_backup.json</code> &amp; <code>.save</code></td><td>Both built in</td><td>BlockTube JSON only</td><td>Channel Blocker <code>.save</code> only</td></tr>
+<tr><td>Network requests / data rewrite</td><td>None (DOM-only)</td><td>Rewrites YouTube data</td><td>DOM + observer</td></tr>
+<tr><td>Breakage self-check ("!")</td><td>Yes (cards &amp; comments)</td><td>No</td><td>No</td></tr>
+</tbody>
+</table>
+</div>
+
 <h2>See what's hidden, and undo it</h2>
-<p>Shoo's menu shows how many channels and words are on your list. "Show hidden on this page" brings hidden videos back, dimmed. Each one shows why it was hidden, a channel or a word, and a button that takes that channel or word off your list. On the next page they're hidden again. If Shoo hid every result of a search, it says so in their place and offers "Show them".</p>
-<p>The list page has a search field and words you can edit in place. Each row has "Stop hiding this channel" or "Remove word from list", with Undo after it. Export gives you one file you can import again.</p>
+<p>Shoo's menu shows how many channels and words are on your list. "Show hidden on this page" brings hidden videos and comments back, dimmed. Each shows why it was hidden (a channel or a word) and a button to take it off your list — or exempt that channel from words. On the next page they're hidden again. If Shoo hid every result of a search, it says so in their place and offers "Show them".</p>
+<p>The list page has a search field, Undo on every row, and words you can edit in place. Export gives you one file you can import again.</p>
 <img class="shot" src="../assets/shoo/screenshot-4.png" alt="Shoo&#x27;s menu with Show hidden on this page and dimmed videos with their reasons" width="1280" height="800" loading="lazy">
 
 <h2>If YouTube changes something, you'll know</h2>
-<p>Channel blockers break when YouTube changes its pages, and their reviews say "still shows up". Shoo watches for two signs where it hides videos. One: video cards no longer say who posted them. Two: a channel from your list stays on screen for several seconds. When it sees either, Shoo's icon shows "!" and its menu says where.</p>
-<p>YouTube's ad-blocker warning usually appears when an extension blocks requests or rewrites the data YouTube sends. Shoo does neither: it hides cards on the page and adds its own button.</p>
+<p>Channel blockers break when YouTube changes its pages, and their reviews say "still shows up". Shoo watches for two signs where it hides videos and comments. One: video cards or comments stop showing who posted them. Two: a channel from your list stays on screen for several seconds. When it sees either, Shoo's icon shows "!" and its menu says where.</p>
+<p>YouTube's ad-blocker warning usually appears when an extension blocks network requests or rewrites the data YouTube sends. Shoo does neither: it hides cards and comments on the page, adds its own ⊘ button, and presses YouTube's own Next button in the Shorts feed.</p>
 
 <h2>What Shoo doesn't do yet</h2>
 <ul>
-<li>Home and Subscriptions use the same video cards. I checked Subscriptions by hand while signed in, on November 17 and 24, 2026. One click on ⊘ in three opened the video. Version 0.1.1, now in the Chrome Web Store, puts ⊘ on Home and Subscriptions under the channel avatar or after the channel name, off the thumbnail. On December 7, 2026, I checked this version on Subscriptions the same way. Of the first 40 videos, 7 had no ⊘: collab videos and an upcoming premiere. Both clicks on ⊘ hid the channel without opening the video, one of them during YouTube's hover preview. Home hasn't been checked while signed in. So Shoo promises only search results and the videos next to the player.</li>
+<li>Home and Subscriptions use the same video cards. In 0.2.0, ⊘ sits under the channel avatar, after the channel name, or under the text (including collabs and premieres), off the thumbnail. Home hasn't been hand-tested while signed in yet, so Shoo promises search results, videos next to the player, comments under videos and the Shorts feed.</li>
 <li>Playlists and mixes you open stay as they are, on the playlist page and next to the player. Videos Shoo hides elsewhere can still show up and play there.</li>
-<li>It doesn't touch the Shorts player or comments. In the row of Shorts in search, cards don't say who posted them, so only your words work there.</li>
+<li>Comments are hidden under videos only (not under Shorts, in posts or in live chat), and only for listed channels whose @handle Shoo knows. Words don't hide comments or skip Shorts.</li>
+<li>In the row of Shorts in search, cards don't say who posted them, so only your words work there.</li>
 <li>A creator's own channel page still shows their videos: you went there on purpose.</li>
 <li>Next to the player YouTube shows only names. There Shoo may also hide another channel with the same name, and it misses a renamed channel until it sees one of its videos in search.</li>
 <li>It doesn't detect AI videos. YouTube marks them only on the video page, so Shoo has nothing to go on in search. If AI slop is why you're here, hide each slop channel you run into with one click.</li>
@@ -77,13 +98,18 @@
 </ul>
 
 <h2>Privacy</h2>
-<p>Your list stays in your browser. Shoo makes no network requests, and there's no AI in it. "Report a problem" in the menu opens a Google Form you fill in yourself. Its link already carries the Shoo version, your browser with its version and language, the page type and where Shoo found a problem. Opening the form sends those to Google. Your list and the addresses of pages you opened are not in the link.</p>
-<p>Permissions: storage, to keep your list, and access to www.youtube.com, to hide videos there. The same access lets the welcome page reload YouTube tabs you already had open, when you press its button.</p>
+<p>Your list stays in Chrome on your device. Shoo makes no network requests, and there's no AI in it. "Report a problem" in the menu opens a Google Form you fill in yourself. Its link carries Shoo's version, your browser with its version and language, the page type and where Shoo found a problem — never your list or page URLs. When you uninstall Shoo, Chrome opens a static feedback page on GitHub Pages with no tracking and nothing about you in its address.</p>
+<p>Permissions: storage, to keep your list, and access to www.youtube.com, to hide videos and comments, press Next in the Shorts feed, and reload open YouTube tabs when you press the welcome button.</p>
 <p><a href="https://github.com/SomeStay07/shoo-for-youtube/blob/main/PRIVACY.md">Privacy policy</a></p>
 
       </section>
+      <section>
+        <h2>Questions</h2>
+        <h3>Why switch to Shoo if BlockTube triggers YouTube&#x27;s ad-blocker warning?</h3><p>YouTube&#x27;s ad-blocker warning usually fires when an extension blocks network requests or rewrites YouTube&#x27;s data responses. Shoo makes no network requests and never rewrites YouTube data: it hides cards and comments in the page and imports your blocktube_backup.json directly.</p><h3>Can Shoo import a Channel Blocker .save file or a BlockTube backup?</h3><p>Yes. Drop either blocktube_backup.json (BlockTube) or a .save file (Channel Blocker) into the import box on Shoo&#x27;s welcome page or list page. Shoo imports channels, title keywords, simple BlockTube patterns (converted to quotes or *) and Channel Blocker exclusions.</p><h3>How do I stop my title keywords from hiding a channel I subscribe to?</h3><p>Add that channel to &quot;Words don&#x27;t hide these channels&quot; on Shoo&#x27;s list page, or open &quot;Show hidden on this page&quot; in the menu and click &quot;Don&#x27;t hide … by words&quot; on a dimmed video.</p><h3>Does Shoo hide comments and Shorts from blocked channels?</h3><p>Yes. Under videos, Shoo hides comments from listed channels whose @handle it knows and adds a ⊘ button to every comment. In the Shorts feed, Shoo skips Shorts from those channels by pressing YouTube&#x27;s own Next button, while leaving direct Short links alone.</p><h3>Does Shoo automatically detect and hide AI slop videos?</h3><p>No. YouTube labels AI videos only on the video page, not in search results or feeds. Shoo hides only the channels and title words you add, and lets you hide any slop channel in one click with ⊘.</p><h3>What is the difference between Shoo for YouTube and Errand for YouTube?</h3><p>Shoo hides only the specific channels, title words, comments and Shorts you put on your list, leaving the rest of YouTube as it is. Errand for YouTube is a separate extension that hides entire sections of YouTube (the home feed, all Shorts, recommendations and comments).</p>
+        <p class="small">Free and open source, no account needed. Errand makes no network requests.</p>
+      </section>
     </article>
   </main>
-  <footer>Shoo is free and open source under GPL-3.0. Code on GitHub: <a href="https://github.com/SomeStay07/shoo-for-youtube">github.com/SomeStay07/shoo-for-youtube</a><br>I also make <a href="../">Errand for YouTube</a>, which hides Shorts, the home feed and recommendations.</footer>
+  <footer>Shoo is free and open source under GPL-3.0. Code on GitHub: <a href="https://github.com/SomeStay07/shoo-for-youtube">github.com/SomeStay07/shoo-for-youtube</a><br>Want entire sections (the home feed, all Shorts, recommendations) hidden instead of chosen channels? That's <a href="../">Errand for YouTube</a>, a separate extension I also make.</footer>
 </body>
 </html>

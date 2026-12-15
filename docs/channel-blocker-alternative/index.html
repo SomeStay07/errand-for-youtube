@@ -50,10 +50,10 @@
 <tr><td>Firefox Add-ons</td><td>7,428 daily users, 3.78 from 197 ratings, version 2.2.4 from August 6, 2022 (as of December 7, 2026)</td><td>Not there</td></tr>
 <tr><td>Where it hides videos</td><td>Home, search and video pages</td><td>Search results and next to the player</td></tr>
 <tr><td>How it saves a channel</td><td>By name</td><td>By @handle or ID when the video links to the channel; next to the player, by name</td></tr>
-<tr><td>Title words</td><td>Regular expressions</td><td>Plain words only</td></tr>
+<tr><td>Title words</td><td>Regular expressions</td><td>Words, quotes (<code>"word"</code>), edge <code>*</code></td></tr>
 <tr><td>Channel name patterns</td><td>Regular expressions</td><td>No</td></tr>
-<tr><td>Comments</td><td>Hides them by author or by text</td><td>No</td></tr>
-<tr><td>Channels that are never hidden</td><td>Yes</td><td>No</td></tr>
+<tr><td>Comments</td><td>Hides them by author or by text</td><td>By channel (@handle) + ⊘ on comments</td></tr>
+<tr><td>Channels that words don't hide</td><td>Yes (Excluded Channels)</td><td>Yes ("Words don't hide these channels", imported from <code>.save</code>)</td></tr>
 <tr><td>Store page languages</td><td>English</td><td>English, Russian, Spanish, Spanish (Latin America), Portuguese (Brazil), German</td></tr>
 </tbody>
 </table>
@@ -68,7 +68,7 @@
 <li>Shoo shows how many channels and words it added, and how many entries it skipped and why. "Undo import" takes back only that import.</li>
 </ol>
 <p>If Channel Blocker is already gone, paste channel names, links or @handles into the same box, one per line. Later you can import again from Shoo's list page with "Import a file". Imports always add to your list.</p>
-<p>What moves over: the channels from Blocked Channels, and the Blocked Titles entries that are plain words. What stays behind: Blocked Titles entries with regex symbols such as ^, * or |, and the Blocked Names, Blocked Comments and Excluded Channels sections. Shoo shows how many regex patterns and how many other entries it skipped. Channel Blocker's look settings, such as button color and size, stay behind too, and Shoo doesn't mention them.</p>
+<p>What moves over: the channels from Blocked Channels, Excluded Channels (into "Words don't hide these channels"), and the Blocked Titles entries that are plain words. What stays behind: Blocked Titles entries with complex regex symbols, and the Blocked Names and Blocked Comments sections. Shoo shows how many regex patterns and how many other entries it skipped. Channel Blocker's look settings, such as button color and size, stay behind too, and Shoo doesn't mention them.</p>
 <p>Channel Blocker reads every Blocked Titles entry as a regular expression and looks for it anywhere in a title, so "reaction" also hides "overreaction". In Shoo a word matches from the start of a word: "reaction" hides "reactions" but not "overreaction". Words of 3 letters or fewer match whole words only. Shoo ignores capital letters.</p>
 <p>Channel Blocker saves channels by name, so they arrive in Shoo as names, and Shoo matches them by name everywhere. If one of them changes its name, its videos come back, and another channel with the same name is hidden too. Channels you hide with ⊘ in search are saved with their @handle or ID.</p>
 <img class="shot" src="../assets/shoo/screenshot-3.png" alt="Shoo&#x27;s welcome page with the import box and the result of an import" width="1280" height="800" loading="lazy">
@@ -81,12 +81,11 @@
 
 <h2>What Shoo doesn't do</h2>
 <ul>
-<li>No regex, no wildcards. Only plain words and phrases.</li>
-<li>It doesn't hide comments.</li>
-<li>There's no list of channels that are never hidden.</li>
-<li>Home and Subscriptions aren't promised yet. Shoo promises search results and the videos next to the player.</li>
+<li>No full regex (only words, quotes for whole words, and <code>*</code> at the start or end).</li>
+<li>No comment word filters (comments are hidden by channel @handle only).</li>
+<li>Home and Subscriptions aren't promised yet. Shoo promises search results, videos next to the player, comments under videos and the Shorts feed.</li>
 <li>No Firefox version.</li>
-<li>It doesn't touch the Shorts player.</li>
+<li>Words don't skip Shorts; Shorts skip and comment hiding need a channel's @handle (open a name-only channel's page and click "This is the channel").</li>
 <li>Playlists and mixes you open are left alone.</li>
 </ul>
 

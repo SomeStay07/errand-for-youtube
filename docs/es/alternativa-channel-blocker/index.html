@@ -68,7 +68,7 @@
 <li>Shoo muestra cuántos canales y palabras agregó, y cuántas entradas omitió y por qué. "Deshacer la importación" quita solo lo que trajo esa importación.</li>
 </ol>
 <p>Si ya quitaste Channel Blocker, pega en el mismo cuadro nombres de canales, enlaces o @handles, uno por línea. Más adelante puedes volver a importar desde la página de la lista de Shoo con "Importar archivo". Lo que importas siempre se suma a tu lista.</p>
-<p>Lo que se importa: los canales de Blocked Channels y las entradas de Blocked Titles que son palabras simples. Lo que no se importa: las entradas de Blocked Titles con símbolos de expresiones regulares como ^, * o |, y las secciones Blocked Names, Blocked Comments y Excluded Channels. Shoo muestra cuántas expresiones regulares y cuántas otras entradas omitió. Los ajustes de apariencia de Channel Blocker, como el color y el tamaño del botón, tampoco se importan, y Shoo no los menciona.</p>
+<p>Lo que se importa: los canales de Blocked Channels, las excepciones de Excluded Channels (a "Las palabras no ocultan estos canales") y las entradas de Blocked Titles que son palabras simples. Lo que no se importa: expresiones regulares complejas y las secciones Blocked Names y Blocked Comments. Shoo muestra cuántas expresiones regulares y cuántas otras entradas omitió. Los ajustes de apariencia de Channel Blocker, como el color y el tamaño del botón, tampoco se importan, y Shoo no los menciona.</p>
 <p>Channel Blocker lee cada entrada de Blocked Titles como una expresión regular y la busca en cualquier parte del título, así que "reaction" también oculta "overreaction". En Shoo una palabra se busca desde el comienzo de una palabra: "reaction" oculta "reactions", pero no "overreaction". Las palabras de 3 letras o menos solo cuentan completas. A Shoo le dan igual las mayúsculas.</p>
 <p>Channel Blocker guarda los canales por su nombre, así que llegan a Shoo como nombres, y Shoo los compara por nombre en todas partes. Si uno de esos canales cambia de nombre, sus videos vuelven, y otro canal con el mismo nombre también se oculta. Los canales que ocultes con ⊘ en la búsqueda quedan guardados con su @handle o ID.</p>
 <img class="shot" src="../../assets/shoo/es/screenshot-3.png" alt="Página de bienvenida de Shoo con el cuadro de importación y el resultado de una importación" width="1280" height="800" loading="lazy">
@@ -81,12 +81,12 @@
 
 <h2>Lo que Shoo no hace</h2>
 <ul>
-<li>No usa expresiones regulares ni comodines, solo palabras y frases simples.</li>
+<li>Sin expresiones regulares completas (solo palabras, comillas para palabras exactas y <code>*</code> al principio o al final).</li>
 <li>No oculta comentarios.</li>
 <li>No tiene una lista de canales que nunca se ocultan.</li>
 <li>Todavía no promete Inicio ni Suscripciones. Promete los resultados de búsqueda y los videos junto al reproductor.</li>
 <li>No hay versión para Firefox.</li>
-<li>No toca el reproductor de Shorts.</li>
+<li>Las palabras no saltan Shorts; en el feed de Shorts Shoo salta los de canales bloqueados cuyo @identificador conoce.</li>
 <li>Las playlists y los mixes que abres quedan como están.</li>
 </ul>
 
