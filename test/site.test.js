@@ -101,10 +101,14 @@ test("install buttons: Errand's go to Errand's store page, Shoo's to Shoo's", ()
     for (const m of html.matchAll(/<a class="(button primary[^"]*)" href="([^"]+)"/g)) {
       if (m[2].includes("docs.google.com/forms")) continue;
       const isShoo = m[1].split(" ").includes("shoo");
-      assert.equal(m[2], isShoo ? SHOO_STORE : ERRAND_STORE, `${rel}: ${m[1]} → ${m[2]}`);
+      const destination = isShoo ? SHOO_STORE : ERRAND_STORE;
+      const campaign = rel === "alternatives/index.html" ? "?utm_source=errand_site&amp;utm_medium=referral&amp;utm_campaign=alternatives" : "";
+      assert.equal(m[2], destination + campaign, `${rel}: ${m[1]} → ${m[2]}`);
       isShoo ? shoo++ : errand++;
     }
   }
+  const comparison = pages.find(page => page.rel === "alternatives/index.html");
+  assert.match(comparison.html, /utm_campaign=alternatives">Add Errand to Chrome/);
   assert.ok(errand >= 8, `${errand} Errand buttons`);
   assert.equal(shoo, SHOO_PAGES.length, `${shoo} Shoo buttons`);
 });
