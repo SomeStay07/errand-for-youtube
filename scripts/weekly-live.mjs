@@ -107,9 +107,11 @@ async function preflight() {
 }
 
 async function preflightChrome() {
-  const { launch, consent } = await import("../tests/e2e/harness.mjs");
-  const ctx = await launch({ name: "weekly-preflight", extension: false, ext: WORK });
+  const { launch, consent, OUT } = await import("../tests/e2e/harness.mjs");
+  const name = "weekly-preflight";
+  let ctx;
   try {
+    ctx = await launch({ name, extension: false, ext: WORK });
     const page = ctx.context.pages()[0] || (await ctx.context.newPage());
     await page.goto("https://www.youtube.com/results?search_query=swiftui+tutorial", { waitUntil: "domcontentloaded", timeout: 45000 });
     await consent(page);
@@ -123,7 +125,8 @@ async function preflightChrome() {
   } catch (e) {
     return { ok: false, why: `YouTube did not load: ${String(e.message || e).slice(0, 160)}` };
   } finally {
-    await ctx.context.close().catch(() => {});
+    await ctx?.context.close().catch(() => {});
+    rmSync(join(OUT, "profile-" + name), { recursive: true, force: true, maxRetries: 3 });
   }
 }
 
