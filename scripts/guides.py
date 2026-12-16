@@ -85,24 +85,24 @@ def shot(loc, n, alt, lazy=True):
 def shoo_app(loc):
     ru = loc == "ru"
     ld = {
-        "@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Shoo for YouTube", "applicationCategory": "BrowserApplication", "operatingSystem": "Chrome on desktop", "softwareVersion": "0.2.0", "inLanguage": loc,
-        "description": "Блокирует выбранные каналы YouTube и слова в названиях в поиске и рядом с плеером, скрывает комментарии этих каналов, пропускает их Shorts и переносит списки из BlockTube и Channel Blocker." if ru else "Blocks chosen YouTube channels and title keywords in search and next to the player, hides their comments, skips their Shorts in the Shorts feed, and imports lists from BlockTube and Channel Blocker.",
+        "@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Shoo for YouTube", "applicationCategory": "BrowserApplication", "operatingSystem": "Chrome on desktop", "softwareVersion": "0.3.0", "inLanguage": loc,
+        "description": "Блокирует выбранные каналы YouTube, карточки плейлистов и миксов, слова в названиях (в том числе временные на 7 или 30 дней от спойлеров) и комментарии, пропускает Shorts с кнопкой ⊘ прямо на ролике и переносит списки из BlockTube и Channel Blocker." if ru else "Blocks chosen YouTube channels, playlist and mix cards, title keywords (including 7- or 30-day spoiler timers), and comments, skips Shorts with an on-Short ⊘ button, and imports lists from BlockTube and Channel Blocker.",
         "featureList": [
-            "Скрытие каналов YouTube в один клик кнопкой ⊘",
-            "Фильтр видео по словам в названиях, кавычки для целого слова и * по краям",
+            "Скрытие каналов YouTube в один клик кнопкой ⊘ (на видео, комментариях и Shorts)",
+            "Фильтр видео, плейлистов, миксов и опционально комментариев по словам, с кавычками, *, проверкой названия и таймером на 7 или 30 дней от спойлеров",
             "Исключения «Слова не скрывают эти каналы»",
             "Скрытие комментариев под видео и кнопка ⊘ на комментариях",
-            "Пропуск Shorts от скрытых каналов в ленте Shorts кнопкой «Далее»",
-            "Импорт blocktube_backup.json (BlockTube) и .save (Channel Blocker)",
-            "Без сетевых запросов, без подмены ответов YouTube, открытый код GPL-3.0",
+            "Пропуск Shorts от скрытых каналов кнопкой «Далее», кнопка ⊘ прямо на Short и список пропущенных за сессию в меню",
+            "Импорт blocktube_backup.json (BlockTube) и .save (Channel Blocker), быстрая привязка @псевдонима",
+            "Без сетевых запросов, без подмены ответов YouTube, публичный журнал поломок, открытый код GPL-3.0",
         ] if ru else [
-            "One-click YouTube channel blocking with the ⊘ button",
-            "Title keyword filtering with whole-word quotes, edge *, and title tester",
+            "One-click YouTube channel blocking with the ⊘ button (on videos, comments, and Shorts)",
+            "Title keyword filtering for videos, playlists, mixes, and optionally comments, with quotes, edge *, title tester, and 7- or 30-day spoiler expiry",
             "Channel exceptions (Words don't hide these channels)",
-            "Hides comments under videos by listed channels and adds ⊘ on comments",
-            "Skips Shorts from listed channels in the Shorts feed via YouTube's Next button",
-            "Direct import of BlockTube blocktube_backup.json and Channel Blocker .save files",
-            "Zero network requests, never rewrites YouTube responses, open source GPL-3.0",
+            "Hides comments under videos by listed channels and optionally by words, plus ⊘ on comments",
+            "Skips Shorts from listed channels via YouTube's Next button, ⊘ right on Shorts, and a session skipped list in the popup",
+            "Direct import of BlockTube blocktube_backup.json and Channel Blocker .save files, with fast @handle linking",
+            "Zero network requests, never rewrites YouTube responses, public breakage log, open source GPL-3.0",
         ],
         "url": f"{SITE}/{'ru/' if ru else ''}shoo/", "image": PRODUCTS["shoo"]["og"][loc], "installUrl": SHOO_STORE, "isAccessibleForFree": True,
         "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "license": "https://www.gnu.org/licenses/gpl-3.0.html", "author": AUTHOR, "sameAs": [SHOO_GH, SHOO_STORE],
@@ -278,25 +278,25 @@ PAGES = [
         "slug": "alternatives", "loc": "en", "depth": 1,
         "title": "Unhook alternatives: YouTube distraction blockers compared",
         "h1": "Unhook, UnTrap, Remove YouTube Suggestions and others compared",
-        "desc": "Free and paid extensions that hide YouTube Shorts and recommendations, compared by price, source code, browsers and last update, as of November 2026.",
-        "modified": SHOO_PUBLISHED,
+        "desc": "Free and paid extensions that hide YouTube Shorts and recommendations, compared by price, source code, browsers and last update, including Unhook, UnTrap and Errand.",
+        "modified": "2026-12-16",
         "body": f"""
 <p class="lead">Most of these hide Shorts and recommendations. They differ in price, whether you can read the code, which browsers they run in, and the one thing each does best. If another one fits you better, use it.</p>
 <div class="table">
 <table>
 <thead><tr><th>Extension</th><th>Price</th><th>Source code</th><th>Browsers</th><th>Last update</th><th>Best at</th></tr></thead>
 <tbody>
-<tr><td><a href="../">Errand</a></td><td>Free</td><td>Open, GPL-3.0</td><td>Chrome</td><td>November 2026, in the Chrome Web Store</td><td>Ending the visit: it asks what you came for and offers to close the tab. Shows "!" if Shorts slip through or it can't find a part it checks after a YouTube change</td></tr>
+<tr><td><a href="../">Errand</a></td><td>Free</td><td>Open, GPL-3.0</td><td>Chrome</td><td>December 8, 2026 (0.5.0)</td><td>Ending the visit: it asks what you came for and offers to close the tab. Shows "!" if Shorts slip through or it can't find a part it checks after a YouTube change</td></tr>
 <tr><td>Unhook</td><td>Free</td><td>Closed</td><td>Chrome, Firefox, Edge</td><td>March 2026 (Chrome), April 2026 (Firefox)</td><td>Simple on/off switches for many page parts</td></tr>
 <tr><td>UnTrap</td><td>Free core features, paid upgrade</td><td>Closed</td><td>Chrome, Firefox, Edge, Safari (also iPhone and iPad)</td><td>October 2026</td><td>A very long list of settings, content filters, AI video summaries</td></tr>
 <tr><td>Remove YouTube Suggestions</td><td>Free core features, premium for a few dollars a month</td><td>Open, MPL-2.0</td><td>Chrome, Firefox</td><td>October 2026</td><td>Many options, including a schedule and a 10-second timer before settings change</td></tr>
 <tr><td>BlockTube</td><td>Free</td><td>Open, GPL-3.0</td><td>Chrome, Firefox</td><td>February 2026</td><td>Blocking specific channels and keywords. <a href="../blocktube-alternative/">Moving a BlockTube list to Shoo</a></td></tr>
-<tr><td><a href="../shoo/">Shoo</a>, same maker as Errand</td><td>Free</td><td>Open, GPL-3.0</td><td>Chrome</td><td>{SHOO_LIVE_EN}, in the Chrome Web Store</td><td>Hiding channels and title words you pick, with a button on videos in search and next to the player. Imports BlockTube lists</td></tr>
+<tr><td><a href="../shoo/">Shoo</a>, same maker as Errand</td><td>Free</td><td>Open, GPL-3.0</td><td>Chrome</td><td>December 16, 2026 (0.3.0)</td><td>Hiding channels, playlist/mix cards, comments, Shorts (⊘ right on Shorts), and title words with 7/30-day spoiler timers. Imports BlockTube &amp; Channel Blocker lists</td></tr>
 <tr><td>Control Panel for YouTube</td><td>Free in Chrome, Firefox and Edge</td><td>Published on GitHub</td><td>Chrome, Firefox, Edge, Safari</td><td>October 2026</td><td>Fine-grained layout tweaks</td></tr>
 </tbody>
 </table>
 </div>
-<p class="small">As of November 3, 2026, from each extension's own site and store pages: <a href="https://unhook.app/">unhook.app</a>, <a href="https://untrap.app/">untrap.app</a>, <a href="https://lawrencehook.com/rys/premium/">Remove YouTube Suggestions premium</a>, <a href="https://github.com/amitbl/blocktube">BlockTube on GitHub</a>, <a href="https://soitis.dev/control-panel-for-youtube">soitis.dev</a>, and their Chrome Web Store and Firefox Add-ons pages. Shoo: as of {SHOO_LIVE_EN}. Prices and features change; <a href="https://github.com/SomeStay07/errand-for-youtube/issues">tell me</a> if something here is out of date.</p>
+<p class="small">As of November 3, 2026, from each extension's own site and store pages: <a href="https://unhook.app/">unhook.app</a>, <a href="https://untrap.app/">untrap.app</a>, <a href="https://lawrencehook.com/rys/premium/">Remove YouTube Suggestions premium</a>, <a href="https://github.com/amitbl/blocktube">BlockTube on GitHub</a>, <a href="https://soitis.dev/control-panel-for-youtube">soitis.dev</a>, and their Chrome Web Store and Firefox Add-ons pages. I checked the Errand and Shoo versions in the Chrome Web Store on December 16, 2026. Prices and features change; <a href="https://github.com/SomeStay07/errand-for-youtube/issues">tell me</a> if something here is out of date.</p>
 
 <h2>When to pick something else</h2>
 <ul>
@@ -307,6 +307,8 @@ PAGES = [
 
 <h2>Coming from Unhook</h2>
 <p>Most of Unhook's main switches have a match in Errand: the home feed, recommendations, Shorts, comments, the end screen and end cards, Mixes, live chat, the bell and autoplay. Errand starts from three presets instead of a list of switches. The default one hides the home feed, recommendations, comments and the end screen, stops autoplay, and keeps search and your subscriptions. "Subscriptions first" does the same but opens your subscriptions in place of home. "Just hide Shorts" leaves all of that as YouTube has it. The menu lets you change single parts later. Unhook can also hide things Errand doesn't touch, such as the video description or the top header. Settings don't carry over, so turn Unhook off while you try Errand.</p>
+
+<p class="cta"><a class="button primary" href="{STORE['chrome']}?utm_source=errand_site&amp;utm_medium=referral&amp;utm_campaign=alternatives">Add Errand to Chrome</a></p>
 
 <h2>Why Errand exists</h2>
 <p>Of about 4,000 Firefox Add-ons reviews of extensions like these, 545 gave one or two stars, and 55% of those said the extension stopped working after a YouTube change. If Errand notices that, its icon shows "!" and the menu says what stopped working. It checks home, search, subscriptions, channel and video pages for Shorts that slipped through. On home, search and video pages it also looks for six parts it hides or changes: the home feed, search results, recommendations, comments, the autoplay button and the end screen. It skips any of these you've left as YouTube shows them. Each breakage I learn about goes on the <a href="../breakage/">Known breakages and fixes</a> page with the dates it was found, fixed and live in the Chrome Web Store. Errand doesn't block requests or touch ads, so it's unlikely to set off YouTube's ad-blocker warning.</p>
@@ -460,18 +462,19 @@ PAGES = [
 <p class="small">Free and open source (GPL-3.0), no account needed. Shoo makes no network requests and never rewrites YouTube's data.</p>
 {shot("en", 1, "YouTube search results with Shoo's ⊘ button next to a channel name", lazy=False)}
 
-<h2>Block a channel where you see it — videos, comments and Shorts</h2>
+<h2>Block a channel from a video, comment or Short</h2>
 <p>In search results and next to the player, ⊘ appears when you hover a video. Press it and that video's slot says "Shoo hid videos from" and the channel's name, with Undo in case you picked the wrong one. The channel's other videos disappear with no gap and no "blocked" sign. On a video page, "Hide this channel's videos" sits next to the channel name under the video while the video keeps playing.</p>
-<p>Under videos, Shoo hides comments from channels on your list whose @handle it knows (a top-level comment hides the whole thread; a reply hides only that reply) and puts a ⊘ button on every comment on hover.</p>
-<p>In the Shorts feed, Shoo skips Shorts from listed channels whose @handle it knows by pressing YouTube's own Next button. A Short you opened yourself from a link or thumbnail is never skipped, and after 3 skips in a row Shoo pauses and lets you continue. You may see and hear a Short for a moment before it skips.</p>
+<p>Under videos, Shoo hides comments from channels on your list whose @handle it knows (a top-level comment hides the whole thread; a reply hides only that reply) and puts a ⊘ button on every comment on hover. In the Words section you can also opt in to hide comments that contain words from your list.</p>
+<p>In the Shorts feed, Shoo skips Shorts from listed channels whose @handle it knows by pressing YouTube's own Next button. You can also click ⊘ right next to the @handle on a Short to block the channel and skip it with Undo, and open Shoo's popup on Shorts to bring back any channel skipped in that session. A Short you opened yourself from a link or thumbnail is never skipped, and after 3 skips in a row Shoo stops skipping until you pass an unlisted channel or open Shorts again. You may see and hear a Short for a moment before it skips.</p>
 <p>A collab video is hidden if any of the names it shows is on your list. Its ⊘ button asks which one you want to hide.</p>
 <p><a href="../block-youtube-channel-from-search/">How to block a YouTube channel from search results on desktop</a></p>
 {shot("en", 2, "Search results after Shoo hid a channel, with Undo in its place")}
 
-<h2>Hide videos by words in the title, with exceptions</h2>
-<p>Add a word or a short phrase to your list, and videos with it in the title are hidden, whoever posted them. Shoo checks video titles only, not channel names or descriptions, and words don't apply to comments or the Shorts feed. Case doesn't matter. A word also hides longer words with the same start ("alpha" hides "alphas"), while words of 3 letters or fewer match whole words only ("AI" hides "AI tools", not "air").</p>
+<h2>Hide videos by words in the title, spoiler timers and exceptions</h2>
+<p>Add a word or a short phrase to your list, and videos, playlist cards and mix cards with it in the title are hidden, whoever posted them (plus comments under videos if you turn on the checkbox in the Words section; not the Shorts feed). Case doesn't matter. A word also hides longer words with the same start ("alpha" hides "alphas"), while words of 3 letters or fewer match whole words only ("AI" hides "AI tools", not "air").</p>
+<p>Avoiding spoilers for a new show, game or match? Pick "For 7 days" or "For 30 days" next to any word on the list page. Once the date passes, Shoo removes it automatically and shows a quiet notice with Undo when you next open your list.</p>
 <p>Open "Whole words, * and a title check" on the list page for finer control: put quotes around a word to match it whole only (<code>"news"</code> won't hide "newsletter"), put <code>*</code> at the start or end (<code>*ball</code> hides "football"), or paste any title into "Check a title" to see which rule catches it.</p>
-<p>To keep chosen channels visible even when a keyword matches — for example channels you subscribe to — add them to "Words don't hide these channels", or click "Don't hide … by words" on a dimmed card.</p>
+<p>To keep chosen channels visible even when a keyword matches, such as channels you subscribe to, add them to "Words don't hide these channels", or click "Don't hide … by words" on a dimmed card.</p>
 <p><a href="../block-youtube-videos-by-keyword/">How to block YouTube videos with certain words in the title</a></p>
 {shot("en", 5, "Shoo's list page with hidden channels, title words and exceptions")}
 
@@ -484,23 +487,23 @@ PAGES = [
 <h2>Side by side: Shoo vs BlockTube vs Channel Blocker</h2>
 <div class="table">
 <table>
-<thead><tr><th>Feature</th><th>Shoo for YouTube (0.2.0)</th><th>BlockTube</th><th>Channel Blocker</th></tr></thead>
+<thead><tr><th>Feature</th><th>Shoo for YouTube (0.3.0)</th><th>BlockTube</th><th>Channel Blocker</th></tr></thead>
 <tbody>
 <tr><td>Price &amp; license</td><td>Free, open source (GPL-3.0)</td><td>Free, open source (GPL-3.0)</td><td>Free, open source (BSD-3-Clause)</td></tr>
-<tr><td>One-click hide button</td><td>⊘ on videos &amp; comments</td><td>Menu item on videos</td><td>Button on videos &amp; comments</td></tr>
-<tr><td>Title keywords</td><td>Words, quotes (<code>"word"</code>), edge <code>*</code>, title check</td><td>Words &amp; full regex</td><td>Regex</td></tr>
+<tr><td>One-click hide button</td><td>⊘ on videos, comments &amp; Shorts</td><td>Menu item on videos</td><td>Button on videos &amp; comments</td></tr>
+<tr><td>Title keywords &amp; spoiler timers</td><td>Words, quotes (<code>"word"</code>), edge <code>*</code>, title check, 7/30-day auto-expiry</td><td>Words &amp; full regex</td><td>Regex</td></tr>
 <tr><td>Channel exceptions for words</td><td>Yes ("Words don't hide these channels")</td><td>No</td><td>Yes (Excluded Channels)</td></tr>
-<tr><td>Comments under videos</td><td>By channel (@handle) + ⊘ on comments</td><td>By author &amp; text</td><td>By author &amp; text</td></tr>
-<tr><td>Shorts feed</td><td>Skips listed channels via Next button</td><td>Hides in data feed</td><td>Hides cards</td></tr>
-<tr><td>Import <code>blocktube_backup.json</code> &amp; <code>.save</code></td><td>Both built in</td><td>BlockTube JSON only</td><td>Channel Blocker <code>.save</code> only</td></tr>
+<tr><td>Comments under videos</td><td>By channel (@handle), optional words + ⊘ on comments</td><td>By author &amp; text</td><td>By author &amp; text</td></tr>
+<tr><td>Shorts feed</td><td>Skips listed channels via Next button, ⊘ on Shorts &amp; skipped list</td><td>Hides in data feed</td><td>Hides cards</td></tr>
+<tr><td>Import <code>blocktube_backup.json</code> &amp; <code>.save</code></td><td>Both built in + fast @handle linking</td><td>BlockTube JSON only</td><td>Channel Blocker <code>.save</code> only</td></tr>
 <tr><td>Network requests / data rewrite</td><td>None (DOM-only)</td><td>Rewrites YouTube data</td><td>DOM + observer</td></tr>
-<tr><td>Breakage self-check ("!")</td><td>Yes (cards &amp; comments)</td><td>No</td><td>No</td></tr>
+<tr><td>Breakage self-check ("!")</td><td>Yes (cards, comments &amp; public breakage log)</td><td>No</td><td>No</td></tr>
 </tbody>
 </table>
 </div>
 
 <h2>See what's hidden, and undo it</h2>
-<p>Shoo's menu shows how many channels and words are on your list. "Show hidden on this page" brings hidden videos and comments back, dimmed. Each shows why it was hidden (a channel or a word) and a button to take it off your list — or exempt that channel from words. On the next page they're hidden again. If Shoo hid every result of a search, it says so in their place and offers "Show them".</p>
+<p>Shoo's menu shows how many channels and words are on your list. "Show hidden on this page" brings hidden videos and comments back, dimmed. Each shows why it was hidden (a channel or a word) and a button to take it off your list or exempt that channel from words. On the next page they're hidden again. If Shoo hid every result of a search, it says so in their place and offers "Show them".</p>
 <p>The list page has a search field, Undo on every row, and words you can edit in place. Export gives you one file you can import again.</p>
 {shot("en", 4, "Shoo's menu with Show hidden on this page and dimmed videos with their reasons")}
 
@@ -510,9 +513,9 @@ PAGES = [
 
 <h2>What Shoo doesn't do yet</h2>
 <ul>
-<li>Home and Subscriptions use the same video cards. In 0.2.0, ⊘ sits under the channel avatar, after the channel name, or under the text (including collabs and premieres), off the thumbnail. Home hasn't been hand-tested while signed in yet, so Shoo promises search results, videos next to the player, comments under videos and the Shorts feed.</li>
-<li>Playlists and mixes you open stay as they are, on the playlist page and next to the player. Videos Shoo hides elsewhere can still show up and play there.</li>
-<li>Comments are hidden under videos only (not under Shorts, in posts or in live chat), and only for listed channels whose @handle Shoo knows. Words don't hide comments or skip Shorts.</li>
+<li>Home and Subscriptions use the same video cards. ⊘ sits under the channel avatar, after the channel name, or under the text (including collabs and premieres), off the thumbnail. Home hasn't been hand-tested while signed in yet, so Shoo promises search results, videos next to the player, comments under videos and the Shorts feed.</li>
+<li>Playlists and mixes you open stay as they are, on the playlist page and next to the player. Playlist and mix cards in search and next to the player hide by channel and title keywords.</li>
+<li>Comments are hidden under videos only (not under Shorts, in posts or in live chat): by listed channel @handle, and optionally by your word list if you turn on the checkbox in Words. Words don't skip Shorts.</li>
 <li>In the row of Shorts in search, cards don't say who posted them, so only your words work there.</li>
 <li>A creator's own channel page still shows their videos: you went there on purpose.</li>
 <li>Next to the player YouTube shows only names. There Shoo may also hide another channel with the same name, and it misses a renamed channel until it sees one of its videos in search.</li>
@@ -523,7 +526,7 @@ PAGES = [
 </ul>
 
 <h2>Privacy</h2>
-<p>Your list stays in Chrome on your device. Shoo makes no network requests, and there's no AI in it. "Report a problem" in the menu opens a Google Form you fill in yourself. Its link carries Shoo's version, your browser with its version and language, the page type and where Shoo found a problem — never your list or page URLs. When you uninstall Shoo, Chrome opens a static feedback page on GitHub Pages with no tracking and nothing about you in its address.</p>
+<p>Your list stays in Chrome on your device. Shoo makes no network requests, and there's no AI in it. "Report a problem" in the menu opens a Google Form you fill in yourself. Its link carries Shoo's version, your browser with its version and language, the page type and where Shoo found a problem. It leaves out your list and page URLs. When you uninstall Shoo, Chrome opens a static feedback page on GitHub Pages with no tracking and nothing about you in its address.</p>
 <p>Permissions: storage, to keep your list, and access to www.youtube.com, to hide videos and comments, press Next in the Shorts feed, and reload open YouTube tabs when you press the welcome button.</p>
 <p><a href="{SHOO_GH}/blob/main/PRIVACY.md">Privacy policy</a></p>
 """,
@@ -544,46 +547,47 @@ PAGES = [
         "desc": "Бесплатное расширение для Chrome: блокируйте каналы YouTube, слова в названиях и комментарии, пропускайте их Shorts и переносите списки BlockTube и Channel Blocker.",
         "ld": shoo_app("ru"),
         "body": f"""
-<p class="lead">Shoo для YouTube — бесплатное расширение для Chrome с открытым кодом. Оно блокирует выбранные каналы YouTube и слова в названиях в поиске и рядом с плеером, скрывает комментарии этих каналов под видео и пропускает их Shorts в ленте Shorts. Вы просите YouTube не рекомендовать канал, но он снова выходит в поиске. С Shoo достаточно навести курсор на видео или комментарий и нажать ⊘ — ролики и комментарии автора сразу уйдут со страницы.</p>
+<p class="lead">У Shoo для YouTube открытый код. Расширение бесплатно и работает в Chrome. Оно блокирует выбранные каналы YouTube и слова в названиях в поиске и рядом с плеером, скрывает комментарии этих каналов под видео и пропускает их Shorts в ленте Shorts. Вы просите YouTube не рекомендовать канал, но он снова выходит в поиске. С Shoo достаточно навести курсор на видео или комментарий и нажать ⊘. Ролики и комментарии автора сразу уйдут со страницы.</p>
 <p class="cta"><a class="button primary shoo" href="{SHOO_STORE}">Установить в Chrome</a></p>
 <p class="small">Бесплатно, открытый код (GPL-3.0), аккаунт не нужен. Shoo не отправляет сетевых запросов и не переписывает данные YouTube.</p>
 {shot("ru", 1, "Поиск YouTube, рядом с именем канала кнопка Shoo ⊘", lazy=False)}
 
-<h2>Блокируйте канал там, где увидели — видео, комментарии и Shorts</h2>
+<h2>Как заблокировать канал в поиске, комментариях и Shorts</h2>
 <p>В поиске и рядом с плеером кнопка ⊘ появляется, когда вы наводите курсор на видео. После нажатия на месте этого видео появится строка "Shoo скрыл видео канала" и кнопка "Отменить", а остальные ролики канала исчезнут без пустого места и надписи "заблокировано". На странице видео кнопка "Скрыть видео этого канала" стоит рядом с именем автора, сам ролик продолжает играть.</p>
-<p>Под видео Shoo скрывает комментарии каналов из вашего списка, чей @псевдоним известен (верхний комментарий скрывает всю ветку, ответ — только ответ), и добавляет кнопку ⊘ на каждый комментарий при наведении.</p>
-<p>В ленте Shorts Shoo пропускает ролики скрытых каналов с известным @псевдонимом, нажимая штатную кнопку YouTube "Далее". Short, который вы открыли сами по ссылке или миниатюре, не пропускается никогда, а после трёх пропусков подряд Shoo делает паузу. Перед пропуском Short может на мгновение появиться со звуком.</p>
+<p>Под видео Shoo скрывает комментарии каналов из вашего списка, чей @псевдоним известен. Если автор из списка начал ветку, Shoo скрывает её целиком. Если он ответил, исчезает только его ответ. При наведении на комментарий появляется кнопка ⊘. В разделе "Слова" можно дополнительно включить скрытие комментариев с вашими словами.</p>
+<p>В ленте Shorts Shoo пропускает ролики скрытых каналов с известным @псевдонимом, нажимая штатную кнопку YouTube "Далее". Прямо на Short рядом с @псевдонимом есть кнопка ⊘. Один клик скрывает канал и перелистывает ролик с кнопкой "Отменить", а в меню Shoo на Shorts видны каналы, пропущенные за этот заход. Short, который вы открыли сами по ссылке или миниатюре, не пропускается никогда, а после трёх пропусков подряд Shoo останавливается до следующего ролика не из списка или нового входа в Shorts. Перед пропуском Short может на мгновение появиться со звуком.</p>
 <p>Совместное видео скрывается, если в списке есть хотя бы один из названных на нём авторов. Кнопка ⊘ спросит, кого из них скрыть.</p>
 <p><a href="../kak-ubrat-kanal-iz-poiska-youtube/">Как убрать канал YouTube из поиска на компьютере</a></p>
 {shot("ru", 2, "Поиск после того, как Shoo скрыл канал, на его месте кнопка Отменить")}
 
-<h2>Слова в названиях и исключения для любимых каналов</h2>
-<p>Добавьте слово или короткую фразу, и видео с ней в названии пропадут, кто бы их ни выложил. Shoo проверяет только названия видео, не имена авторов и не описания, и не применяет слова к комментариям и ленте Shorts. Регистр не важен. Слово ловит и более длинные слова с тем же началом ("нейросет" скроет "нейросеть" и "нейросети"), а слова из трёх букв и короче ищутся целиком ("кот" не скроет "котлеты").</p>
-<p>Откройте "Целые слова, * и проверка названия" на странице списка: кавычки ищут слово целиком (<code>"курс"</code> не скроет "экскурсия"), звёздочка <code>*</code> в начале или конце ищет часть слова (<code>*бол</code> скроет "футбол"), а поле "Проверить название" покажет, какое слово из списка скроет конкретный ролик.</p>
+<h2>Слова в названиях, таймер от спойлеров и исключения для любимых каналов</h2>
+<p>Добавьте слово или короткую фразу, и видео, карточки плейлистов и миксов с ней в названии пропадут, кто бы их ни выложил (и комментарии под видео, если поставить флажок в разделе "Слова"; на ленту Shorts слова не действуют). Регистр не важен. Слово ловит и более длинные слова с тем же началом ("нейросет" скроет "нейросеть" и "нейросети"), а слова из трёх букв и короче ищутся целиком ("кот" не скроет "котлеты").</p>
+<p>Вышел финал сериала, новая игра или матч, и не хочется словить спойлер? Выберите "На 7 дней" или "На 30 дней" рядом со словом на странице списка. Когда срок выйдет, Shoo сам уберёт его и покажет тихую строку с кнопкой "Отменить".</p>
+<p>Откройте "Целые слова, * и проверка названия" на странице списка: кавычки ищут слово целиком (<code>"курс"</code> не скроет "экскурсия"), звёздочка <code>*</code> в начале или конце ищет часть слова (<code>*обзор</code> скроет "видеообзор"), а поле "Проверить название" покажет, какое слово из списка скроет конкретный ролик.</p>
 <p>Чтобы слова не скрывали ролики любимых авторов, добавьте их в раздел "Слова не скрывают эти каналы" или нажмите "Не скрывать … из-за слов" на бледной карточке.</p>
 <p><a href="../kak-zablokirovat-video-po-slovam-youtube/">Как заблокировать видео на YouTube по словам в названии</a></p>
 {shot("ru", 5, "Список Shoo: скрытые каналы, слова и исключения")}
 
 <h2>Переезд с BlockTube или Channel Blocker</h2>
 <p>Страница приветствия Shoo начинается с поля для импорта: перетащите файл BlockTube (<code>blocktube_backup.json</code>) или Channel Blocker (<code>.save</code>), либо вставьте ссылки, @псевдонимы, ID или имена. Shoo перенесёт каналы, слова, простые шаблоны BlockTube (в кавычки или <code>*</code>) и исключения из Channel Blocker (в "Слова не скрывают эти каналы"), а пропущенное покажет в отчёте.</p>
-<p>Выгрузите список из старого расширения до удаления: вместе с расширением пропадает его список. Для канала, перенесённого только по имени, откройте его страницу на YouTube и нажмите "Это тот канал" — Shoo запомнит @псевдоним для комментариев и Shorts.</p>
+<p>Выгрузите список из старого расширения до удаления: вместе с расширением пропадает его список. Для канала, перенесённого только по имени, откройте его страницу на YouTube и нажмите "Это тот канал". Shoo запомнит @псевдоним для комментариев и Shorts.</p>
 <p><a href="../zamena-blocktube/">Что переносится из BlockTube, а что остаётся</a> · <a href="../zamena-channel-blocker/">Переезд с Channel Blocker</a></p>
 {shot("ru", 3, "Страница приветствия Shoo: поле импорта и итог переноса из BlockTube")}
 
 <h2>Сравнение: Shoo, BlockTube и Channel Blocker</h2>
 <div class="table">
 <table>
-<thead><tr><th>Возможность</th><th>Shoo для YouTube (0.2.0)</th><th>BlockTube</th><th>Channel Blocker</th></tr></thead>
+<thead><tr><th>Возможность</th><th>Shoo для YouTube (0.3.0)</th><th>BlockTube</th><th>Channel Blocker</th></tr></thead>
 <tbody>
 <tr><td>Цена и лицензия</td><td>Бесплатно, открытый код (GPL-3.0)</td><td>Бесплатно, открытый код (GPL-3.0)</td><td>Бесплатно, открытый код (BSD-3-Clause)</td></tr>
-<tr><td>Скрытие в один клик</td><td>⊘ на видео и комментариях</td><td>Пункт меню на видео</td><td>Кнопка на видео и комментариях</td></tr>
-<tr><td>Слова в названиях</td><td>Слова, кавычки (<code>"слово"</code>), <code>*</code> по краям, проверка названия</td><td>Слова и регулярные выражения</td><td>Регулярные выражения</td></tr>
+<tr><td>Скрытие в один клик</td><td>⊘ на видео, комментариях и Shorts</td><td>Пункт меню на видео</td><td>Кнопка на видео и комментариях</td></tr>
+<tr><td>Слова и таймер от спойлеров</td><td>Слова, кавычки (<code>"слово"</code>), <code>*</code>, проверка названия, срок 7/30 дней</td><td>Слова и регулярные выражения</td><td>Регулярные выражения</td></tr>
 <tr><td>Исключения для слов</td><td>Да ("Слова не скрывают эти каналы")</td><td>Нет</td><td>Да (Excluded Channels)</td></tr>
-<tr><td>Комментарии под видео</td><td>По каналу (@псевдоним) + ⊘ на комментариях</td><td>По автору и тексту</td><td>По автору и тексту</td></tr>
-<tr><td>Лента Shorts</td><td>Пропуск скрытых каналов кнопкой "Далее"</td><td>Фильтрация данных ленты</td><td>Скрытие карточек</td></tr>
-<tr><td>Импорт <code>blocktube_backup.json</code> и <code>.save</code></td><td>Оба формата встроены</td><td>Только JSON BlockTube</td><td>Только <code>.save</code> Channel Blocker</td></tr>
+<tr><td>Комментарии под видео</td><td>По каналу (@псевдоним), опционально по словам + ⊘ на комментариях</td><td>По автору и тексту</td><td>По автору и тексту</td></tr>
+<tr><td>Лента Shorts</td><td>Пропуск скрытых каналов кнопкой "Далее", ⊘ на Shorts и список пропущенных</td><td>Фильтрация данных ленты</td><td>Скрытие карточек</td></tr>
+<tr><td>Импорт <code>blocktube_backup.json</code> и <code>.save</code></td><td>Оба формата + быстрая привязка @псевдонима</td><td>Только JSON BlockTube</td><td>Только <code>.save</code> Channel Blocker</td></tr>
 <tr><td>Сетевые запросы / подмена ответов</td><td>Нет (только DOM страницы)</td><td>Переписывает ответы YouTube</td><td>DOM + наблюдатель</td></tr>
-<tr><td>Самопроверка поломки ("!")</td><td>Да (карточки и комментарии)</td><td>Нет</td><td>Нет</td></tr>
+<tr><td>Самопроверка поломки ("!")</td><td>Да (карточки, комментарии и публичный журнал поломок)</td><td>Нет</td><td>Нет</td></tr>
 </tbody>
 </table>
 </div>
@@ -599,9 +603,9 @@ PAGES = [
 
 <h2>Чего Shoo пока не умеет</h2>
 <ul>
-<li>Главная и подписки собраны из тех же карточек. В 0.2.0 кнопка ⊘ ставится под аватаркой, после имени канала или под текстом карточки (включая совместные видео и премьеры), вне обложки. Главную со входом в аккаунт я пока не проверял руками, поэтому обещаю поиск, колонку рядом с плеером, комментарии под видео и ленту Shorts.</li>
-<li>Плейлисты и миксы, которые вы открыли, остаются как есть на странице плейлиста и рядом с плеером.</li>
-<li>Комментарии скрываются только под видео (не под Shorts, не в записях сообщества и не в чатах трансляций) и только для каналов с известным @псевдонимом. Слова не скрывают комментарии и не пропускают Shorts.</li>
+<li>Главная и подписки собраны из тех же карточек. Кнопка ⊘ ставится под аватаркой, после имени канала или под текстом карточки (включая совместные видео и премьеры), вне обложки. Главную со входом в аккаунт я пока не проверял руками, поэтому обещаю поиск, колонку рядом с плеером, комментарии под видео и ленту Shorts.</li>
+<li>Плейлисты и миксы, которые вы открыли, остаются как есть на странице плейлиста и рядом с плеером. Карточки плейлистов и миксов в поиске и рядом с плеером скрываются по каналу и словам.</li>
+<li>Комментарии скрываются только под видео (не под Shorts, не в записях сообщества и не в чатах трансляций): по @псевдониму канала и опционально по словам, если включён флажок в разделе "Слова". На ленту Shorts слова не действуют.</li>
 <li>На полке Shorts в поиске автор не указан, там работают только слова.</li>
 <li>На странице самого автора его ролики остаются: туда вы пришли сами.</li>
 <li>Рядом с плеером YouTube показывает только имена. Там Shoo может заодно скрыть тёзку, а сменившего имя автора пропустит, пока не увидит его видео в поиске.</li>
@@ -616,14 +620,14 @@ PAGES = [
 <p>Разрешения: хранилище (для списка) и доступ к www.youtube.com (чтобы прятать видео и комментарии, нажимать "Далее" в ленте Shorts и по кнопке перезагружать открытые вкладки YouTube).</p>
 <p><a href="{SHOO_GH}/blob/main/PRIVACY.md">Политика конфиденциальности (на английском)</a></p>
 """,
-        "footer": f"""Shoo бесплатный, код открыт под GPL-3.0. Код на GitHub: <a href="{SHOO_GH}">github.com/SomeStay07/shoo-for-youtube</a><br>Нужно убрать целые разделы YouTube (главную ленту, все Shorts, рекомендации), а не отдельные каналы? Для этого есть <a href="../">Errand для YouTube</a> — отдельное расширение от того же автора.""",
+        "footer": f"""Shoo бесплатный, код открыт под GPL-3.0. Код на GitHub: <a href="{SHOO_GH}">github.com/SomeStay07/shoo-for-youtube</a><br>Нужно убрать целые разделы YouTube (главную ленту, все Shorts, рекомендации), а не отдельные каналы? Попробуйте другое расширение того же автора, <a href="../">Errand для YouTube</a>.""",
         "faq": [
             ("Почему стоит попробовать Shoo, если BlockTube вызывает предупреждение YouTube про блокировщик рекламы?", "Предупреждение YouTube обычно срабатывает, когда расширение блокирует сетевые запросы или переписывает данные от YouTube. Shoo не делает ни того, ни другого: он скрывает карточки и комментарии на странице и напрямую читает файл blocktube_backup.json."),
             ("Можно ли перенести список из Channel Blocker (.save) или BlockTube?", "Да. Перетащите blocktube_backup.json или файл .save в поле импорта на странице приветствия или на странице списка Shoo. Переносятся каналы, слова, простые шаблоны BlockTube (в кавычки или *) и исключения из Channel Blocker."),
-            ("Как сделать, чтобы слова в названиях не скрывали любимый канал?", "Добавьте канал в раздел «Слова не скрывают эти каналы» на странице списка или нажмите «Не скрывать … из-за слов» на бледной карточке через «Показать скрытое на странице»."),
-            ("Скрывает ли Shoo комментарии и Shorts заблокированных каналов?", "Да. Под видео Shoo скрывает комментарии каналов из списка с известным @псевдонимом и добавляет кнопку ⊘ на комментарии. В ленте Shorts он пропускает ролики таких каналов кнопкой «Далее», не трогая Short, открытый по прямой ссылке."),
+            ("Как сделать, чтобы слова в названиях не скрывали любимый канал?", "Добавьте канал в раздел \"Слова не скрывают эти каналы\" на странице списка или нажмите \"Не скрывать … из-за слов\" на бледной карточке через \"Показать скрытое на странице\"."),
+            ("Скрывает ли Shoo комментарии и Shorts заблокированных каналов?", "Да. Под видео Shoo скрывает комментарии каналов из списка с известным @псевдонимом и добавляет кнопку ⊘ на комментарии. В ленте Shorts он пропускает ролики таких каналов кнопкой \"Далее\", не трогая Short, открытый по прямой ссылке."),
             ("Распознаёт ли Shoo ролики от нейросетей автоматически?", "Нет. YouTube помечает такие ролики только на странице самого видео, а не в поиске. Shoo работает только по вашему списку и даёт скрыть любой такой канал в один клик."),
-            ("Чем Shoo для YouTube отличается от Errand для YouTube?", "Shoo прячет только выбранные вами каналы, слова в названиях, комментарии и их Shorts, оставляя остальной YouTube на месте. Errand для YouTube — отдельное расширение, которое убирает целые разделы: главную ленту, все Shorts и рекомендации."),
+            ("Чем Shoo для YouTube отличается от Errand для YouTube?", "Shoo прячет только выбранные вами каналы, слова в названиях, комментарии и их Shorts, оставляя остальной YouTube на месте. Errand для YouTube убирает целые разделы: главную ленту, все Shorts и рекомендации."),
         ],
     },
     {
