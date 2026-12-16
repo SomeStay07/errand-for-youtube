@@ -1,0 +1,192 @@
+{
+  "hide-youtube-spoilers": {
+    "ru": [
+      "skryt-spoylery-youtube",
+      "Как скрыть спойлеры на YouTube на 7 или 30 дней",
+      "Если вы смотрите сериал с опозданием, Shoo может временно скрыть ролики с его названием. Таймер доступен в Shoo 0.3.0 и новее в Chrome на компьютере.",
+      "Как задать срок",
+      "Откройте Shoo, нажмите \"Изменить список\" и в разделе \"Слова\" введите название сериала. Нажмите \"Добавить\". Рядом со словом выберите \"На 7 дней\" или \"На 30 дней\". Проверьте дату рядом с правилом. Чтобы оставить фильтр навсегда, выберите \"Без срока\".",
+      "Что попадёт под фильтр",
+      "В поле \"Проверить название\" сравните два заголовка. Слово \"финал\" скроет ролик \"Финал сезона\", но пропустит \"Кто победил?\". Для матча лучше указать названия команд. Счёт, который виден только на обложке, фильтр пропустит. Когда срок истечёт, ролики снова появятся."
+    ],
+    "es": [
+      "ocultar-spoilers-youtube",
+      "Cómo ocultar spoilers en YouTube durante 7 o 30 días",
+      "Si llevas unos episodios de retraso, puedes ocultar temporalmente los videos que llevan el nombre de la serie en el título. El temporizador requiere Shoo 0.3.0 o posterior en Chrome para computadora.",
+      "Elige la fecha de vencimiento",
+      "Abre Shoo y pulsa \"Editar la lista\". En \"Palabras\", escribe el nombre de la serie y pulsa \"Agregar\". Al lado de la palabra, elige \"Durante 7 días\" o \"Durante 30 días\". Comprueba la fecha. Si quieres conservar la regla, elige \"Siempre\".",
+      "Comprueba qué títulos se ocultan",
+      "En \"Probar un título\", prueba la palabra final con \"Final de temporada\" y \"Quién ganó\". Solo coincide el primero. Para un partido, agrega los nombres de los equipos. Un resultado que solo aparece en la miniatura seguirá visible. Al vencer el plazo, la regla deja de ocultar videos."
+    ],
+    "pt-BR": [
+      "ocultar-spoilers-youtube",
+      "Como ocultar spoilers no YouTube por 7 ou 30 dias",
+      "Se você está alguns episódios atrás, o Shoo pode ocultar por um tempo os vídeos com o nome da série no título. O prazo está disponível a partir do Shoo 0.3.0 no Chrome para computador.",
+      "Escolha o prazo",
+      "Abra o Shoo e clique em \"Editar a lista\". Em \"Palavras\", digite o nome da série e clique em \"Adicionar\". Ao lado da palavra, escolha \"Por 7 dias\" ou \"Por 30 dias\". Confira a data. Para manter a regra, escolha \"Sem prazo\".",
+      "Confira o que o filtro pega",
+      "Em \"Testar um título\", use a palavra final com \"Final da temporada\" e \"Quem venceu\". Só o primeiro título corresponde. Para um jogo, adicione os nomes dos times. O placar que aparece apenas na miniatura continua visível. Quando o prazo termina, a regra deixa de ocultar vídeos."
+    ],
+    "de": [
+      "youtube-spoiler-ausblenden",
+      "YouTube-Spoiler für 7 oder 30 Tage ausblenden",
+      "Wenn du eine Serie später schaust, kannst du Videos mit dem Seriennamen im Titel vorübergehend ausblenden. Dafür brauchst du Shoo ab Version 0.3.0 in Chrome am Computer.",
+      "Dauer festlegen",
+      "Öffne Shoo und wähle \"Liste bearbeiten\". Trage unter \"Wörter\" den Seriennamen ein und klicke auf \"Hinzufügen\". Wähle neben dem Eintrag \"Für 7 Tage\" oder \"Für 30 Tage\". Prüfe das Ablaufdatum. Mit \"Unbegrenzt\" bleibt die Regel bestehen.",
+      "Welche Titel erfasst die Regel?",
+      "Probiere unter \"Titel prüfen\" das Wort Finale mit \"Finale der Staffel\" und \"Wer gewinnt?\" aus. Nur der erste Titel passt. Für ein Spiel eignen sich die Teamnamen. Ein Ergebnis, das nur im Vorschaubild steht, bleibt sichtbar. Nach Ablauf der Frist greift die Regel nicht mehr."
+    ]
+  },
+  "hide-youtube-comments-by-keyword": {
+    "ru": [
+      "skryt-kommentarii-youtube-po-slovam",
+      "Как скрыть комментарии на YouTube по словам",
+      "В Shoo 0.3.0 для Chrome на компьютере можно скрывать комментарии под обычными видео по списку слов. По умолчанию эта настройка выключена.",
+      "Как включить фильтр",
+      "Откройте \"Изменить список\" в меню Shoo. В разделе \"Слова\" добавьте фразу, например \"последний босс\". Проверьте остальные записи и включите \"Также скрывать комментарии под видео с этими словами\". Для заголовков и комментариев действует один список.",
+      "Почему пропадает целая ветка",
+      "Если фраза есть в первом комментарии, Shoo скрывает его вместе с ответами. Если совпал только ответ, остальные сообщения останутся. Фильтр пропускает чат трансляции, посты и обсуждения под Shorts. Чтобы оставить фильтр только для названий, снимите галочку."
+    ],
+    "es": [
+      "ocultar-comentarios-youtube-por-palabras",
+      "Cómo ocultar comentarios de YouTube por palabras",
+      "En Chrome para computadora, Shoo 0.3.0 permite aplicar tu lista de palabras a los comentarios de videos normales. La opción viene desactivada.",
+      "Activa el filtro",
+      "Abre Shoo y selecciona \"Editar la lista\". En \"Palabras\", agrega una frase como \"jefe final\". Revisa las demás entradas y marca \"También ocultar comentarios bajo videos que contengan estas palabras\". Los títulos y los comentarios comparten la lista.",
+      "Por qué desaparece todo el hilo",
+      "Si la frase aparece en el comentario inicial, Shoo oculta también sus respuestas. Si aparece solo en una respuesta, el resto sigue visible. El filtro deja fuera el chat en vivo, las publicaciones y los comentarios de Shorts. Desmarca la casilla para filtrar solo los títulos."
+    ],
+    "pt-BR": [
+      "ocultar-comentarios-youtube-por-palavras",
+      "Como ocultar comentários do YouTube por palavra",
+      "No Chrome para computador, o Shoo 0.3.0 pode usar a lista de palavras nos comentários de vídeos comuns. A opção vem desativada.",
+      "Como ativar o filtro",
+      "Abra o Shoo e escolha \"Editar a lista\". Em \"Palavras\", adicione uma expressão como \"chefe final\". Confira as outras entradas e marque \"Também ocultar comentários embaixo dos vídeos com essas palavras\". Os títulos e os comentários usam a mesma lista.",
+      "Por que a conversa inteira sumiu?",
+      "Se o primeiro comentário contém a expressão, o Shoo oculta também as respostas. Se só uma resposta corresponde, as outras continuam visíveis. O filtro deixa de fora o chat ao vivo, as postagens e os comentários de Shorts. Desmarque a opção para filtrar só os títulos."
+    ],
+    "de": [
+      "youtube-kommentare-nach-woertern-filtern",
+      "YouTube-Kommentare nach Wörtern filtern",
+      "Ab Shoo 0.3.0 kannst du in Chrome am Computer deine Wortliste auf Kommentare unter normalen Videos anwenden. Die Funktion ist anfangs ausgeschaltet.",
+      "So schaltest du den Filter ein",
+      "Öffne Shoo und wähle \"Liste bearbeiten\". Füge unter \"Wörter\" etwa den Ausdruck \"letzter Gegner\" hinzu. Prüfe die übrigen Einträge und aktiviere \"Auch Kommentare unter Videos mit diesen Wörtern ausblenden\". Für Titel und Kommentare gilt dieselbe Liste.",
+      "Warum fehlt der ganze Gesprächsverlauf?",
+      "Enthält der erste Kommentar den Ausdruck, blendet Shoo auch dessen Antworten aus. Bei einem Treffer in einer Antwort verschwindet nur diese Antwort. Livechats, Beiträge und Kommentare unter Shorts bleiben sichtbar. Entferne das Häkchen, um nur Titel zu filtern."
+    ]
+  },
+  "skip-shorts-by-channel": {
+    "ru": [
+      "propuskat-shorts-kanala",
+      "Как пропускать Shorts одного канала на YouTube",
+      "Shoo в Chrome на компьютере умеет пропускать Shorts выбранного автора. Его обычные видео тоже скроются в поиске и рядом с плеером.",
+      "Как выбрать автора",
+      "На странице канала нажмите \"Скрыть видео этого канала\". В Shoo 0.3.0 можно нажать ⊘ рядом с @псевдонимом прямо в Shorts. Если из старого списка перенеслось только имя, откройте страницу автора и нажмите \"Это тот канал\". Так Shoo запомнит @псевдоним.",
+      "Почему ролик всё равно играет",
+      "Shoo нажимает кнопку перехода к следующему ролику, поэтому иногда слышно начало. Прямая ссылка открывается как обычно. После трёх пропусков подряд пролистайте ролик другого автора или заново откройте Shorts. Чтобы вернуть автора, удалите его из раздела \"Каналы\" в списке Shoo."
+    ],
+    "es": [
+      "saltar-shorts-de-un-canal",
+      "Cómo saltar los Shorts de un canal de YouTube",
+      "Shoo en Chrome para computadora salta los Shorts del creador que elijas. También oculta sus videos normales en las búsquedas y junto al reproductor.",
+      "Elige el canal",
+      "En su página pulsa \"Ocultar videos de este canal\". Desde Shoo 0.3.0 también puedes pulsar ⊘ junto al @identificador en Shorts. Si importaste solo el nombre, abre el canal y pulsa \"Es este canal\" para guardar su identificador.",
+      "Por qué se reproduce un Short",
+      "Shoo pasa al siguiente video y quizá oigas el inicio. Un enlace directo se reproduce normalmente. Después de tres saltos seguidos, pasa un Short de otro canal o vuelve a abrir Shorts. Para recuperar al creador, quítalo de \"Canales\" en la lista de Shoo."
+    ],
+    "pt-BR": [
+      "pular-shorts-de-um-canal",
+      "Como pular os Shorts de um canal no YouTube",
+      "O Shoo no Chrome para computador pula os Shorts do criador escolhido. Os vídeos dele também somem da busca e das sugestões ao lado do player.",
+      "Escolha o canal",
+      "Na página do canal, clique em \"Ocultar vídeos deste canal\". A partir do Shoo 0.3.0, você também pode clicar em ⊘ ao lado do @identificador no feed de Shorts. Se importou apenas o nome, abra o canal e clique em \"É este canal\" para salvar o identificador.",
+      "Por que o Short ainda toca?",
+      "O Shoo avança para o próximo vídeo e você pode ouvir o início. Links diretos abrem normalmente. Após três pulos seguidos, passe por um Short de outro canal ou abra o feed de novo. Para voltar a ver o criador, remova a entrada de \"Canais\" na lista do Shoo."
+    ],
+    "de": [
+      "shorts-eines-kanals-ueberspringen",
+      "YouTube Shorts eines Kanals überspringen",
+      "Shoo überspringt in Chrome am Computer die Shorts eines ausgewählten Kanals. Seine normalen Videos verschwinden ebenfalls aus der Suche und den Vorschlägen neben dem Player.",
+      "Kanal auswählen",
+      "Klicke auf der Kanalseite auf \"Videos dieses Kanals ausblenden\". Ab Shoo 0.3.0 kannst du im Shorts-Feed auch auf ⊘ neben dem @Handle klicken. Hast du nur den Namen importiert, öffne die Kanalseite und wähle \"Das ist der Kanal\". So speichert Shoo das Handle.",
+      "Warum läuft der Short trotzdem?",
+      "Shoo springt zum nächsten Video. Manchmal hörst du den Anfang. Direkt aufgerufene Shorts laufen wie gewohnt. Nach drei Sprüngen in Folge scrolle an einem anderen Kanal vorbei oder öffne den Feed erneut. Entferne den Eintrag unter \"Kanäle\", um den Kanal wieder zu sehen."
+    ]
+  },
+  "youtube-subscriptions-only": {
+    "ru": [
+      "youtube-tolko-podpiski",
+      "Как открывать YouTube сразу на подписках",
+      "Добавьте страницу подписок в закладки и войдите в YouTube. Если вы часто нажимаете логотип YouTube, настройте и главную страницу в Errand для Chrome на компьютере.",
+      "Как заменить главную ленту",
+      "При установке выберите \"Сначала подписки\". В уже установленном расширении откройте меню Errand и в поле \"Главная\" выберите \"Подписки\". Перезагрузите открытые вкладки YouTube. На главной теперь откроется /feed/subscriptions, а поиск останется доступен.",
+      "Что изменится в подписках",
+      "Errand скроет полку \"Самые актуальные\". Начальная настройка также скрывает Shorts и рекомендации. Другие каналы можно открыть через поиск или по ссылке. Чтобы вернуть обычную главную, выберите \"Лента YouTube\" в поле \"Главная\"."
+    ],
+    "es": [
+      "youtube-solo-suscripciones",
+      "Cómo abrir YouTube directamente en Suscripciones",
+      "Inicia sesión en YouTube y guarda la página de suscripciones en tus favoritos. Si sueles pulsar el logotipo de YouTube, también puedes cambiar el inicio con Errand en Chrome para computadora.",
+      "Cambia la página de inicio",
+      "Al instalar Errand, elige \"Empezar por Suscripciones\". Si ya lo tienes, abre su menú y selecciona \"Suscripciones\" en \"Inicio\". Recarga las pestañas abiertas de YouTube. Al entrar de nuevo verás /feed/subscriptions y podrás seguir buscando videos.",
+      "Qué cambia en el feed",
+      "Errand oculta la fila de videos más relevantes. La opción de bienvenida también oculta Shorts y recomendaciones. Aún puedes visitar otros canales desde la búsqueda o con un enlace. Para volver, elige \"Feed de YouTube\" en \"Inicio\"."
+    ],
+    "pt-BR": [
+      "youtube-so-inscricoes",
+      "Como abrir o YouTube direto nas inscrições",
+      "Entre no YouTube e adicione a página de inscrições aos favoritos. Se você costuma clicar no logotipo do YouTube, também pode mudar a página inicial com o Errand no Chrome para computador.",
+      "Mude o destino do início",
+      "Na instalação, escolha \"Inscrições primeiro\". Se já usa o Errand, abra o menu e selecione \"Inscrições\" em \"Início\". Recarregue as abas abertas do YouTube. Ao entrar de novo, você verá /feed/subscriptions e poderá pesquisar normalmente.",
+      "O que muda no feed",
+      "O Errand oculta a seção de vídeos mais relevantes. A configuração inicial também oculta Shorts e recomendações. Você ainda pode abrir outros canais pela busca ou por um link. Para restaurar a página inicial, escolha \"Feed do YouTube\" em \"Início\"."
+    ],
+    "de": [
+      "youtube-nur-abos",
+      "YouTube direkt mit den Abos öffnen",
+      "Melde dich bei YouTube an und setze ein Lesezeichen für deine Abos. Wenn du häufig auf das YouTube-Logo klickst, kannst du mit Errand in Chrome am Computer auch die Startseite ändern.",
+      "Abos als Startseite festlegen",
+      "Wähle bei der Einrichtung \"Abos zuerst\". Wenn du Errand schon nutzt, öffne das Menü und wähle unter \"Startseite\" die Option \"Abos\". Lade offene YouTube-Tabs neu. Beim nächsten Aufruf siehst du /feed/subscriptions und kannst wie gewohnt suchen.",
+      "Was ändert sich bei den Abos?",
+      "Errand blendet die Reihe mit den relevantesten Videos aus. Die Voreinstellung verbirgt auch Shorts und Empfehlungen. Andere Kanäle bleiben über die Suche oder per Link erreichbar. Mit \"YouTube-Feed\" unter \"Startseite\" stellst du die bisherige Ansicht wieder her."
+    ]
+  },
+  "stop-youtube-after-one-video": {
+    "ru": [
+      "ostanovit-youtube-posle-odnogo-video",
+      "Как остановить YouTube после одного видео",
+      "Выключите автовоспроизведение в плеере YouTube. Вкладка останется открытой. Если хотите напоминание о выходе, Errand для Chrome на компьютере предложит закрыть вкладку в конце ролика.",
+      "Что выбрать в меню Errand",
+      "Откройте \"В конце видео\". В режиме \"Спросить, получилось ли\" появятся кнопки \"Закрыть вкладку\" и \"Остаться\". Если хотите записать что-то по уроку, выберите \"Просто остановить\". Режим \"Автовоспроизведение\" возвращает управление плееру YouTube.",
+      "Почему запустился следующий ролик",
+      "В плейлистах и миксах есть своя очередь. Откройте из поиска отдельный ролик и дождитесь конца. Проверьте, что Errand работает и выбран один из первых двух режимов. Миниатюры поверх последних секунд можно скрыть в настройках конечных заставок."
+    ],
+    "es": [
+      "detener-youtube-tras-un-video",
+      "Cómo detener YouTube después de un video",
+      "Desactiva la reproducción automática en el reproductor de YouTube. La pestaña queda abierta. Si prefieres un recordatorio, Errand en Chrome para computadora te ofrece cerrar la pestaña al terminar el video.",
+      "Elige qué hacer al final",
+      "En el menú de Errand busca \"Al final del video\". Con \"Preguntar si lo encontré\" puedes elegir \"Cerrar pestaña\" o \"Quedarme\". Para tomar apuntes sin que aparezca la pregunta, elige \"Solo detener\". Con \"Reproducción automática\" decide YouTube.",
+      "Por qué empezó otro video",
+      "Las listas de reproducción y los mixes tienen su propia cola. Abre un video suelto desde la búsqueda y deja que termine. Comprueba que Errand esté activo con una de las dos primeras opciones. Las miniaturas de la pantalla final tienen un ajuste aparte."
+    ],
+    "pt-BR": [
+      "parar-youtube-apos-um-video",
+      "Como parar o YouTube depois de um vídeo",
+      "Desative a reprodução automática no player do YouTube. A aba continua aberta. Se quiser um lembrete para sair, o Errand no Chrome para computador oferece a opção de fechar a aba no fim do vídeo.",
+      "Escolha o que acontece no fim",
+      "No menu do Errand, procure \"No fim do vídeo\". Com \"Perguntar se achei\", você escolhe entre \"Fechar aba\" e \"Ficar aqui\". Para fazer anotações sem ver a pergunta, selecione \"Só parar\". Com \"Reprodução automática\", o YouTube decide.",
+      "Por que começou outro vídeo?",
+      "Playlists e mixes têm uma fila própria. Abra um vídeo avulso pela busca e espere o fim. Confira se o Errand está ativo com uma das duas primeiras opções. As miniaturas da tela final têm um ajuste separado."
+    ],
+    "de": [
+      "youtube-nach-einem-video-stoppen",
+      "YouTube nach einem Video stoppen",
+      "Schalte Autoplay im YouTube-Player aus. Der Tab bleibt geöffnet. Wenn du ans Aufhören erinnert werden möchtest, bietet Errand in Chrome am Computer am Ende des Videos an, den Tab zu schließen.",
+      "Verhalten am Videoende wählen",
+      "Öffne im Errand-Menü \"Am Videoende\". Bei \"Fragen, ob gefunden\" kannst du zwischen \"Tab schließen\" und \"Bleiben\" wählen. Für Notizen ohne Rückfrage wähle \"Einfach anhalten\". Bei \"YouTube-Autoplay\" entscheidet der Player.",
+      "Warum startet das nächste Video?",
+      "Playlists und Mixe haben ihre eigene Warteschlange. Öffne zum Testen ein einzelnes Video aus der Suche und lass es bis zum Ende laufen. Prüfe, ob Errand aktiv ist und eine der ersten beiden Optionen ausgewählt ist. Vorschaubilder im Abspann kannst du separat ausblenden."
+    ]
+  }
+}

@@ -83,9 +83,9 @@ export const SCOPE = {
 };
 // Shoo site pages in es, pt-BR and de (scripts/guides.py PAIRS): format, slop lists and long sentences per language.
 export const SHOO_PAGES_I18N = [
-  ...["es/alternativa-blocktube", "es/alternativa-channel-blocker", "es/bloquear-canal-youtube-busqueda", "es/bloquear-videos-youtube-por-palabras-clave"].map((p) => ["es", p]),
-  ...["pt-br/alternativa-blocktube", "pt-br/alternativa-channel-blocker", "pt-br/bloquear-canal-youtube-pesquisa", "pt-br/bloquear-videos-youtube-por-palavras-chave"].map((p) => ["pt_BR", p]),
-  ...["de/blocktube-alternative", "de/channel-blocker-alternative", "de/youtube-kanal-in-der-suche-blockieren", "de/youtube-videos-nach-stichwoertern-blockieren"].map((p) => ["de", p]),
+  ...["es/ocultar-spoilers-youtube", "es/ocultar-comentarios-youtube-por-palabras", "es/saltar-shorts-de-un-canal", "es/youtube-solo-suscripciones", "es/detener-youtube-tras-un-video", "es/alternativa-blocktube", "es/alternativa-channel-blocker", "es/bloquear-canal-youtube-busqueda", "es/bloquear-videos-youtube-por-palabras-clave"].map((p) => ["es", p]),
+  ...["pt-br/ocultar-spoilers-youtube", "pt-br/ocultar-comentarios-youtube-por-palavras", "pt-br/pular-shorts-de-um-canal", "pt-br/youtube-so-inscricoes", "pt-br/parar-youtube-apos-um-video", "pt-br/alternativa-blocktube", "pt-br/alternativa-channel-blocker", "pt-br/bloquear-canal-youtube-pesquisa", "pt-br/bloquear-videos-youtube-por-palavras-chave"].map((p) => ["pt_BR", p]),
+  ...["de/youtube-spoiler-ausblenden", "de/youtube-kommentare-nach-woertern-filtern", "de/shorts-eines-kanals-ueberspringen", "de/youtube-nur-abos", "de/youtube-nach-einem-video-stoppen", "de/blocktube-alternative", "de/channel-blocker-alternative", "de/youtube-kanal-in-der-suche-blockieren", "de/youtube-videos-nach-stichwoertern-blockieren"].map((p) => ["de", p]),
 ];
 export const CHANGES_PAGES = { en: "docs/changes", ru: "docs/ru/changes", es: "docs/es/changes", pt_BR: "docs/pt-br/changes", de: "docs/de/changes" };
 export const QUOTE_ALLOW = {
@@ -297,7 +297,7 @@ function main() {
     "_locales/ru": Object.values(ru).map((m) => m.message.replace(/\$\w+\$/g, "X")).join(".\n"),
     "docs/ru/index.html": strip(read("docs/ru/index.html")),
   };
-  for (const page of ["kak-ubrat-shorts-youtube", "youtube-bez-rekomendaciy", "kak-ubrat-konechnuyu-zastavku-youtube", "shoo", "zamena-blocktube", "zamena-channel-blocker", "kak-ubrat-kanal-iz-poiska-youtube", "kak-zablokirovat-video-po-slovam-youtube", "changes"]) {
+  for (const page of ["skryt-spoylery-youtube", "skryt-kommentarii-youtube-po-slovam", "propuskat-shorts-kanala", "youtube-tolko-podpiski", "ostanovit-youtube-posle-odnogo-video", "kak-ubrat-shorts-youtube", "youtube-bez-rekomendaciy", "kak-ubrat-konechnuyu-zastavku-youtube", "shoo", "zamena-blocktube", "zamena-channel-blocker", "kak-ubrat-kanal-iz-poiska-youtube", "kak-zablokirovat-video-po-slovam-youtube", "changes"]) {
     const file = join(ROOT, "docs/ru", page, "index.html");
     if (existsSync(file)) sources[`docs/ru/${page}`] = strip(readFileSync(file, "utf8"));
   }

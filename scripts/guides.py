@@ -4,6 +4,9 @@ import os
 import re
 import sys
 
+with open(os.path.join(os.path.dirname(__file__), "guide-translations.json"), encoding="utf-8") as translations:
+    TRANSLATIONS = json.load(translations)
+
 ROOT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), "..", "docs")
 SITE = "https://somestay07.github.io/errand-for-youtube"
 GH = "https://github.com/SomeStay07/errand-for-youtube"
@@ -170,7 +173,7 @@ TEXT = {
         "lang": "ru", "home": "../", "cta": "Установить в Chrome", "free": "Бесплатно, код открыт, аккаунт не нужен. Errand не делает запросов в сеть.",
         "updated": "Обновлено в ноябре 2026", "guides": "Инструкции", "faq": "Вопросы", "report": "Написать на GitHub", "translate": "Помочь с переводом", "breakage": "Известные поломки и починки (англ.)",
     },
-    # es, pt-BR and de carry only Shoo pages so far: the footer needs "report"; Errand's home is the English landing.
+    # Errand links to its English landing outside en and ru.
     "es": {"lang": "es", "home": "../../", "report": "Informar de un problema"},
     "pt-BR": {"lang": "pt-BR", "home": "../../", "report": "Relatar um problema"},
     "de": {"lang": "de", "home": "../../", "report": "Problem melden"},
@@ -188,6 +191,10 @@ PAIRS = {
     "block-youtube-channel-from-search": {"ru": "kak-ubrat-kanal-iz-poiska-youtube", "es": "bloquear-canal-youtube-busqueda", "pt-BR": "bloquear-canal-youtube-pesquisa", "de": "youtube-kanal-in-der-suche-blockieren"},
     "block-youtube-videos-by-keyword": {"ru": "kak-zablokirovat-video-po-slovam-youtube", "es": "bloquear-videos-youtube-por-palabras-clave", "pt-BR": "bloquear-videos-youtube-por-palavras-chave", "de": "youtube-videos-nach-stichwoertern-blockieren"},
 }
+
+
+for slug, translations in TRANSLATIONS.items():
+    PAIRS[slug] = {loc: fields[0] for loc, fields in translations.items()}
 
 
 def family(p):
@@ -1791,29 +1798,39 @@ PAGES = [
 
 
 
-def english_guide(product, slug, title, description, body):
+INSTALL_LABELS = {
+    "en": "Add {} to Chrome", "ru": "Установить {} в Chrome",
+    "es": "Agregar {} a Chrome", "pt-BR": "Adicionar {} ao Chrome", "de": "{} zu Chrome hinzufügen",
+}
+
+
+def guide(product, slug, title, description, body, loc="en"):
+    depth = 1 if loc == "en" else 2
+    home = "ru/" if loc == "ru" else ""
+    target = home + ("shoo/" if product == "shoo" else "")
+    image = PRODUCTS[product]["og"].get(loc, PRODUCTS[product]["og"]["en"])
     is_shoo = product == "shoo"
     name = PRODUCTS[product]["brand"]
     store = SHOO_STORE if is_shoo else STORE["chrome"]
-    target = "shoo/" if is_shoo else ""
+    label = INSTALL_LABELS[loc].format(name)
     button = "button primary shoo" if is_shoo else "button primary"
     campaign = f"?utm_source=errand_site&amp;utm_medium=referral&amp;utm_campaign={slug}"
     return {
-        "slug": slug, "loc": "en", "depth": 1, "product": product,
+        "slug": slug, "loc": loc, "depth": depth, "product": product,
         "title": title, "h1": title, "desc": description, "modified": GUIDE_DATE, "faq": [],
         "ld": {
             "@context": "https://schema.org", "@type": "TechArticle", "headline": title,
-            "description": description, "inLanguage": "en", "datePublished": GUIDE_DATE,
-            "dateModified": GUIDE_DATE, "url": page_url("en", slug), "author": AUTHOR,
-            "image": PRODUCTS[product]["og"]["en"],
+            "description": description, "inLanguage": loc, "datePublished": GUIDE_DATE,
+            "dateModified": GUIDE_DATE, "url": page_url(loc, slug), "author": AUTHOR,
+            "image": image,
             "about": {"@type": "SoftwareApplication", "name": f"{name} for YouTube", "url": f"{SITE}/{target}"},
         },
-        "body": body.lstrip() + f'<p class="cta"><a class="{button}" href="{store}{campaign}">Add {name} to Chrome</a></p>',
+        "body": body.lstrip() + f'<p class="cta"><a class="{button}" href="{store}{campaign}">{label}</a></p>',
     }
 
 
 PAGES.extend([
-    english_guide(
+    guide(
         "shoo", "hide-youtube-spoilers",
         "How to hide YouTube spoilers for 7 or 30 days",
         "Set a timer on a title keyword in Shoo for YouTube. Check which titles match and keep a trusted channel visible.",
@@ -1833,7 +1850,7 @@ PAGES.extend([
 <p>Shoo reads text. A score shown only in a thumbnail can still get through. Words also leave the Shorts feed alone. To filter discussions under videos, <a href="../hide-youtube-comments-by-keyword/">turn on comment filtering</a>.</p>
 <p>When a rule expires it stops hiding matches. Next time you open the list, you can undo the removal. If the timer is missing, check the installed version at <code>chrome://extensions</code>.</p>
 """),
-    english_guide(
+    guide(
         "shoo", "hide-youtube-comments-by-keyword",
         "How to hide YouTube comments by keyword in Chrome",
         "Use Shoo’s word list for comments under YouTube videos. See what happens to replies and how to keep filtering titles only.",
@@ -1852,7 +1869,7 @@ PAGES.extend([
 <p>The same words already <a href="../block-youtube-videos-by-keyword/">filter video titles</a>. Clear the checkbox to keep filtering titles only. Removing the phrase from Words removes it from both places.</p>
 <p>The checkbox covers comments under regular videos. Live chat, posts and comments under Shorts are outside its scope. If you want one particular author gone, hiding their channel also affects their videos and <a href="../skip-shorts-by-channel/">their Shorts</a>.</p>
 """),
-    english_guide(
+    guide(
         "shoo", "skip-shorts-by-channel",
         "How to skip YouTube Shorts from one channel",
         "Keep the Shorts feed and skip a specific creator in desktop Chrome. Learn why a direct link still plays and how to undo a block.",
@@ -1871,7 +1888,7 @@ PAGES.extend([
 <p>To watch the previous Short, scroll back up. To restore the channel, open <strong>Edit list</strong> and remove it from Channels. In 0.3.0 you can also use <strong>Skipped in this Shorts session</strong> in the popup.</p>
 <p>Title words do not skip clips in the feed. To remove the whole section, see <a href="../hide-youtube-shorts/">how to hide Shorts with Errand</a>.</p>
 """),
-    english_guide(
+    guide(
         "errand", "youtube-subscriptions-only",
         "How to open YouTube straight to Subscriptions",
         "Start YouTube on your subscriptions in desktop Chrome, keep search available and hide the Most relevant shelf.",
@@ -1889,7 +1906,7 @@ PAGES.extend([
 <h2>Go back to the usual home page</h2>
 <p>Set <strong>Home page</strong> to <strong>YouTube's feed</strong>. For a quick look at the original page, use <strong>Pause 15 min</strong>. If the sidebar beside videos is the distraction, see <a href="../youtube-without-recommendations/">how to hide recommendations</a>.</p>
 """),
-    english_guide(
+    guide(
         "errand", "stop-youtube-after-one-video",
         "How to stop YouTube after one video",
         "Stop autoplay, choose a Close tab prompt or leave the player open. Learn why a playlist can still advance in Chrome.",
@@ -1910,12 +1927,39 @@ PAGES.extend([
 ])
 
 
+def translated_guides():
+    for original in PAGES:
+        if original["loc"] != "en" or original["slug"] not in TRANSLATIONS:
+            continue
+        for loc, fields in TRANSLATIONS[original["slug"]].items():
+            slug, title, intro, heading, steps, second, details = fields
+            paragraphs = [f'<p class="lead">{html.escape(intro)}</p>',
+                          f"<h2>{html.escape(heading)}</h2>", f"<p>{html.escape(steps)}</p>"]
+            if original["product"] == "shoo":
+                image_number = 1 if original["slug"] == "skip-shorts-by-channel" else 5
+                paragraphs.append(shot(loc, image_number, SHOO_NAME[loc]))
+            elif original["slug"] == "youtube-subscriptions-only":
+                paragraphs.append('<p><a href="https://www.youtube.com/feed/subscriptions">youtube.com/feed/subscriptions</a></p>')
+            paragraphs.extend([f"<h2>{html.escape(second)}</h2>", f"<p>{html.escape(details)}</p>"])
+            related = []
+            for other, versions in TRANSLATIONS.items():
+                if other != original["slug"]:
+                    other_slug, other_title = versions[loc][:2]
+                    related.append(f'<a href="../{other_slug}/">{html.escape(other_title)}</a>')
+            paragraphs.append('<p class="guides">' + " ".join(related) + "</p>")
+            yield guide(original["product"], slug, title, intro, "\n".join(paragraphs) + "\n", loc)
+
+
+PAGES.extend(list(translated_guides()))
+
+
 def page_html(p):
     t = TEXT[p["loc"]]
     prod = PRODUCTS[p.get("product", "errand")]
     up = "../" * p["depth"]
     url = page_url(p["loc"], p["slug"])
-    img = prod["og"][p["loc"]]
+    image_locale = p["loc"] if p["loc"] in prod["og"] else "en"
+    img = prod["og"][image_locale]
     faq_html = "".join(f"<h3>{html.escape(q)}</h3><p>{html.escape(a)}</p>" for q, a in p["faq"])
     faq_ld = {
         "@context": "https://schema.org", "@type": "FAQPage", "inLanguage": p["loc"],
@@ -1958,7 +2002,9 @@ def page_html(p):
         {faq_html}
         <p class="small">{t['free']}</p>
       </section>"""
-    if prod.get("footer"):
+    if prod.get("footer") and "translate" not in t:
+        footer = f"""<a href="{t['home']}">Errand</a> · <a href="{GH}">GitHub</a> · <a href="{GH}/issues">{t['report']}</a>"""
+    elif prod.get("footer"):
         footer = f"""<a href="{t['home']}">Errand</a> · <a href="{GH}">GitHub</a> · <a href="{GH}/issues">{t['report']}</a> · <a href="{GH}/issues">{t['translate']}</a> · <a href="{SITE}/breakage/">{t['breakage']}</a>"""
     else:
         footer = p.get("footer") or f"""<a href="{shoo_home(p['loc'])}">Shoo</a> · <a href="{prod['gh']}">GitHub</a> · <a href="{prod['gh']}/issues">{t['report']}</a> · <a href="{t['home']}">Errand</a>"""
@@ -1976,7 +2022,7 @@ def page_html(p):
   <meta property="og:description" content="{html.escape(p['desc'])}">
   <meta property="og:url" content="{url}">
   <meta property="og:image" content="{img}">
-  <meta property="og:image:alt" content="{html.escape(prod['og_alt'][p['loc']])}">
+  <meta property="og:image:alt" content="{html.escape(prod['og_alt'][image_locale])}">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="{up}style.css">
   <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
@@ -2013,4 +2059,7 @@ with open(os.path.join(ROOT, "sitemap.xml"), "w") as f:
     for u, mod in urls:
         f.write(f"  <url><loc>{u}</loc><lastmod>{mod}</lastmod></url>\n")
     f.write("</urlset>\n")
+with open(os.path.join(ROOT, "sitemap.txt"), "w", encoding="utf-8") as f:
+    for url, _ in urls:
+        f.write(url + "\n")
 print("sitemap:", len(urls))
