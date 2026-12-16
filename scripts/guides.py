@@ -202,6 +202,8 @@ def link(p, loc):
     """Relative link from page p to its version in loc."""
     return "../" * p["depth"] + LANG_DIR[loc] + family(p)[loc] + "/"
 
+GUIDE_DATE = "2026-12-16"
+
 PAGES = [
     {
         "slug": "hide-youtube-shorts", "loc": "en", "depth": 1, "modified": V05_UPDATED,
@@ -451,7 +453,7 @@ PAGES = [
         ],
     },
     {
-        "slug": "shoo", "loc": "en", "depth": 1, "product": "shoo", "og_type": "website", "modified": SHOO_V02,
+        "slug": "shoo", "loc": "en", "depth": 1, "product": "shoo", "og_type": "website", "modified": GUIDE_DATE,
         "title": "Free YouTube channel blocker for Chrome: Shoo for YouTube",
         "h1": "Block a YouTube channel in one click",
         "desc": "Free, open-source Chrome extension: block YouTube channels, title words and comments, skip their Shorts, and import BlockTube or Channel Blocker lists.",
@@ -477,6 +479,9 @@ PAGES = [
 <p>To keep chosen channels visible even when a keyword matches, such as channels you subscribe to, add them to "Words don't hide these channels", or click "Don't hide … by words" on a dimmed card.</p>
 <p><a href="../block-youtube-videos-by-keyword/">How to block YouTube videos with certain words in the title</a></p>
 {shot("en", 5, "Shoo's list page with hidden channels, title words and exceptions")}
+
+<h2>Guides</h2>
+<p class="guides"><a href="../hide-youtube-spoilers/">Avoid spoilers for a week</a> <a href="../hide-youtube-comments-by-keyword/">Filter comments by keyword</a> <a href="../skip-shorts-by-channel/">Skip Shorts from one channel</a></p>
 
 <h2>Moving from BlockTube or Channel Blocker</h2>
 <p>Shoo's welcome page starts with an import box: drop a BlockTube backup (<code>blocktube_backup.json</code>) or a Channel Blocker <code>.save</code> file, or paste channel links, @handles, IDs or names. Shoo imports channels, plain title words, simple BlockTube patterns (converted to quotes or <code>*</code>) and Channel Blocker exclusions (into "Words don't hide these channels"), and reports anything it skipped (complex regex, single videos, comment word filters, JavaScript filters).</p>
@@ -1783,6 +1788,128 @@ PAGES = [
 ]
 
 
+
+
+
+def english_guide(product, slug, title, description, body):
+    is_shoo = product == "shoo"
+    name = PRODUCTS[product]["brand"]
+    store = SHOO_STORE if is_shoo else STORE["chrome"]
+    target = "shoo/" if is_shoo else ""
+    button = "button primary shoo" if is_shoo else "button primary"
+    campaign = f"?utm_source=errand_site&amp;utm_medium=referral&amp;utm_campaign={slug}"
+    return {
+        "slug": slug, "loc": "en", "depth": 1, "product": product,
+        "title": title, "h1": title, "desc": description, "modified": GUIDE_DATE, "faq": [],
+        "ld": {
+            "@context": "https://schema.org", "@type": "TechArticle", "headline": title,
+            "description": description, "inLanguage": "en", "datePublished": GUIDE_DATE,
+            "dateModified": GUIDE_DATE, "url": page_url("en", slug), "author": AUTHOR,
+            "image": PRODUCTS[product]["og"]["en"],
+            "about": {"@type": "SoftwareApplication", "name": f"{name} for YouTube", "url": f"{SITE}/{target}"},
+        },
+        "body": body.lstrip() + f'<p class="cta"><a class="{button}" href="{store}{campaign}">Add {name} to Chrome</a></p>',
+    }
+
+
+PAGES.extend([
+    english_guide(
+        "shoo", "hide-youtube-spoilers",
+        "How to hide YouTube spoilers for 7 or 30 days",
+        "Set a timer on a title keyword in Shoo for YouTube. Check which titles match and keep a trusted channel visible.",
+        f"""
+<p class="lead">Watching a series a week behind? In <a href="../shoo/">Shoo for YouTube</a> you can hide the series name until you catch up. The timer requires Shoo 0.3.0 or later in desktop Chrome.</p>
+<h2>Set a spoiler filter</h2>
+<ol>
+<li>Open Shoo in the Chrome toolbar and choose <strong>Edit list</strong>.</li>
+<li>Under <strong>Words</strong>, enter the name of the show and click <strong>Add</strong>. For a football match, use a team name. A filter for <code>final score</code> alone misses titles that give away the result in numbers.</li>
+<li>Next to the entry, choose <strong>For 7 days</strong> or <strong>For 30 days</strong>. Check the date beside the word. Choose <strong>Keep</strong> to remove the timer and keep the rule.</li>
+</ol>
+{shot("en", 5, "The Words section and channel exceptions in Shoo’s list")}
+<h2>Try a title before opening YouTube</h2>
+<p>Open <strong>Whole words, * and a title check</strong>. If you added <code>Falcons</code>, paste <code>Falcons vs Tigers highlights</code> into <strong>Check a title</strong>. Compare it with <code>Last night's highlights</code>. The second title gives the filter no team name to match.</p>
+<p>The title check ignores channel exceptions. To keep a favorite creator visible, add that channel under <strong>Words don't hide these channels</strong>.</p>
+<h2>What can still give away a result?</h2>
+<p>Shoo reads text. A score shown only in a thumbnail can still get through. Words also leave the Shorts feed alone. To filter discussions under videos, <a href="../hide-youtube-comments-by-keyword/">turn on comment filtering</a>.</p>
+<p>When a rule expires it stops hiding matches. Next time you open the list, you can undo the removal. If the timer is missing, check the installed version at <code>chrome://extensions</code>.</p>
+"""),
+    english_guide(
+        "shoo", "hide-youtube-comments-by-keyword",
+        "How to hide YouTube comments by keyword in Chrome",
+        "Use Shoo’s word list for comments under YouTube videos. See what happens to replies and how to keep filtering titles only.",
+        f"""
+<p class="lead">To hide comments that mention a plot twist while keeping the rest of the discussion, turn on the comment option in <a href="../shoo/">Shoo for YouTube</a> 0.3.0 or later. It starts off.</p>
+<h2>Use your list under videos</h2>
+<ol>
+<li>Click Shoo in the Chrome toolbar, then <strong>Edit list</strong>.</li>
+<li>Under <strong>Words</strong>, add a phrase such as <code>final boss</code>. Review your existing entries too. The setting applies to the whole list.</li>
+<li>Select <strong>Also hide comments under videos that contain these words</strong>. Open a regular YouTube video and scroll to its comments.</li>
+</ol>
+{shot("en", 5, "Shoo’s list of words and channel exceptions")}
+<h2>Why did a whole thread disappear?</h2>
+<p>When the opening comment matches, Shoo hides the thread with its replies. When only a reply matches, the surrounding conversation stays visible. To inspect a match, open Shoo and select <strong>Show hidden on this page</strong>.</p>
+<h2>Can I filter comments alone?</h2>
+<p>The same words already <a href="../block-youtube-videos-by-keyword/">filter video titles</a>. Clear the checkbox to keep filtering titles only. Removing the phrase from Words removes it from both places.</p>
+<p>The checkbox covers comments under regular videos. Live chat, posts and comments under Shorts are outside its scope. If you want one particular author gone, hiding their channel also affects their videos and <a href="../skip-shorts-by-channel/">their Shorts</a>.</p>
+"""),
+    english_guide(
+        "shoo", "skip-shorts-by-channel",
+        "How to skip YouTube Shorts from one channel",
+        "Keep the Shorts feed and skip a specific creator in desktop Chrome. Learn why a direct link still plays and how to undo a block.",
+        f"""
+<p class="lead">If you still want Shorts from other creators, <a href="../shoo/">Shoo for YouTube</a> can skip the channels you pick. This affects their regular videos in search and beside the player too.</p>
+<h2>Choose the creator</h2>
+<p>In desktop Chrome, open the creator's channel and click <strong>Hide this channel's videos</strong>. In Shoo 0.3.0 or later you can also click ⊘ beside the @handle in the Shorts feed. Use <strong>Undo</strong> if you chose the wrong person.</p>
+<p>If you imported a list of names, Shoo may only know the display name. Find the channel on YouTube and click <strong>This is the channel</strong> to save its @handle. Two creators can share a display name.</p>
+{shot("en", 1, "The hide button beside a channel in YouTube search results")}
+<h2>Why did a Short still play?</h2>
+<ul>
+<li>Shoo presses YouTube's Next button in the feed. A frame or a moment of audio can play first.</li>
+<li>A Short you open directly from a link or thumbnail plays normally.</li>
+<li>After three skips in a row Shoo stops. Pass a creator outside your list or reopen Shorts to resume skipping.</li>
+</ul>
+<p>To watch the previous Short, scroll back up. To restore the channel, open <strong>Edit list</strong> and remove it from Channels. In 0.3.0 you can also use <strong>Skipped in this Shorts session</strong> in the popup.</p>
+<p>Title words do not skip clips in the feed. To remove the whole section, see <a href="../hide-youtube-shorts/">how to hide Shorts with Errand</a>.</p>
+"""),
+    english_guide(
+        "errand", "youtube-subscriptions-only",
+        "How to open YouTube straight to Subscriptions",
+        "Start YouTube on your subscriptions in desktop Chrome, keep search available and hide the Most relevant shelf.",
+        """
+<p class="lead">Bookmark <a href="https://www.youtube.com/feed/subscriptions">youtube.com/feed/subscriptions</a> to go straight to channels you follow. Sign in to YouTube first. That bookmark only changes where you start. Clicking the YouTube logo still takes you home.</p>
+<h2>Make Home open Subscriptions too</h2>
+<ol>
+<li>On the welcome screen of <a href="../">Errand for YouTube</a> in desktop Chrome, choose <strong>Subscriptions first</strong>. Reload any YouTube tabs you already had open.</li>
+<li>If Errand is already installed, click its toolbar icon and set <strong>Home page</strong> to <strong>Subscriptions</strong>. This changes the destination without switching all your other settings.</li>
+<li>Open <a href="https://www.youtube.com/">youtube.com</a> again. Look for <code>/feed/subscriptions</code> in the address bar. Try a search to check that you can still find a channel you don't follow.</li>
+</ol>
+<h2>What changes in the feed?</h2>
+<p>Errand hides the <strong>Most relevant</strong> shelf in Subscriptions when you use this setting. The welcome preset also hides Shorts and recommendations. You can still open a video someone sends you or visit a channel directly.</p>
+<img class="shot" src="../assets/search-en.png" alt="YouTube search results with Shorts hidden by Errand" width="1280" height="800" loading="lazy">
+<h2>Go back to the usual home page</h2>
+<p>Set <strong>Home page</strong> to <strong>YouTube's feed</strong>. For a quick look at the original page, use <strong>Pause 15 min</strong>. If the sidebar beside videos is the distraction, see <a href="../youtube-without-recommendations/">how to hide recommendations</a>.</p>
+"""),
+    english_guide(
+        "errand", "stop-youtube-after-one-video",
+        "How to stop YouTube after one video",
+        "Stop autoplay, choose a Close tab prompt or leave the player open. Learn why a playlist can still advance in Chrome.",
+        """
+<p class="lead">To stop the next suggested video, switch off autoplay in the YouTube player. The tab stays open. If you want a reminder to leave, <a href="../">Errand for YouTube</a> offers a <strong>Close tab</strong> button when the video ends. You choose whether to close it.</p>
+<h2>Pick what happens at the end</h2>
+<p>Open Errand in the desktop Chrome toolbar and find <strong>When a video ends</strong>.</p>
+<ul>
+<li><strong>Ask if I got it</strong> stops autoplay and gives you a choice. Choose <strong>Close tab</strong> to leave or <strong>Stay</strong> to keep the page open.</li>
+<li><strong>Just stop</strong> stops autoplay without a question. Use this when you want to take notes from a tutorial.</li>
+<li><strong>YouTube's autoplay</strong> leaves the next video up to the player.</li>
+</ul>
+<video class="shot" controls muted playsinline preload="none" poster="../assets/demo-en-poster.jpg" width="1280" height="800" src="../assets/demo-en.mp4"></video>
+<h2>Why did another video start?</h2>
+<p>Playlists and Mixes have their own queue. To test this, open a single video from search outside a playlist and let it finish. Check that Errand is running and that you chose one of the first two options.</p>
+<p>If you see thumbnails over the last seconds of a video, those are separate from autoplay. You can <a href="../hide-youtube-end-screen/">hide the end screen</a> or <a href="../youtube-without-recommendations/">remove the recommendation column</a> separately.</p>
+"""),
+])
+
+
 def page_html(p):
     t = TEXT[p["loc"]]
     prod = PRODUCTS[p.get("product", "errand")]
@@ -1880,7 +2007,7 @@ for p in PAGES:
         f.write(page_html(p))
     print(os.path.relpath(os.path.join(folder, "index.html"), ROOT))
 
-urls = [(f"{SITE}/", SHOO_PUBLISHED), (f"{SITE}/ru/", SHOO_PUBLISHED)] + [(f"{SITE}/{u}/", V05_UPDATED) for u in ["breakage", "changes", "ru/changes", "es/changes", "pt-br/changes", "de/changes"]] + [(page_url(p["loc"], p["slug"]), p.get("modified", UPDATED)) for p in PAGES]
+urls = [(f"{SITE}/", GUIDE_DATE), (f"{SITE}/ru/", SHOO_PUBLISHED)] + [(f"{SITE}/{u}/", V05_UPDATED) for u in ["breakage", "changes", "ru/changes", "es/changes", "pt-br/changes", "de/changes"]] + [(page_url(p["loc"], p["slug"]), p.get("modified", UPDATED)) for p in PAGES]
 with open(os.path.join(ROOT, "sitemap.xml"), "w") as f:
     f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n')
     for u, mod in urls:

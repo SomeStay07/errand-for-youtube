@@ -229,7 +229,7 @@ function main() {
     multi[`_locales/${lang}`] = [lang, Object.values(allMessages[lang]).map((m) => m.message).join("\n")];
   }
   multi["docs/index.html"] = ["en", strip(read("docs/index.html"))];
-  for (const page of ["hide-youtube-shorts", "youtube-without-recommendations", "alternatives", "hide-youtube-end-screen", "shoo", "blocktube-alternative", "channel-blocker-alternative", "block-youtube-channel-from-search", "block-youtube-videos-by-keyword", "breakage", "bye", "changes"]) {
+  for (const page of ["hide-youtube-spoilers", "hide-youtube-comments-by-keyword", "skip-shorts-by-channel", "youtube-subscriptions-only", "stop-youtube-after-one-video", "hide-youtube-shorts", "youtube-without-recommendations", "alternatives", "hide-youtube-end-screen", "shoo", "blocktube-alternative", "channel-blocker-alternative", "block-youtube-channel-from-search", "block-youtube-videos-by-keyword", "breakage", "bye", "changes"]) {
     const file = join(ROOT, "docs", page, "index.html");
     if (existsSync(file)) multi[`docs/${page}`] = ["en", strip(readFileSync(file, "utf8"))];
   }

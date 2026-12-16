@@ -94,6 +94,23 @@ test("the Shoo pages exist, pair up, sit in the sitemap and link to each other",
   for (const rel of ["index.html", "ru/index.html"]) assert.match(fs.readFileSync(path.join(docs, rel), "utf8"), /<a href="shoo\/">Shoo/);
 });
 
+const newShooGuides = ["hide-youtube-spoilers", "hide-youtube-comments-by-keyword", "skip-shorts-by-channel"];
+const newErrandGuides = ["youtube-subscriptions-only", "stop-youtube-after-one-video"];
+
+test("each new guide links from its product page and attributes store visits", () => {
+  const sitemap = fs.readFileSync(path.join(docs, "sitemap.xml"), "utf8");
+  for (const slug of [...newShooGuides, ...newErrandGuides]) {
+    const shoo = newShooGuides.includes(slug);
+    const landing = byUrl[shoo ? SITE + "/shoo/" : SITE + "/"];
+    assert.ok(landing.html.includes('href="' + (shoo ? "../" : "") + slug + '/"'), slug);
+    const url = SITE + "/" + slug + "/";
+    const { html } = byUrl[url];
+    assert.ok(sitemap.includes("<loc>" + url + "</loc>"), slug);
+    const store = shoo ? SHOO_STORE : ERRAND_STORE;
+    assert.ok(html.includes(store + "?utm_source=errand_site&amp;utm_medium=referral&amp;utm_campaign=" + slug + '"'), slug);
+  }
+});
+
 test("install buttons: Errand's go to Errand's store page, Shoo's to Shoo's", () => {
   let errand = 0;
   let shoo = 0;
@@ -102,7 +119,9 @@ test("install buttons: Errand's go to Errand's store page, Shoo's to Shoo's", ()
       if (m[2].includes("docs.google.com/forms")) continue;
       const isShoo = m[1].split(" ").includes("shoo");
       const destination = isShoo ? SHOO_STORE : ERRAND_STORE;
-      const campaign = rel === "alternatives/index.html" ? "?utm_source=errand_site&amp;utm_medium=referral&amp;utm_campaign=alternatives" : "";
+      const slug = rel.split("/")[0];
+      const tagged = ["alternatives", ...newShooGuides, ...newErrandGuides].includes(slug);
+      const campaign = tagged ? "?utm_source=errand_site&amp;utm_medium=referral&amp;utm_campaign=" + slug : "";
       assert.equal(m[2], destination + campaign, `${rel}: ${m[1]} → ${m[2]}`);
       isShoo ? shoo++ : errand++;
     }
@@ -110,7 +129,7 @@ test("install buttons: Errand's go to Errand's store page, Shoo's to Shoo's", ()
   const comparison = pages.find(page => page.rel === "alternatives/index.html");
   assert.match(comparison.html, /utm_campaign=alternatives">Add Errand to Chrome/);
   assert.ok(errand >= 8, `${errand} Errand buttons`);
-  assert.equal(shoo, SHOO_PAGES.length, `${shoo} Shoo buttons`);
+  assert.equal(shoo, SHOO_PAGES.length + newShooGuides.length, `${shoo} Shoo buttons`);
 });
 
 test("relative links between site pages resolve to files in docs/", () => {
