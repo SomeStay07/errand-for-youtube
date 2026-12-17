@@ -97,10 +97,11 @@ test("the Shoo pages exist, pair up, sit in the sitemap and link to each other",
 const newShooGuides = ["hide-youtube-spoilers", "hide-youtube-comments-by-keyword", "skip-shorts-by-channel"];
 const newErrandGuides = ["youtube-subscriptions-only", "stop-youtube-after-one-video"];
 
-const campaigns = new Set(["alternatives"]);
-for (const slug of [...newShooGuides, ...newErrandGuides]) {
-  const page = byUrl[SITE + "/" + slug + "/"];
-  for (const url of Object.values(alternates(page.html))) campaigns.add(new URL(url).pathname.split("/").at(-2));
+function campaignName(rel) {
+  const route = rel.replace(/index[.]html$/, "");
+  if (!route) return "home";
+  if (route === "ru/") return "ru-home";
+  return route.slice(0, -1).replace("/", "-");
 }
 
 test("all five guide languages use the right store, campaign and sitemap", () => {
@@ -120,13 +121,14 @@ test("all five guide languages use the right store, campaign and sitemap", () =>
       assert.ok(urls.includes(url), url);
       assert.ok(html.includes('<html lang="' + lang + '">'), url);
       const store = shoo ? SHOO_STORE : ERRAND_STORE;
-      const campaign = new URL(url).pathname.split("/").at(-2);
+      const campaign = campaignName(byUrl[url].rel);
       assert.ok(html.includes(store + "?utm_source=errand_site&amp;utm_medium=referral&amp;utm_campaign=" + campaign + '"'), url);
     }
   }
 });
 
 test("install buttons: Errand's go to Errand's store page, Shoo's to Shoo's", () => {
+  const seen = new Set();
   let errand = 0;
   let shoo = 0;
   for (const { rel, html } of pages) {
@@ -134,9 +136,9 @@ test("install buttons: Errand's go to Errand's store page, Shoo's to Shoo's", ()
       if (m[2].includes("docs.google.com/forms")) continue;
       const isShoo = m[1].split(" ").includes("shoo");
       const destination = isShoo ? SHOO_STORE : ERRAND_STORE;
-      const slug = rel.split("/").at(-2);
-      const tagged = campaigns.has(slug);
-      const campaign = tagged ? "?utm_source=errand_site&amp;utm_medium=referral&amp;utm_campaign=" + slug : "";
+      const campaign = "?utm_source=errand_site&amp;utm_medium=referral&amp;utm_campaign=" + campaignName(rel);
+      assert.ok(!seen.has(campaign), "Repeated campaign in " + rel);
+      seen.add(campaign);
       assert.equal(m[2], destination + campaign, `${rel}: ${m[1]} → ${m[2]}`);
       isShoo ? shoo++ : errand++;
     }
