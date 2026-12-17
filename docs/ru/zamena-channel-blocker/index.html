@@ -22,7 +22,7 @@
   <meta property="og:image:alt" content="Shoo для YouTube">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="../../style.css">
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Замена Channel Blocker, которая прочитает ваш файл .save", "inLanguage": "ru", "url": "https://somestay07.github.io/errand-for-youtube/ru/zamena-channel-blocker/", "image": "https://somestay07.github.io/errand-for-youtube/assets/shoo/ru/screenshot-1.png", "datePublished": "2026-12-08", "dateModified": "2026-12-08", "author": {"@type": "Person", "name": "Timur Cheberda", "url": "https://github.com/SomeStay07"}, "about": {"@type": "SoftwareApplication", "name": "Shoo for YouTube", "url": "https://somestay07.github.io/errand-for-youtube/ru/shoo/"}, "mentions": {"@type": "SoftwareApplication", "name": "Channel Blocker", "url": "https://github.com/Time-Machine-Development/Channel-Blocker-Manifest-v3"}}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Замена Channel Blocker, которая прочитает ваш файл .save", "inLanguage": "ru", "url": "https://somestay07.github.io/errand-for-youtube/ru/zamena-channel-blocker/", "image": "https://somestay07.github.io/errand-for-youtube/assets/shoo/ru/screenshot-1.png", "datePublished": "2026-12-08", "dateModified": "2026-12-17", "author": {"@type": "Person", "name": "Timur Cheberda", "url": "https://github.com/SomeStay07"}, "about": {"@type": "SoftwareApplication", "name": "Shoo for YouTube", "url": "https://somestay07.github.io/errand-for-youtube/ru/shoo/"}, "mentions": {"@type": "SoftwareApplication", "name": "Channel Blocker", "url": "https://github.com/Time-Machine-Development/Channel-Blocker-Manifest-v3"}}</script>
 </head>
 <body>
   <header class="top">
@@ -35,7 +35,7 @@
         <h1>Замена Channel Blocker, которая прочитает ваш файл .save</h1>
         
 <p class="lead">Shoo для YouTube бесплатный, код у него открыт. Это расширение для Chrome прячет видео с выбранных вами каналов YouTube и видео с выбранными словами в названии: в поиске и рядом с плеером. Файл .save из Channel Blocker Shoo читает напрямую, так что каналы и обычные слова из него перейдут в Shoo. Shoo делаю я, и умеет он меньше, чем Channel Blocker: комментарии не прячет, регулярных выражений не понимает. Если Channel Blocker у вас всё ещё прячет то, что нужно, оставайтесь на нём.</p>
-<p class="cta"><a class="button primary shoo" href="https://chromewebstore.google.com/detail/pcihlbcfalicbiclgcfndjhigpeffbcl">Установить в Chrome</a></p>
+<p class="cta"><a class="button primary shoo" href="https://chromewebstore.google.com/detail/pcihlbcfalicbiclgcfndjhigpeffbcl?utm_source=errand_site&amp;utm_medium=referral&amp;utm_campaign=ru-zamena-channel-blocker">Установить в Chrome</a></p>
 <p class="small">Бесплатно, код открыт, аккаунт не нужен. Shoo ничего не отправляет в сеть.</p>
 
 <h2>Сравнение с Channel Blocker</h2>
@@ -52,7 +52,7 @@
 <tr><td>Как запоминает канал</td><td>По имени</td><td>По @name или ID, если видео ссылается на канал; рядом с плеером по имени</td></tr>
 <tr><td>Слова в названиях</td><td>Регулярные выражения</td><td>Слова, кавычки (<code>"слово"</code>), <code>*</code> по краям</td></tr>
 <tr><td>Шаблоны для имён каналов</td><td>Регулярные выражения</td><td>Нет</td></tr>
-<tr><td>Комментарии</td><td>Прячет по автору или по тексту</td><td>По каналу (@псевдоним) + ⊘ на комментариях</td></tr>
+<tr><td>Комментарии</td><td>Прячет по автору или по тексту</td><td>По псевдониму канала. С версии 0.3.0 можно <a href="../skryt-kommentarii-youtube-po-slovam/">скрывать комментарии по словам</a>.</td></tr>
 <tr><td>Каналы-исключения для слов</td><td>Есть (Excluded Channels)</td><td>Есть ("Слова не скрывают эти каналы", переносятся из <code>.save</code>)</td></tr>
 <tr><td>Языки страницы в магазине</td><td>Английский</td><td>Английский, русский, испанский, испанский (Латинская Америка), португальский (Бразилия), немецкий</td></tr>
 </tbody>
@@ -70,7 +70,7 @@
 <p>Если Channel Blocker уже удалён, вставьте в то же поле имена каналов, ссылки на них или @name, по одному на строку. Позже файл можно загрузить и со страницы списка Shoo, кнопкой "Загрузить файл". Импорт всегда добавляет записи к вашему списку.</p>
 <p>Что переносится: каналы из раздела Blocked Channels, исключения из Excluded Channels (в "Слова не скрывают эти каналы") и записи из Blocked Titles, если это обычные слова. Что не переносится: записи в Blocked Titles со сложными регулярными выражениями, а ещё разделы Blocked Names и Blocked Comments. Shoo покажет, сколько регулярных выражений и других записей пропустил. Настройки вида, например цвет и размер кнопки, тоже не переносятся, и о них Shoo не пишет.</p>
 <p>Channel Blocker читает каждую запись в Blocked Titles как регулярное выражение и ищет её в любом месте названия, поэтому "reaction" скрывает и "overreaction". Shoo сравнивает слово с началом каждого слова в названии: "reaction" скроет "reactions", но не "overreaction". Слова из трёх букв и короче ищутся только целиком. Заглавные и строчные буквы Shoo не различает.</p>
-<p>Channel Blocker запоминает каналы по именам, поэтому в Shoo они придут именами, и Shoo будет везде сверять их по имени. Если такой канал сменит имя, его видео вернутся, а канал с таким же именем Shoo тоже скроет. Каналы, которые вы скроете кнопкой ⊘ в поиске, Shoo запоминает по @name или ID.</p>
+<p>Channel Blocker сохраняет имена. Shoo может скрыть оба одноимённых канала. Для комментариев и Shorts откройте нужный канал и нажмите "Это тот канал", чтобы сохранить @псевдоним.</p>
 <img class="shot" src="../../assets/shoo/ru/screenshot-3.png" alt="Страница приветствия Shoo: поле для импорта и итог импорта" width="1280" height="800" loading="lazy">
 
 <h2>Как работает Shoo</h2>
@@ -82,10 +82,10 @@
 <h2>Чего Shoo не умеет</h2>
 <ul>
 <li>Полных регулярных выражений нет (только слова, кавычки для целого слова и <code>*</code> в начале или конце).</li>
-<li>Нет фильтров комментариев по тексту (комментарии скрываются по @псевдониму канала).</li>
+
 <li>Главную и подписки пока не обещаю. Shoo обещает поиск, видео рядом с плеером, комментарии под видео и ленту Shorts.</li>
 <li>Версии для Firefox нет.</li>
-<li>Слова не пропускают Shorts; для ленты Shorts и комментариев нужен @псевдоним (откройте страницу канала и нажмите "Это тот канал").</li>
+<li>В ленте Shorts Shoo <a href="../propuskat-shorts-kanala/">пропускает ролики скрытого канала</a>, если знает его @псевдоним. По прямой ссылке ролик откроется.</li>
 <li>Плейлисты и миксы, которые вы открыли, Shoo тоже не трогает.</li>
 </ul>
 

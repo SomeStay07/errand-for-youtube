@@ -22,7 +22,7 @@
   <meta property="og:image:alt" content="Shoo para YouTube">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="../../style.css">
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Uma alternativa ao Channel Blocker que lê seu arquivo .save", "inLanguage": "pt-BR", "url": "https://somestay07.github.io/errand-for-youtube/pt-br/alternativa-channel-blocker/", "image": "https://somestay07.github.io/errand-for-youtube/assets/shoo/pt-br/screenshot-1.png", "datePublished": "2026-12-08", "dateModified": "2026-12-08", "author": {"@type": "Person", "name": "Timur Cheberda", "url": "https://github.com/SomeStay07"}, "about": {"@type": "SoftwareApplication", "name": "Shoo for YouTube", "url": "https://somestay07.github.io/errand-for-youtube/shoo/"}, "mentions": {"@type": "SoftwareApplication", "name": "Channel Blocker", "url": "https://github.com/Time-Machine-Development/Channel-Blocker-Manifest-v3"}}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Uma alternativa ao Channel Blocker que lê seu arquivo .save", "inLanguage": "pt-BR", "url": "https://somestay07.github.io/errand-for-youtube/pt-br/alternativa-channel-blocker/", "image": "https://somestay07.github.io/errand-for-youtube/assets/shoo/pt-br/screenshot-1.png", "datePublished": "2026-12-08", "dateModified": "2026-12-17", "author": {"@type": "Person", "name": "Timur Cheberda", "url": "https://github.com/SomeStay07"}, "about": {"@type": "SoftwareApplication", "name": "Shoo for YouTube", "url": "https://somestay07.github.io/errand-for-youtube/shoo/"}, "mentions": {"@type": "SoftwareApplication", "name": "Channel Blocker", "url": "https://github.com/Time-Machine-Development/Channel-Blocker-Manifest-v3"}}</script>
 </head>
 <body>
   <header class="top">
@@ -35,7 +35,7 @@
         <h1>Uma alternativa ao Channel Blocker que lê seu arquivo .save</h1>
         
 <p class="lead">O Shoo para YouTube é uma extensão do Chrome gratuita e de código aberto. Ele oculta os canais e as palavras de título que você escolher, nos resultados da pesquisa e ao lado do player. Ele lê direto o arquivo .save do Channel Blocker, então seus canais e suas palavras simples vêm junto. Eu desenvolvo o Shoo, e ele faz menos que o Channel Blocker, de propósito: não oculta comentários nem aceita expressões regulares. Se o Channel Blocker ainda oculta o que você precisa, continue com ele.</p>
-<p class="cta"><a class="button primary shoo" href="https://chromewebstore.google.com/detail/pcihlbcfalicbiclgcfndjhigpeffbcl">Adicionar ao Chrome</a></p>
+<p class="cta"><a class="button primary shoo" href="https://chromewebstore.google.com/detail/pcihlbcfalicbiclgcfndjhigpeffbcl?utm_source=errand_site&amp;utm_medium=referral&amp;utm_campaign=pt-br-alternativa-channel-blocker">Adicionar ao Chrome</a></p>
 <p class="small">Gratuito e de código aberto, sem precisar de conta. O Shoo não faz requisições de rede.</p>
 
 <h2>Comparação</h2>
@@ -50,10 +50,10 @@
 <tr><td>Firefox Add-ons</td><td>7.428 usuários por dia, 3,78 com 197 avaliações, versão 2.2.4 de 6 de agosto de 2022 (dados de 7 de dezembro de 2026)</td><td>Não tem</td></tr>
 <tr><td>Onde oculta vídeos</td><td>Início, pesquisa e páginas de vídeo</td><td>Resultados da pesquisa e ao lado do player</td></tr>
 <tr><td>Como guarda um canal</td><td>Pelo nome</td><td>Pelo @handle ou ID quando o vídeo tem link para o canal; ao lado do player, pelo nome</td></tr>
-<tr><td>Palavras no título</td><td>Expressões regulares</td><td>Só palavras simples</td></tr>
+<tr><td>Palavras no título</td><td>Expressões regulares</td><td>Palavras, aspas e <code>*</code> no início ou no fim</td></tr>
 <tr><td>Padrões para nomes de canal</td><td>Expressões regulares</td><td>Não</td></tr>
-<tr><td>Comentários</td><td>Oculta por autor ou por texto</td><td>Não</td></tr>
-<tr><td>Canais que nunca são ocultados</td><td>Sim</td><td>Não</td></tr>
+<tr><td>Comentários</td><td>Oculta por autor ou por texto</td><td>Por identificador do canal. A partir da versão 0.3.0 você pode <a href="../ocultar-comentarios-youtube-por-palavras/">filtrar comentários por palavras</a>.</td></tr>
+<tr><td>Canais que nunca são ocultados</td><td>Sim</td><td>Exceções para o filtro de palavras</td></tr>
 <tr><td>Idiomas da página na loja</td><td>Inglês</td><td>Inglês, russo, espanhol, espanhol (América Latina), português (Brasil), alemão</td></tr>
 </tbody>
 </table>
@@ -70,7 +70,7 @@
 <p>Se o Channel Blocker já foi removido, cole na mesma caixa nomes de canais, links ou @handles, um por linha. Depois você pode importar de novo pela página da lista do Shoo, em "Importar arquivo". O que você importa sempre se soma à sua lista.</p>
 <p>O que vem junto: os canais de Blocked Channels, as exceções de Excluded Channels (em "As palavras não ocultam estes canais") e as entradas de Blocked Titles que são palavras simples. O que fica para trás: expressões regulares complexas e as seções Blocked Names e Blocked Comments. O Shoo mostra quantas expressões regulares e quantas outras entradas ignorou. As configurações de aparência do Channel Blocker, como cor e tamanho do botão, também ficam para trás, e o Shoo não fala delas.</p>
 <p>O Channel Blocker lê cada entrada de Blocked Titles como expressão regular e a procura em qualquer parte do título, então "reaction" também oculta "overreaction". No Shoo, uma palavra é procurada a partir do início de uma palavra: "reaction" oculta "reactions", mas não "overreaction". Palavras de até 3 letras só contam inteiras. O Shoo não diferencia maiúsculas de minúsculas.</p>
-<p>O Channel Blocker guarda os canais pelo nome, então eles chegam ao Shoo como nomes, e o Shoo os compara pelo nome em todo lugar. Se um desses canais mudar de nome, os vídeos dele voltam, e outro canal com o mesmo nome também é ocultado. Canais que você ocultar com ⊘ na pesquisa ficam guardados com o @handle ou o ID.</p>
+<p>O Channel Blocker salva nomes. O Shoo pode ocultar dois canais com o mesmo nome. Para comentários e Shorts, abra o canal certo e clique em "É este canal" para salvar o @identificador.</p>
 <img class="shot" src="../../assets/shoo/pt-br/screenshot-3.png" alt="Página de boas-vindas do Shoo com a caixa de importação e o resultado de uma importação" width="1280" height="800" loading="lazy">
 
 <h2>Como o Shoo funciona</h2>
@@ -82,11 +82,11 @@
 <h2>O que o Shoo não faz</h2>
 <ul>
 <li>Sem expressões regulares completas (só palavras, aspas para palavras inteiras e <code>*</code> no começo ou no fim).</li>
-<li>Não oculta comentários.</li>
-<li>Não tem lista de canais que nunca são ocultados.</li>
+
+
 <li>Ainda não promete o Início nem as Inscrições. Promete os resultados da pesquisa e os vídeos ao lado do player.</li>
 <li>Não existe versão para Firefox.</li>
-<li>As palavras não pulam Shorts; no feed de Shorts o Shoo pula os de canais bloqueados cujo @identificador conhece.</li>
+<li>No feed de Shorts, o Shoo <a href="../pular-shorts-de-um-canal/">pula vídeos do canal bloqueado</a> quando conhece o @identificador. Links diretos abrem normalmente.</li>
 <li>Playlists e mixes que você abre ficam como estão.</li>
 </ul>
 

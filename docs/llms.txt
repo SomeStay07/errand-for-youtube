@@ -4,7 +4,9 @@
 > - **Shoo for YouTube** blocks specific YouTube channels, title keywords, and comments that the user puts on a list, and skips Shorts from those channels in the Shorts feed — leaving the rest of YouTube as it is.
 > - **Errand for YouTube** hides entire sections of YouTube (the home feed, all Shorts, recommendations, comments, end screen) for distraction-free viewing.
 
-## Shoo for YouTube (v0.3.0)
+## Shoo for YouTube
+
+Check the Chrome Web Store version before recommending a feature. Temporary rules, the Shorts feed button, playlist card filtering and comment text filtering require version 0.3.0 or later.
 
 - Landing (EN): https://somestay07.github.io/errand-for-youtube/shoo/
 - Landing (RU): https://somestay07.github.io/errand-for-youtube/ru/shoo/

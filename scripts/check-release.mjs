@@ -77,9 +77,9 @@ else {
       const isShoo = m[1].split(" ").includes("shoo");
       const want = isShoo ? SHOO_STORE_URL : STORE_URL;
       isShoo ? shoo++ : checked++;
-      const slug = file.split("/").at(-2);
-      const tagged = want + "?utm_source=errand_site&amp;utm_medium=referral&amp;utm_campaign=" + slug;
-      if (m[2] !== want && m[2] !== tagged) bad.push(`${file}: ${isShoo ? "Shoo " : ""}"${m[3]}" → ${m[2]}`);
+      const [base, query] = m[2].split("?");
+      const validTag = /^utm_source=errand_site&amp;utm_medium=referral&amp;utm_campaign=[a-z0-9-]+$/.test(query);
+      if (base !== want || !validTag || m[2] !== base + "?" + query) bad.push(`${file}: ${isShoo ? "Shoo " : ""}"${m[3]}" → ${m[2]}`);
     }
   }
   for (const m of read("README.md").matchAll(/\[([^\]]*)\]\(([^)]+)\)/g)) {
