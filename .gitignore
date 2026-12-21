@@ -4,6 +4,9 @@ dist/
 dist-*/
 .claude/
 notes/
+.private.git/
+временное/
+handoff/
 .e2e-out/
 .mcp.json
 __pycache__/

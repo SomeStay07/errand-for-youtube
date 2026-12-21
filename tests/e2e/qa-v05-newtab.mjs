@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 // qa-tester 0.5.0: does a tab opened from a T1-tripped tab inherit sessionStorage (errandShorts)?
 // Trips a tab with the test's own 302 route (/watch?v=<id> → /shorts/<id>), moves the tripped tab to a
 // normal watch page, then opens /shorts/<other> from it by Cmd-click, middle-click, target=_blank click,
@@ -5,7 +6,7 @@
 import { join } from "node:path";
 import { launch, reporter, consent, sleep, until, closeWelcome, healthOf, newTab, searchVideoUrls, finish } from "./harness.mjs";
 
-const OUTDIR = join(new URL("../..", import.meta.url).pathname, ".e2e-out/qa-050");
+const OUTDIR = join(fileURLToPath(new URL("../..", import.meta.url)), ".e2e-out/qa-050");
 const { check, save } = reporter();
 const ctx = await launch({ name: "qa-v05-newtab" });
 const { context } = ctx;

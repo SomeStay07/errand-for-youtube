@@ -1,8 +1,9 @@
+import { fileURLToPath } from "node:url";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { launch, reporter, consent, sleep, until, closeWelcome, settingsApi, messages, setLang, resetLang } from "./harness.mjs";
 
-const DIR = join(new URL("../..", import.meta.url).pathname, ".e2e-out/v05");
+const DIR = join(fileURLToPath(new URL("../..", import.meta.url)), ".e2e-out/v05");
 mkdirSync(DIR, { recursive: true });
 const { check } = reporter();
 const LOCALES = (process.env.LOCALES || "en,de").split(",");

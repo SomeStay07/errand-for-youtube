@@ -189,6 +189,7 @@ for (const p of PROJECTS) {
       const runner = gateRunnerFailures(out.gate.out);
       if (runner.length) res.error = `run-e2e: ${runner.join("; ").slice(0, 400)}`;
       else if (!res.rows.length) res.error = `the e2e gate printed no results (exit ${out.gate.code}), see ${join(LOG_DIR, `${p.id}-e2e.log`)}`;
+      else if (out.gate.code !== 0 && !res.rows.some((r) => r.status === "FAIL")) res.error = `run-e2e exited with code ${out.gate.code} despite parsed rows, see ${join(LOG_DIR, `${p.id}-e2e.log`)}`;
     }
   } catch (e) {
     res.error = String(e.message || e).slice(0, 300);
@@ -243,4 +244,4 @@ if (process.platform === "darwin" && (NOTIFY === "always" || (NOTIFY === "fail" 
     execFileSync("osascript", ["-e", `display notification "${summary}" with title "Errand weekly check"`]);
   } catch {}
 }
-process.exitCode = failed ? 1 : 0;
+process.exitCode = failed ? 1 : (passed === 0 || !pre.ok) ? 2 : 0;

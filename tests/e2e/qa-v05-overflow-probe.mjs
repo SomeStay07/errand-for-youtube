@@ -1,7 +1,8 @@
+import { fileURLToPath } from "node:url";
 // qa-tester 0.5.0: which element overflows in strict + dark at 1366×768, and does relaxed mode do it too.
 import { join } from "node:path";
 import { launch, consent, sleep, closeWelcome, settingsApi } from "./harness.mjs";
-const OUTDIR = join(new URL("../..", import.meta.url).pathname, ".e2e-out/qa-050");
+const OUTDIR = join(fileURLToPath(new URL("../..", import.meta.url)), ".e2e-out/qa-050");
 const RESULTS = `https://www.youtube.com/results?search_query=${encodeURIComponent("rick astley never gonna give you up")}`;
 const VIDEOS = (process.env.VIDEOS || "dQw4w9WgXcQ").split(",");
 const ctx = await launch({ name: "qa-v05-overflow-probe", width: 1366, height: 768 });

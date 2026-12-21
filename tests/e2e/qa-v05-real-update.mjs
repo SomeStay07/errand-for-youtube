@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 // qa-tester 0.5.0: T2 with the real code. Installs the 0.4.0 files (git d759dcb, extracted to
 // .e2e-out/qa-050/ext040), changes settings through the 0.4.0 popup UI, then swaps in dist/chrome (0.5.0)
 // at the same path and reloads it as an update (Extensions.loadUnpacked). Compares all of storage.local.
@@ -5,7 +6,7 @@ import { cpSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { launch, reporter, consent, sleep, until, finish, EXT } from "./harness.mjs";
 
-const ROOT = new URL("../..", import.meta.url).pathname;
+const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 const OLD = join(ROOT, ".e2e-out/qa-050/ext040");
 const DIR = join(ROOT, ".e2e-out/qa-050/ext-update");
 const { check, save } = reporter();

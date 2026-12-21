@@ -1,11 +1,11 @@
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { consent, sleep, setLang, resetLang } from "/Users/timurceberda/Developer/errand-for-youtube/tests/e2e/harness.mjs";
-import { chromium } from "/Users/timurceberda/Developer/errand-for-youtube/node_modules/playwright-core/index.mjs";
-import { rmSync } from "node:fs";
-const CHROME = `${process.env.HOME}/Library/Caches/ms-playwright/chromium-1234/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing`;
-const EXT = "/Users/timurceberda/Developer/errand-for-youtube/dist/chrome";
+import { CHROME as HARNESS_CHROME, consent, sleep, setLang, resetLang } from "../tests/e2e/harness.mjs";
+import { chromium } from "playwright-core";
+const ROOT = resolve(fileURLToPath(new URL("..", import.meta.url)));
+const CHROME = process.env.CHROME_BIN || HARNESS_CHROME || chromium.executablePath();
+const EXT = process.env.EXT || join(ROOT, "dist", "chrome");
 async function launch({ name, locale, port, width, height }) {
   const profile = join(OUTDIR, `profile-${name}`);
   rmSync(profile, { recursive: true, force: true });
@@ -18,7 +18,6 @@ async function launch({ name, locale, port, width, height }) {
   return { context, worker, extId: worker.url().split("/")[2], errors: [] };
 }
 
-const ROOT = "/Users/timurceberda/Developer/errand-for-youtube";
 const OUTDIR = process.env.SHOTS_OUT;
 const QUERY = "swiftui navigation stack tutorial";
 const LOCALES = (process.env.LOCALES || "en-US:en,ru-RU:ru,es-ES:es,pt-BR:pt_BR,de-DE:de").split(",").map((s) => s.split(":"));
@@ -51,6 +50,7 @@ const report = [];
 const isMain = process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1]);
 
 if (isMain) try {
+  if (!OUTDIR) throw new Error("SHOTS_OUT is required");
   for (const [lang, dir] of LOCALES) {
     setLang(lang);
     const out = join(OUTDIR, dir);

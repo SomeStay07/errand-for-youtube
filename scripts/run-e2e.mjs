@@ -161,4 +161,10 @@ if (stopping) {
   console.log(`e2e gate stopped by ${stopping}: ${rows.length} of ${plan.length} scripts started; not a result`);
   process.exit(130);
 }
-process.exitCode = count("FAIL") ? 1 : 0;
+const executed = count("PASS") + count("FAIL");
+if (executed === 0) {
+  console.log("FAIL e2e gate: 0 scripts executed (check E2E_ONLY / E2E_SKIP filters)");
+  process.exitCode = 2;
+} else {
+  process.exitCode = count("FAIL") ? 1 : 0;
+}

@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 // qa-tester 0.5.0: U1 strict line on watch and question pages (text, not focusable, live transitions),
 // plus the horizontal-overflow check under strict at 1366×768 in dark and light, Errand on vs off.
 // Env: LOCALE=en|ru (ru takes the setLang lock), SCROLL=0 to skip the overflow part.
@@ -5,7 +6,7 @@ import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { launch, reporter, consent, sleep, until, closeWelcome, settingsApi, messages, setLang, resetLang, finish } from "./harness.mjs";
 
-const OUTDIR = join(new URL("../..", import.meta.url).pathname, ".e2e-out/qa-050");
+const OUTDIR = join(fileURLToPath(new URL("../..", import.meta.url)), ".e2e-out/qa-050");
 const TAG = process.env.LOCALE || "en";
 const LOC = { en: "en-US", ru: "ru-RU", de: "de-DE" }[TAG] || TAG;
 const { check, save } = reporter();

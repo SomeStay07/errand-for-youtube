@@ -1,9 +1,10 @@
+import { fileURLToPath } from "node:url";
 // qa-tester 0.5.0: E1 pill beyond v05-pill-fit — sweep of theatre heights (default and strict), 800 px width,
 // fullscreen in and out, real keyboard Tab (no .focus()) vs a plain mouse click on the pill link.
 import { join } from "node:path";
 import { launch, reporter, consent, sleep, until, closeWelcome, settingsApi, finish } from "./harness.mjs";
 
-const OUTDIR = join(new URL("../..", import.meta.url).pathname, ".e2e-out/qa-050");
+const OUTDIR = join(fileURLToPath(new URL("../..", import.meta.url)), ".e2e-out/qa-050");
 const { check, save } = reporter();
 const ctx = await launch({ name: "qa-v05-pill", width: 1366, height: 768 });
 const { context } = ctx;

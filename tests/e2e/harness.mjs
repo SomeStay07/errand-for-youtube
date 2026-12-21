@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 import { chromium } from "playwright-core";
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
@@ -7,7 +8,7 @@ import { alive, PW_CACHE } from "./gate-lock.mjs";
 
 export { acquireGateLock, e2eBusy, GATE_LOCK, gateRunnerFailures, readGateLock, withGateLock } from "./gate-lock.mjs";
 
-const ROOT = new URL("../..", import.meta.url).pathname;
+const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 export const EXT = process.env.EXT || join(ROOT, "dist/chrome");
 export const OUT = process.env.OUT || join(ROOT, ".e2e-out/v02");
 export const QUERY = process.env.QUERY || "swiftui navigation stack tutorial";
@@ -30,11 +31,11 @@ const DIST_FILES = ["lib.js", "content.js", "background.js", "hide.css", "popup.
 
 function listFiles(dir, rel = "") {
   const full = join(dir, rel);
-  if (!existsSync(full)) return [];
+  if (!existsSync(full)) return null;
   if (!statSync(full).isDirectory()) return [rel];
   return readdirSync(full)
     .filter((n) => n !== ".DS_Store")
-    .flatMap((n) => listFiles(dir, rel ? join(rel, n) : n));
+    .flatMap((n) => listFiles(dir, rel ? join(rel, n) : n) || []);
 }
 
 const fileHash = (path, rel) => {
@@ -45,17 +46,35 @@ const fileHash = (path, rel) => {
 
 export function distStale(ext = join(ROOT, "dist/chrome")) {
   const stale = [];
-  for (const rel of DIST_FILES.flatMap((f) => listFiles(ROOT, f))) {
-    const built = join(ext, rel);
-    if (!existsSync(built)) stale.push(`${rel} (missing in dist)`);
-    else if (fileHash(join(ROOT, rel), rel) !== fileHash(built, rel)) stale.push(rel);
+  let checked = 0;
+  for (const entry of DIST_FILES) {
+    const files = listFiles(ROOT, entry);
+    if (!files || !files.length) {
+      stale.push(`${entry} (missing in source ROOT=${ROOT})`);
+      continue;
+    }
+    for (const rel of files) {
+      checked++;
+      const built = join(ext, rel);
+      if (!existsSync(built)) stale.push(`${rel} (missing in dist)`);
+      else if (fileHash(join(ROOT, rel), rel) !== fileHash(built, rel)) stale.push(rel);
+    }
   }
+  if (!existsSync(join(ext, "manifest.json"))) stale.push(`manifest.json (missing in ext=${ext})`);
+  if (checked === 0) stale.push(`NO_INPUT (0 source files checked under ROOT=${ROOT})`);
   return stale;
 }
 
 export function sourceHash() {
+  const all = [];
+  for (const entry of DIST_FILES) {
+    const files = listFiles(ROOT, entry);
+    if (!files || !files.length) throw new Error(`sourceHash: missing required source ${entry} under ROOT=${ROOT}`);
+    all.push(...files);
+  }
+  if (!all.length) throw new Error(`sourceHash: 0 source files under ROOT=${ROOT}`);
   const h = createHash("sha256");
-  for (const rel of DIST_FILES.flatMap((f) => listFiles(ROOT, f)).sort()) h.update(rel).update(readFileSync(join(ROOT, rel)));
+  for (const rel of all.sort()) h.update(rel).update(readFileSync(join(ROOT, rel)));
   return h.digest("hex").slice(0, 12);
 }
 

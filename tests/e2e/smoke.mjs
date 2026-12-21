@@ -1,8 +1,9 @@
+import { fileURLToPath } from "node:url";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { launch, reporter, consent, until, finish, sleep, QUERY } from "./harness.mjs";
 
-const SHOTS = process.env.OUT || new URL("../../.e2e-out", import.meta.url).pathname;
+const SHOTS = process.env.OUT || fileURLToPath(new URL("../../.e2e-out", import.meta.url));
 const VIDEO = process.env.VIDEO === "1";
 mkdirSync(SHOTS, { recursive: true });
 
