@@ -72,6 +72,23 @@
 <p>If BlockTube is already gone, paste channel links, @handles or names into the same box, one per line. Later you can import again from Shoo's list page with "Import a file". Imports always add to your list.</p>
 <p>Shoo imports channel names and IDs. It puts ordinary BlockTube title words in quotes for whole-word matching and converts some simple patterns. Check the import summary for skipped patterns, individual videos, comment rules and JavaScript. Video length settings stay in BlockTube.</p>
 <p>Channels you blocked from BlockTube's menu on YouTube usually arrive with their names, because BlockTube writes the name next to the ID. Channels whose ID you typed into its settings arrive with the ID only, and Shoo's import says how many. At first Shoo misses those in most places. If one of their videos still shows up, hide it once and Shoo will remember the channel.</p>
+<h3>Field-by-field import test (Shoo 0.3.0)</h3>
+<p>Checked on December 26, 2026 against Shoo 0.3.0 (<code>lib.js</code>) using synthetic <code>blocktube_backup.json</code> files:</p>
+<div class="table">
+<table>
+<thead><tr><th>BlockTube field</th><th>What Shoo 0.3.0 does</th></tr></thead>
+<tbody>
+<tr><td><code>filterData.channelId</code> with context-menu comment</td><td>Imports both ID and channel name; enriches an existing ID-only entry in Shoo instead of creating a duplicate</td></tr>
+<tr><td><code>filterData.channelId</code> without comment</td><td>Imports as ID-only and warns how many entries need a visit to learn their name or @handle</td></tr>
+<tr><td><code>filterData.channelName</code> (plain name or @handle)</td><td>Imports directly; if the channel is already in "Words don't hide these channels", keeps the allow list and reports a conflict</td></tr>
+<tr><td><code>filterData.title</code> (plain word)</td><td>Wraps in quotes (<code>"word"</code>) for whole-word matching</td></tr>
+<tr><td><code>filterData.title</code> (simple alternation regex like <code>/\b(a|b)\b/i</code>)</td><td>Splits and converts into quoted whole words</td></tr>
+<tr><td>Anchored or complex regex, <code>videoId</code>, <code>comment</code>, <code>javascript</code></td><td>Skipped and counted clearly in the import summary</td></tr>
+<tr><td><code>vidLength</code> and options (<code>shorts</code>, <code>movies</code>, <code>mixes</code>, <code>trending</code>, <code>percent_watched_hide</code>)</td><td>Listed in the import summary as settings that stay in BlockTube</td></tr>
+<tr><td>Undo import</td><td>Removes only the imported entries and reverts enriched channels back to their pre-import state</td></tr>
+</tbody>
+</table>
+</div>
 <img class="shot" src="../assets/shoo/screenshot-3.png" alt="Shoo&#x27;s welcome page after a BlockTube import: Channels added: 279, words: 3, and Undo import" width="1280" height="800" loading="lazy">
 
 <h2>How Shoo works</h2>

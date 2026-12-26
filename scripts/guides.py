@@ -286,29 +286,40 @@ PAGES = [
         "slug": "alternatives", "loc": "en", "depth": 1,
         "title": "Unhook alternatives: YouTube distraction blockers compared",
         "h1": "Unhook, UnTrap, Remove YouTube Suggestions and others compared",
-        "desc": "Free and paid extensions that hide YouTube Shorts and recommendations, compared by price, source code, browsers and last update, including Unhook, UnTrap and Errand.",
-        "modified": REVIEW_DATE,
+        "desc": "Free and paid extensions that hide YouTube Shorts and recommendations, compared by price, source code, browsers and last update, including Unhook, UnTrap, One Last Video and Errand.",
+        "modified": "2026-12-26",
         "body": f"""
 <p class="lead">Most of these hide Shorts and recommendations. They differ in price, whether you can read the code, which browsers they run in, and the one thing each does best. If another one fits you better, use it.</p>
 <div class="table">
 <table>
 <thead><tr><th>Extension</th><th>Price</th><th>Source code</th><th>Browsers</th><th>Last update</th><th>Best at</th></tr></thead>
 <tbody>
-<tr><td><a href="../">Errand</a></td><td>Free</td><td>Open, GPL-3.0</td><td>Chrome</td><td>December 8, 2026 (0.5.0)</td><td>Ending the visit: it asks what you came for and offers to close the tab. Shows "!" if Shorts slip through or it can't find a part it checks after a YouTube change</td></tr>
+<tr><td><a href="../">Errand</a></td><td>Free</td><td>Open, GPL-3.0</td><td>Chrome</td><td>December 8, 2026 (0.5.0)</td><td>Both ends of a visit: asks what you came for instead of the home feed, hides Shorts and recommendations, and offers to close the tab when the video ends. Shows "!" if a checked part breaks after a YouTube change</td></tr>
+<tr><td>One Last Video</td><td>Free</td><td>Not published on store page</td><td>Chrome</td><td>November 2026 (0.3.2)</td><td>Opt-in stop on a single video: a "Stop after this video" button hides recommendations and prompts to close the tab when it ends</td></tr>
 <tr><td>Unhook</td><td>Free</td><td>Closed</td><td>Chrome, Firefox, Edge</td><td>March 2026 (Chrome), April 2026 (Firefox)</td><td>Simple on/off switches for many page parts</td></tr>
 <tr><td>UnTrap</td><td>Free core features, paid upgrade</td><td>Closed</td><td>Chrome, Firefox, Edge, Safari (also iPhone and iPad)</td><td>October 2026</td><td>A very long list of settings, content filters, AI video summaries</td></tr>
 <tr><td>Remove YouTube Suggestions</td><td>Free core features, premium for a few dollars a month</td><td>Open, MPL-2.0</td><td>Chrome, Firefox</td><td>October 2026</td><td>Many options, including a schedule and a 10-second timer before settings change</td></tr>
 <tr><td>BlockTube</td><td>Free</td><td>Open, GPL-3.0</td><td>Chrome, Firefox</td><td>February 2026</td><td>Blocking specific channels and keywords. <a href="../blocktube-alternative/">Moving a BlockTube list to Shoo</a></td></tr>
-<tr><td><a href="../shoo/">Shoo</a>, same maker as Errand</td><td>Free</td><td>Open, GPL-3.0</td><td>Chrome</td><td>December 16, 2026 (0.2.0 in Chrome)</td><td>Hiding selected channels, comments by those authors and videos by title words. Imports BlockTube and Channel Blocker lists</td></tr>
+<tr><td><a href="../shoo/">Shoo</a>, same maker as Errand</td><td>Free</td><td>Open, GPL-3.0</td><td>Chrome</td><td>December 17, 2026 (0.3.0 in Chrome)</td><td>Hiding selected channels, comments by those authors or words, skipping listed channels in the Shorts feed, and hiding videos by title words. Imports BlockTube and Channel Blocker lists</td></tr>
 <tr><td>Control Panel for YouTube</td><td>Free in Chrome, Firefox and Edge</td><td>Published on GitHub</td><td>Chrome, Firefox, Edge, Safari</td><td>October 2026</td><td>Fine-grained layout tweaks</td></tr>
 </tbody>
 </table>
 </div>
-<p class="small">As of November 3, 2026, from each extension's own site and store pages: <a href="https://unhook.app/">unhook.app</a>, <a href="https://untrap.app/">untrap.app</a>, <a href="https://lawrencehook.com/rys/premium/">Remove YouTube Suggestions premium</a>, <a href="https://github.com/amitbl/blocktube">BlockTube on GitHub</a>, <a href="https://soitis.dev/control-panel-for-youtube">soitis.dev</a>, and their Chrome Web Store and Firefox Add-ons pages. I checked the Errand and Shoo versions in the Chrome Web Store on December 16, 2026. Prices and features change; <a href="https://github.com/SomeStay07/errand-for-youtube/issues">tell me</a> if something here is out of date.</p>
+<p class="small">As of November 3, 2026, from each extension's own site and store pages: <a href="https://unhook.app/">unhook.app</a>, <a href="https://untrap.app/">untrap.app</a>, <a href="https://lawrencehook.com/rys/premium/">Remove YouTube Suggestions premium</a>, <a href="https://github.com/amitbl/blocktube">BlockTube on GitHub</a>, <a href="https://soitis.dev/control-panel-for-youtube">soitis.dev</a>, and their Chrome Web Store and Firefox Add-ons pages. I checked Errand, Shoo and <a href="https://chromewebstore.google.com/detail/one-last-video/bhjhlpmlkkjcndnnofhljhmlonienghj">One Last Video</a> in the Chrome Web Store on December 26, 2026. Prices and features change; <a href="https://github.com/SomeStay07/errand-for-youtube/issues">tell me</a> if something here is out of date.</p>
+
+<h2>Ending after one video</h2>
+<p>If your main problem is opening YouTube for one lecture or tutorial and still watching 40 minutes later, the tools behave differently at the end of a video:</p>
+<ul>
+<li><strong>YouTube Autoplay off:</strong> stops the next video from starting, but leaves the end screen, end cards, sidebar recommendations and home feed visible.</li>
+<li><strong>Unhook:</strong> hides feeds, Shorts and end cards well, but does not ask why you opened YouTube or prompt you to close the tab when the video finishes.</li>
+<li><strong>One Last Video:</strong> lets you keep regular YouTube until you press "Stop after this video" on a watch page; then it hides recommendations and shows a close-tab prompt at the end.</li>
+<li><strong>Errand:</strong> frames both ends by default. Home asks "What are you here for?" instead of showing the feed (or opens Subscriptions), and Shorts and recommendations stay hidden. When a video outside a playlist or Mix finishes, Errand asks "Got what you came for?" with a Close tab button. See the walkthrough: <a href="../stop-youtube-after-one-video/">how to stop watching YouTube after one video</a>.</li>
+</ul>
 
 <h2>When to pick something else</h2>
 <ul>
-<li>You want to block particular channels or words: <a href="../shoo/">Shoo for YouTube</a>, which I also make. It hides the channels and title words you pick, in search and next to the player, and imports BlockTube lists. BlockTube works in Chrome and Firefox and also has regex, comment and JavaScript filters.</li>
+<li>You want to block particular channels or words: <a href="../shoo/">Shoo for YouTube</a>, which I also make. It hides the channels and title words you pick, hides comments by channel or word, skips listed channels in the Shorts feed, and imports BlockTube and Channel Blocker lists. BlockTube works in Chrome and Firefox and also has full regex, single-video, video-length and JavaScript filters.</li>
+<li>You want to keep the regular home feed and Shorts and only mark occasional videos as your last: One Last Video.</li>
 <li>You watch in Safari on an iPhone or iPad: UnTrap or Control Panel for YouTube. Neither changes the YouTube app itself.</li>
 <li>You want every possible switch: Control Panel for YouTube, UnTrap or Remove YouTube Suggestions.</li>
 </ul>
@@ -644,7 +655,7 @@ PAGES = [
         ],
     },
     {
-        "slug": "blocktube-alternative", "loc": "en", "depth": 1, "product": "shoo", "modified": REVIEW_DATE,
+        "slug": "blocktube-alternative", "loc": "en", "depth": 1, "product": "shoo", "modified": "2026-12-26",
         "title": "BlockTube alternative for Chrome: Shoo for YouTube",
         "h1": "A BlockTube alternative that imports your list",
         "desc": "Shoo blocks YouTube channels and title keywords and imports your blocktube_backup.json. Free and open source. What moves over, and what doesn't.",
@@ -688,6 +699,23 @@ PAGES = [
 <p>If BlockTube is already gone, paste channel links, @handles or names into the same box, one per line. Later you can import again from Shoo's list page with "Import a file". Imports always add to your list.</p>
 <p>Shoo imports channel names and IDs. It puts ordinary BlockTube title words in quotes for whole-word matching and converts some simple patterns. Check the import summary for skipped patterns, individual videos, comment rules and JavaScript. Video length settings stay in BlockTube.</p>
 <p>Channels you blocked from BlockTube's menu on YouTube usually arrive with their names, because BlockTube writes the name next to the ID. Channels whose ID you typed into its settings arrive with the ID only, and Shoo's import says how many. At first Shoo misses those in most places. If one of their videos still shows up, hide it once and Shoo will remember the channel.</p>
+<h3>Field-by-field import test (Shoo 0.3.0)</h3>
+<p>Checked on December 26, 2026 against Shoo 0.3.0 (<code>lib.js</code>) using synthetic <code>blocktube_backup.json</code> files:</p>
+<div class="table">
+<table>
+<thead><tr><th>BlockTube field</th><th>What Shoo 0.3.0 does</th></tr></thead>
+<tbody>
+<tr><td><code>filterData.channelId</code> with context-menu comment</td><td>Imports both ID and channel name; enriches an existing ID-only entry in Shoo instead of creating a duplicate</td></tr>
+<tr><td><code>filterData.channelId</code> without comment</td><td>Imports as ID-only and warns how many entries need a visit to learn their name or @handle</td></tr>
+<tr><td><code>filterData.channelName</code> (plain name or @handle)</td><td>Imports directly; if the channel is already in "Words don't hide these channels", keeps the allow list and reports a conflict</td></tr>
+<tr><td><code>filterData.title</code> (plain word)</td><td>Wraps in quotes (<code>"word"</code>) for whole-word matching</td></tr>
+<tr><td><code>filterData.title</code> (simple alternation regex like <code>/\\b(a|b)\\b/i</code>)</td><td>Splits and converts into quoted whole words</td></tr>
+<tr><td>Anchored or complex regex, <code>videoId</code>, <code>comment</code>, <code>javascript</code></td><td>Skipped and counted clearly in the import summary</td></tr>
+<tr><td><code>vidLength</code> and options (<code>shorts</code>, <code>movies</code>, <code>mixes</code>, <code>trending</code>, <code>percent_watched_hide</code>)</td><td>Listed in the import summary as settings that stay in BlockTube</td></tr>
+<tr><td>Undo import</td><td>Removes only the imported entries and reverts enriched channels back to their pre-import state</td></tr>
+</tbody>
+</table>
+</div>
 {shot("en", 3, "Shoo's welcome page after a BlockTube import: Channels added: 279, words: 3, and Undo import")}
 
 <h2>How Shoo works</h2>
@@ -814,7 +842,7 @@ PAGES = [
 <p>The full list of limits is on <a href="../shoo/">Shoo's page</a>.</p>
 
 <h2>Other extensions</h2>
-<p><a href="https://chromewebstore.google.com/detail/bbeaicapbccfllodepmimpkgecanonai">BlockTube</a> (100,000 users, last updated 2026-02-09) blocks channels too, plus titles, video IDs and comments, with keywords or regex. <a href="https://chromewebstore.google.com/detail/nfkmalbckemmklibjddenhnofgnfcdfp">Channel Blocker</a> (100,000 users, last updated 2024-08-05) blocks channels, title words and comments, with regex. Figures are from the Chrome Web Store, 2026-12-06. Shoo imports channels and plain title words from both. Regex, single videos, comment filters, exceptions and BlockTube's JavaScript filters stay behind (<a href="../blocktube-alternative/">moving from BlockTube</a>, <a href="../channel-blocker-alternative/">moving from Channel Blocker</a>).</p>
+<p><a href="https://chromewebstore.google.com/detail/bbeaicapbccfllodepmimpkgecanonai">BlockTube</a> (100,000 users, last updated 2026-02-09) blocks channels too, plus titles, video IDs and comments, with keywords or regex. <a href="https://chromewebstore.google.com/detail/nfkmalbckemmklibjddenhnofgnfcdfp">Channel Blocker</a> (100,000 users, last updated 2024-08-05) blocks channels, title words and comments, with regex. Figures are from the Chrome Web Store, 2026-12-06. Shoo imports channels, plain title words, some simple BlockTube title patterns, and Channel Blocker channel exceptions. Complex regex, single videos, comment rules and BlockTube's JavaScript filters stay behind (<a href="../blocktube-alternative/">moving from BlockTube</a>, <a href="../channel-blocker-alternative/">moving from Channel Blocker</a>).</p>
 
 <h2>Questions</h2>
 <h3>How do I unblock a channel?</h3>
@@ -909,7 +937,7 @@ PAGES = [
 <p>The full list of limits is on <a href="../shoo/">Shoo's page</a>.</p>
 
 <h2>Other extensions</h2>
-<p><a href="https://chromewebstore.google.com/detail/bbeaicapbccfllodepmimpkgecanonai">BlockTube</a> (100,000 users, last updated 2026-02-09) blocks by title too, plus channels, video IDs and comments, with keywords or regex. <a href="https://chromewebstore.google.com/detail/nfkmalbckemmklibjddenhnofgnfcdfp">Channel Blocker</a> (100,000 users, last updated 2024-08-05) blocks title words, channels and comments, with regex. Figures are from the Chrome Web Store, 2026-12-06. Shoo imports plain title words and channels from both. Regex, single videos, comment filters, exceptions and BlockTube's JavaScript filters stay behind (<a href="../blocktube-alternative/">moving from BlockTube</a>, <a href="../channel-blocker-alternative/">moving from Channel Blocker</a>).</p>
+<p><a href="https://chromewebstore.google.com/detail/bbeaicapbccfllodepmimpkgecanonai">BlockTube</a> (100,000 users, last updated 2026-02-09) blocks by title too, plus channels, video IDs and comments, with keywords or regex. <a href="https://chromewebstore.google.com/detail/nfkmalbckemmklibjddenhnofgnfcdfp">Channel Blocker</a> (100,000 users, last updated 2024-08-05) blocks title words, channels and comments, with regex. Figures are from the Chrome Web Store, 2026-12-06. Shoo imports plain title words, channels, some simple BlockTube title patterns, and Channel Blocker channel exceptions. Complex regex, single videos, comment rules and BlockTube's JavaScript filters stay behind (<a href="../blocktube-alternative/">moving from BlockTube</a>, <a href="../channel-blocker-alternative/">moving from Channel Blocker</a>).</p>
 
 <h2>Questions</h2>
 <h3>Can it block AI videos?</h3>
