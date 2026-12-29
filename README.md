@@ -1,14 +1,14 @@
 # Errand for YouTube
 
-> **Try it:** [Chrome Web Store](https://chromewebstore.google.com/detail/jhpaobkpbnidoaemnkojmkmnddoegdhg) · [Website](https://somestay07.github.io/errand-for-youtube)
+> **Try it:** [Chrome Web Store](https://chromewebstore.google.com/detail/jhpaobkpbnidoaemnkojmkmnddoegdhg) · [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/errand-for-youtube/) · [Website](https://somestay07.github.io/errand-for-youtube)
 
-YouTube always has one more video for you. **Errand for YouTube is a free, open-source Chrome extension that hides YouTube Shorts, the home feed, recommendations and the end screen, and offers to close the tab when your video ends.**
+YouTube always has one more video for you. **Errand for YouTube is a free, open-source Chrome and Firefox extension that hides YouTube Shorts, the home feed, recommendations and the end screen, and offers to close the tab when your video ends.**
 
 An alternative to Unhook, UnTrap and Remove YouTube Suggestions ([comparison](https://somestay07.github.io/errand-for-youtube/alternatives/)). To hide particular channels, see [Shoo for YouTube](https://somestay07.github.io/errand-for-youtube/shoo/).
 
-[Chrome Web Store](https://chromewebstore.google.com/detail/jhpaobkpbnidoaemnkojmkmnddoegdhg) · [Website](https://somestay07.github.io/errand-for-youtube) · [По-русски](#по-русски)
+[Chrome Web Store](https://chromewebstore.google.com/detail/jhpaobkpbnidoaemnkojmkmnddoegdhg) · [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/errand-for-youtube/) · [Website](https://somestay07.github.io/errand-for-youtube) · [По-русски](#по-русски)
 
-Status, 2026-12-08: version 0.5.0 is in the Chrome Web Store. Automated end-to-end tests run every week on live YouTube in a signed-out browser, last on 2026-12-07, and a test checks that the shipped code makes no network requests. Video playback and the end-of-video question were last checked by hand on 2026-11-10, for 0.4.0.
+Status, 2026-12-29: version 0.5.0 is live in the Chrome Web Store and on Firefox Add-ons. Automated end-to-end tests run every week on live YouTube in a signed-out browser, last on 2026-12-07, and a test checks that the shipped code makes no network requests. Video playback and the end-of-video question were last checked by hand on 2026-11-10, for 0.4.0.
 
 ![Errand: YouTube home asks what you came for](store/images/en/screenshot-1.png)
 
@@ -53,10 +53,10 @@ License: GPL-3.0.
 
 YouTube всегда подсунет ещё одно видео. Errand прячет Shorts, главную ленту, рекомендации и конечную заставку. Вместо ленты главная спрашивает: "Что ищете?" В конце видео следующее не включается само, если это не плейлист или микс, и Errand предлагает закрыть вкладку. Рекомендации открываются по кнопке через 10 секунд, комментарии по кнопке сразу.
 
-Бесплатно, код открыт, аккаунт не нужен. Запросов в сеть расширение не делает. Ставится из Chrome Web Store, в том числе в Яндекс Браузер, Brave и Vivaldi. Скрыть отдельные каналы можно в [Shoo for YouTube](https://somestay07.github.io/errand-for-youtube/ru/shoo/).
+Бесплатно, код открыт, аккаунт не нужен. Запросов в сеть расширение не делает. Ставится из Chrome Web Store (в том числе в Яндекс Браузер, Brave и Vivaldi) и Firefox Add-ons. Скрыть отдельные каналы можно в [Shoo for YouTube](https://somestay07.github.io/errand-for-youtube/ru/shoo/).
 
-[Установить из Chrome Web Store](https://chromewebstore.google.com/detail/jhpaobkpbnidoaemnkojmkmnddoegdhg)
+[Установить из Chrome Web Store](https://chromewebstore.google.com/detail/jhpaobkpbnidoaemnkojmkmnddoegdhg) · [Установить в Firefox](https://addons.mozilla.org/en-US/firefox/addon/errand-for-youtube/)
 
-Состояние на 2026-12-08: в Chrome Web Store версия 0.5.0. Автотесты гоняются раз в неделю на живом YouTube без входа в аккаунт, последний раз 2026-12-07. Отдельный тест проверяет, что код расширения не делает запросов в сеть. Воспроизведение видео и вопрос в конце видео последний раз проверяли вручную 2026-11-10, на версии 0.4.0.
+Состояние на 2026-12-29: версия 0.5.0 опубликована в Chrome Web Store и Firefox Add-ons. Автотесты гоняются раз в неделю на живом YouTube без входа в аккаунт, последний раз 2026-12-07. Отдельный тест проверяет, что код расширения не делает запросов в сеть. Воспроизведение видео и вопрос в конце видео последний раз проверяли вручную 2026-11-10, на версии 0.4.0.
 
 Помочь с переводом: Errand есть на английском, русском, испанском, португальском (Бразилия) и немецком. Чтобы добавить язык или поправить строку, [напишите на GitHub](https://github.com/SomeStay07/errand-for-youtube/issues).

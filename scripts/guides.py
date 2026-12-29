@@ -13,13 +13,21 @@ GH = "https://github.com/SomeStay07/errand-for-youtube"
 PUBLISHED = "2026-11-03"
 UPDATED = "2026-11-07"
 V05_UPDATED = "2026-11-25"
-STORE = {"chrome": "https://chromewebstore.google.com/detail/jhpaobkpbnidoaemnkojmkmnddoegdhg", "firefox": GH, "edge": GH}
+STORE = {"chrome": "https://chromewebstore.google.com/detail/jhpaobkpbnidoaemnkojmkmnddoegdhg", "firefox": "https://addons.mozilla.org/en-US/firefox/addon/errand-for-youtube/", "edge": GH}
 
 SHOO_LIVE = "2026-11-25"
 SHOO_PUBLISHED = "2026-11-25"
 SHOO_QUESTIONS = "2026-12-06"
 SHOO_I18N = "2026-12-08"
 SHOO_STORE = "https://chromewebstore.google.com/detail/pcihlbcfalicbiclgcfndjhigpeffbcl"
+SHOO_FIREFOX = "https://addons.mozilla.org/en-US/firefox/addon/shoo-for-youtube/"
+FIREFOX_CTA = {
+    "en": "Add to Firefox",
+    "ru": "Установить в Firefox",
+    "es": "Agregar a Firefox",
+    "pt-BR": "Adicionar ao Firefox",
+    "de": "Zu Firefox hinzufügen",
+}
 SHOO_GH = "https://github.com/SomeStay07/shoo-for-youtube"
 MONTHS = {
     "en": ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
@@ -87,7 +95,7 @@ def shot(loc, n, alt, lazy=True):
 def shoo_app(loc):
     ru = loc == "ru"
     ld = {
-        "@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Shoo for YouTube", "applicationCategory": "BrowserApplication", "operatingSystem": "Chrome on desktop", "softwareVersion": "0.3.0", "inLanguage": loc,
+        "@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Shoo for YouTube", "applicationCategory": "BrowserApplication", "operatingSystem": "Chrome, Firefox on desktop", "softwareVersion": "0.3.0", "inLanguage": loc,
         "description": "Блокирует выбранные каналы YouTube, карточки плейлистов и миксов, слова в названиях (в том числе временные на 7 или 30 дней от спойлеров) и комментарии, пропускает Shorts с кнопкой ⊘ прямо на ролике и переносит списки из BlockTube и Channel Blocker." if ru else "Blocks chosen YouTube channels, playlist and mix cards, title keywords (including 7- or 30-day spoiler timers), and comments, skips Shorts with an on-Short ⊘ button, and imports lists from BlockTube and Channel Blocker.",
         "featureList": [
             "Скрытие каналов YouTube в один клик кнопкой ⊘ (на видео, комментариях и Shorts)",
@@ -107,7 +115,7 @@ def shoo_app(loc):
             "Zero network requests, never rewrites YouTube responses, public breakage log, open source GPL-3.0",
         ],
         "url": f"{SITE}/{'ru/' if ru else ''}shoo/", "image": PRODUCTS["shoo"]["og"][loc], "installUrl": SHOO_STORE, "isAccessibleForFree": True,
-        "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "license": "https://www.gnu.org/licenses/gpl-3.0.html", "author": AUTHOR, "sameAs": [SHOO_GH, SHOO_STORE],
+        "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "license": "https://www.gnu.org/licenses/gpl-3.0.html", "author": AUTHOR, "sameAs": [SHOO_GH, SHOO_STORE, SHOO_FIREFOX],
     }
     if ru:
         ld["alternateName"] = "Shoo для YouTube"
@@ -208,7 +216,7 @@ def link(p, loc):
     return "../" * p["depth"] + LANG_DIR[loc] + family(p)[loc] + "/"
 
 GUIDE_DATE = "2026-12-16"
-REVIEW_DATE = "2026-12-17"
+REVIEW_DATE = "2026-12-29"
 
 PAGES = [
     {
@@ -287,20 +295,20 @@ PAGES = [
         "title": "Unhook alternatives: YouTube distraction blockers compared",
         "h1": "Unhook, UnTrap, Remove YouTube Suggestions and others compared",
         "desc": "Free and paid extensions that hide YouTube Shorts and recommendations, compared by price, source code, browsers and last update, including Unhook, UnTrap, One Last Video and Errand.",
-        "modified": "2026-12-26",
+        "modified": REVIEW_DATE,
         "body": f"""
 <p class="lead">Most of these hide Shorts and recommendations. They differ in price, whether you can read the code, which browsers they run in, and the one thing each does best. If another one fits you better, use it.</p>
 <div class="table">
 <table>
 <thead><tr><th>Extension</th><th>Price</th><th>Source code</th><th>Browsers</th><th>Last update</th><th>Best at</th></tr></thead>
 <tbody>
-<tr><td><a href="../">Errand</a></td><td>Free</td><td>Open, GPL-3.0</td><td>Chrome</td><td>December 8, 2026 (0.5.0)</td><td>Both ends of a visit: asks what you came for instead of the home feed, hides Shorts and recommendations, and offers to close the tab when the video ends. Shows "!" if a checked part breaks after a YouTube change</td></tr>
+<tr><td><a href="../">Errand</a></td><td>Free</td><td>Open, GPL-3.0</td><td>Chrome, Firefox</td><td>December 8, 2026 (0.5.0 Chrome), December 29, 2026 (0.5.0 Firefox)</td><td>Both ends of a visit: asks what you came for instead of the home feed, hides Shorts and recommendations, and offers to close the tab when the video ends. Shows "!" if a checked part breaks after a YouTube change</td></tr>
 <tr><td>One Last Video</td><td>Free</td><td>Not published on store page</td><td>Chrome</td><td>November 2026 (0.3.2)</td><td>Opt-in stop on a single video: a "Stop after this video" button hides recommendations and prompts to close the tab when it ends</td></tr>
 <tr><td>Unhook</td><td>Free</td><td>Closed</td><td>Chrome, Firefox, Edge</td><td>March 2026 (Chrome), April 2026 (Firefox)</td><td>Simple on/off switches for many page parts</td></tr>
 <tr><td>UnTrap</td><td>Free core features, paid upgrade</td><td>Closed</td><td>Chrome, Firefox, Edge, Safari (also iPhone and iPad)</td><td>October 2026</td><td>A very long list of settings, content filters, AI video summaries</td></tr>
 <tr><td>Remove YouTube Suggestions</td><td>Free core features, premium for a few dollars a month</td><td>Open, MPL-2.0</td><td>Chrome, Firefox</td><td>October 2026</td><td>Many options, including a schedule and a 10-second timer before settings change</td></tr>
 <tr><td>BlockTube</td><td>Free</td><td>Open, GPL-3.0</td><td>Chrome, Firefox</td><td>February 2026</td><td>Blocking specific channels and keywords. <a href="../blocktube-alternative/">Moving a BlockTube list to Shoo</a></td></tr>
-<tr><td><a href="../shoo/">Shoo</a>, same maker as Errand</td><td>Free</td><td>Open, GPL-3.0</td><td>Chrome</td><td>December 17, 2026 (0.3.0 in Chrome)</td><td>Hiding selected channels, comments by those authors or words, skipping listed channels in the Shorts feed, and hiding videos by title words. Imports BlockTube and Channel Blocker lists</td></tr>
+<tr><td><a href="../shoo/">Shoo</a>, same maker as Errand</td><td>Free</td><td>Open, GPL-3.0</td><td>Chrome, Firefox</td><td>December 17, 2026 (0.3.0 Chrome), December 29, 2026 (0.3.0 Firefox)</td><td>Hiding selected channels, comments by those authors or words, skipping listed channels in the Shorts feed, and hiding videos by title words. Imports BlockTube and Channel Blocker lists</td></tr>
 <tr><td>Control Panel for YouTube</td><td>Free in Chrome, Firefox and Edge</td><td>Published on GitHub</td><td>Chrome, Firefox, Edge, Safari</td><td>October 2026</td><td>Fine-grained layout tweaks</td></tr>
 </tbody>
 </table>
@@ -655,7 +663,7 @@ PAGES = [
         ],
     },
     {
-        "slug": "blocktube-alternative", "loc": "en", "depth": 1, "product": "shoo", "modified": "2026-12-26",
+        "slug": "blocktube-alternative", "loc": "en", "depth": 1, "product": "shoo", "modified": REVIEW_DATE,
         "title": "BlockTube alternative for Chrome: Shoo for YouTube",
         "h1": "A BlockTube alternative that imports your list",
         "desc": "Shoo blocks YouTube channels and title keywords and imports your blocktube_backup.json. Free and open source. What moves over, and what doesn't.",
@@ -672,9 +680,9 @@ PAGES = [
 <tbody>
 <tr><td>Price</td><td>Free</td><td>Free</td></tr>
 <tr><td>Source code</td><td>Open, GPL-3.0</td><td>Open, GPL-3.0</td></tr>
-<tr><td>Browsers</td><td>Chrome, Firefox</td><td>Chrome</td></tr>
+<tr><td>Browsers</td><td>Chrome, Firefox</td><td>Chrome, Firefox</td></tr>
 <tr><td>Chrome Web Store</td><td>100,000 users, 3.9 from 832 ratings, version 0.4.8 from February 9, 2026 (as of November 25, 2026)</td><td>Live since {SHOO_LIVE_EN}, no ratings yet</td></tr>
-<tr><td>Firefox Add-ons</td><td>34,527 daily users, 3.87 from 538 ratings, updated February 20, 2026 (as of November 25, 2026)</td><td>Not there</td></tr>
+<tr><td>Firefox Add-ons</td><td>34,527 daily users, 3.87 from 538 ratings, updated February 20, 2026 (as of November 25, 2026)</td><td><a href="{SHOO_FIREFOX}">Live since December 29, 2026 (0.3.0)</a></td></tr>
 <tr><td>Channels</td><td>Yes</td><td>Yes</td></tr>
 <tr><td>Title words</td><td>Plain words or regex</td><td>Words, quotes (<code>"word"</code>), edge <code>*</code></td></tr>
 <tr><td>Single videos</td><td>Yes</td><td>No</td></tr>
@@ -729,7 +737,6 @@ PAGES = [
 <li>No full regex (only words, quotes for whole words, and <code>*</code> at the start or end).</li>
 <li>No video length or JavaScript filters.</li>
 <li>It can't hide a single video, only a channel or a word.</li>
-<li>No Firefox version.</li>
 <li>In the Shorts feed, Shoo <a href="../skip-shorts-by-channel/">skips a blocked channel</a> when it knows its @handle. A Short opened directly still plays.</li>
 <li>Playlists and mixes you open are left alone.</li>
 </ul>
@@ -758,9 +765,9 @@ PAGES = [
 <tbody>
 <tr><td>Цена</td><td>Бесплатно</td><td>Бесплатно</td></tr>
 <tr><td>Код</td><td>Открыт, GPL-3.0</td><td>Открыт, GPL-3.0</td></tr>
-<tr><td>Браузеры</td><td>Chrome, Firefox</td><td>Chrome</td></tr>
+<tr><td>Браузеры</td><td>Chrome, Firefox</td><td>Chrome, Firefox</td></tr>
 <tr><td>Chrome Web Store</td><td>100 000 пользователей, 3,9 по 832 оценкам, версия 0.4.8 от 9 февраля 2026 (на 25 ноября 2026)</td><td>Вышел {SHOO_LIVE_RU}, оценок пока нет</td></tr>
-<tr><td>Firefox Add-ons</td><td>34 527 пользователей в день, 3,87 по 538 оценкам, обновлён 20 февраля 2026 (на 25 ноября 2026)</td><td>Нет</td></tr>
+<tr><td>Firefox Add-ons</td><td>34 527 пользователей в день, 3,87 по 538 оценкам, обновлён 20 февраля 2026 (на 25 ноября 2026)</td><td><a href="{SHOO_FIREFOX}">Вышел 29 декабря 2026 (0.3.0)</a></td></tr>
 <tr><td>Каналы</td><td>Да</td><td>Да</td></tr>
 <tr><td>Слова в названиях</td><td>Обычные слова или регулярные выражения</td><td>Слова, кавычки (<code>"слово"</code>), <code>*</code> по краям</td></tr>
 <tr><td>Отдельные видео</td><td>Да</td><td>Нет</td></tr>
@@ -798,7 +805,6 @@ PAGES = [
 <li>Полных регулярных выражений нет (только слова, кавычки для целого слова и <code>*</code> в начале или конце).</li>
 <li>Нет фильтров по длине видео и правил на JavaScript.</li>
 <li>Скрыть одно видео нельзя, только канал или слово.</li>
-<li>Версии для Firefox нет.</li>
 <li>В ленте Shorts Shoo <a href="../propuskat-shorts-kanala/">пропускает ролики скрытого канала</a>, если знает его @псевдоним. По прямой ссылке ролик откроется.</li>
 <li>Плейлисты и миксы, которые вы открыли, Shoo тоже не трогает.</li>
 </ul>
@@ -1013,9 +1019,9 @@ PAGES = [
 <tbody>
 <tr><td>Price</td><td>Free</td><td>Free</td></tr>
 <tr><td>Source code</td><td>Open, BSD-3-Clause</td><td>Open, GPL-3.0</td></tr>
-<tr><td>Browsers</td><td>Chrome; an older version for Firefox</td><td>Chrome</td></tr>
+<tr><td>Browsers</td><td>Chrome; an older version for Firefox</td><td>Chrome, Firefox</td></tr>
 <tr><td>Chrome Web Store</td><td>100,000 users, 2.7 from 827 ratings, version 3.0.5 from August 5, 2024 (as of December 7, 2026)</td><td>Live since {SHOO_LIVE_EN}, no ratings yet</td></tr>
-<tr><td>Firefox Add-ons</td><td>7,428 daily users, 3.78 from 197 ratings, version 2.2.4 from August 6, 2022 (as of December 7, 2026)</td><td>Not there</td></tr>
+<tr><td>Firefox Add-ons</td><td>7,428 daily users, 3.78 from 197 ratings, version 2.2.4 from August 6, 2022 (as of December 7, 2026)</td><td><a href="{SHOO_FIREFOX}">Live since December 29, 2026 (0.3.0)</a></td></tr>
 <tr><td>Where it hides videos</td><td>Home, search and video pages</td><td>Search results and next to the player</td></tr>
 <tr><td>How it saves a channel</td><td>By name</td><td>By @handle or ID when the video links to the channel; next to the player, by name</td></tr>
 <tr><td>Title words</td><td>Regular expressions</td><td>Words, quotes (<code>"word"</code>), edge <code>*</code></td></tr>
@@ -1052,7 +1058,6 @@ PAGES = [
 <li>No full regex (only words, quotes for whole words, and <code>*</code> at the start or end).</li>
 
 <li>Home and Subscriptions aren't promised yet. Shoo promises search results, videos next to the player, comments under videos and the Shorts feed.</li>
-<li>No Firefox version.</li>
 <li>In the Shorts feed, Shoo <a href="../skip-shorts-by-channel/">skips a blocked channel</a> when it knows its @handle. A Short opened directly still plays.</li>
 <li>Playlists and mixes you open are left alone.</li>
 </ul>
@@ -1081,9 +1086,9 @@ PAGES = [
 <tbody>
 <tr><td>Цена</td><td>Бесплатно</td><td>Бесплатно</td></tr>
 <tr><td>Код</td><td>Открыт, BSD-3-Clause</td><td>Открыт, GPL-3.0</td></tr>
-<tr><td>Браузеры</td><td>Chrome, для Firefox есть старая версия</td><td>Chrome</td></tr>
+<tr><td>Браузеры</td><td>Chrome, для Firefox есть старая версия</td><td>Chrome, Firefox</td></tr>
 <tr><td>Chrome Web Store</td><td>100 000 пользователей, 2,7 по 827 оценкам, версия 3.0.5 от 5 августа 2024 (на 7 декабря 2026)</td><td>Вышел {SHOO_LIVE_RU}, оценок пока нет</td></tr>
-<tr><td>Firefox Add-ons</td><td>7428 пользователей в день, 3,78 по 197 оценкам, версия 2.2.4 от 6 августа 2022 (на 7 декабря 2026)</td><td>Нет</td></tr>
+<tr><td>Firefox Add-ons</td><td>7428 пользователей в день, 3,78 по 197 оценкам, версия 2.2.4 от 6 августа 2022 (на 7 декабря 2026)</td><td><a href="{SHOO_FIREFOX}">Вышел 29 декабря 2026 (0.3.0)</a></td></tr>
 <tr><td>Где прячет видео</td><td>Главная, поиск, страницы видео</td><td>Поиск и колонка рядом с плеером</td></tr>
 <tr><td>Как запоминает канал</td><td>По имени</td><td>По @name или ID, если видео ссылается на канал; рядом с плеером по имени</td></tr>
 <tr><td>Слова в названиях</td><td>Регулярные выражения</td><td>Слова, кавычки (<code>"слово"</code>), <code>*</code> по краям</td></tr>
@@ -1120,7 +1125,6 @@ PAGES = [
 <li>Полных регулярных выражений нет (только слова, кавычки для целого слова и <code>*</code> в начале или конце).</li>
 
 <li>Главную и подписки пока не обещаю. Shoo обещает поиск, видео рядом с плеером, комментарии под видео и ленту Shorts.</li>
-<li>Версии для Firefox нет.</li>
 <li>В ленте Shorts Shoo <a href="../propuskat-shorts-kanala/">пропускает ролики скрытого канала</a>, если знает его @псевдоним. По прямой ссылке ролик откроется.</li>
 <li>Плейлисты и миксы, которые вы открыли, Shoo тоже не трогает.</li>
 </ul>
@@ -1149,9 +1153,9 @@ PAGES = [
 <tbody>
 <tr><td>Precio</td><td>Gratis</td><td>Gratis</td></tr>
 <tr><td>Código fuente</td><td>Abierto, GPL-3.0</td><td>Abierto, GPL-3.0</td></tr>
-<tr><td>Navegadores</td><td>Chrome, Firefox</td><td>Chrome</td></tr>
+<tr><td>Navegadores</td><td>Chrome, Firefox</td><td>Chrome, Firefox</td></tr>
 <tr><td>Chrome Web Store</td><td>100.000 usuarios, 3,9 con 832 valoraciones, versión 0.4.8 del 9 de febrero de 2026 (datos del 25 de noviembre de 2026)</td><td>Publicado el {SHOO_LIVE_ES}, aún sin valoraciones</td></tr>
-<tr><td>Firefox Add-ons</td><td>34.527 usuarios diarios, 3,87 con 538 valoraciones, actualizado el 20 de febrero de 2026 (datos del 25 de noviembre de 2026)</td><td>No está</td></tr>
+<tr><td>Firefox Add-ons</td><td>34.527 usuarios diarios, 3,87 con 538 valoraciones, actualizado el 20 de febrero de 2026 (datos del 25 de noviembre de 2026)</td><td><a href="{SHOO_FIREFOX}">Disponible desde el 29 de diciembre de 2026 (0.3.0)</a></td></tr>
 <tr><td>Canales</td><td>Sí</td><td>Sí</td></tr>
 <tr><td>Palabras en títulos</td><td>Palabras simples o expresiones regulares</td><td>Palabras, comillas y <code>*</code> al inicio o al final</td></tr>
 <tr><td>Videos sueltos</td><td>Sí</td><td>No</td></tr>
@@ -1188,7 +1192,6 @@ PAGES = [
 <li>Sin expresiones regulares completas (solo palabras, comillas para palabras exactas y <code>*</code> al principio o al final).</li>
 <li>Sin filtros de duración ni JavaScript.</li>
 <li>No puede ocultar un video suelto, solo un canal o una palabra.</li>
-<li>No hay versión para Firefox.</li>
 <li>En el feed de Shorts, Shoo <a href="../saltar-shorts-de-un-canal/">salta los videos del canal bloqueado</a> si conoce su @identificador. Un enlace directo se reproduce normalmente.</li>
 <li>Las playlists y los mixes que abres quedan como están.</li>
 </ul>
@@ -1217,9 +1220,9 @@ PAGES = [
 <tbody>
 <tr><td>Precio</td><td>Gratis</td><td>Gratis</td></tr>
 <tr><td>Código fuente</td><td>Abierto, BSD-3-Clause</td><td>Abierto, GPL-3.0</td></tr>
-<tr><td>Navegadores</td><td>Chrome; para Firefox hay una versión más antigua</td><td>Chrome</td></tr>
+<tr><td>Navegadores</td><td>Chrome; para Firefox hay una versión más antigua</td><td>Chrome, Firefox</td></tr>
 <tr><td>Chrome Web Store</td><td>100.000 usuarios, 2,7 con 827 valoraciones, versión 3.0.5 del 5 de agosto de 2024 (datos del 7 de diciembre de 2026)</td><td>Publicado el {SHOO_LIVE_ES}, aún sin valoraciones</td></tr>
-<tr><td>Firefox Add-ons</td><td>7.428 usuarios diarios, 3,78 con 197 valoraciones, versión 2.2.4 del 6 de agosto de 2022 (datos del 7 de diciembre de 2026)</td><td>No está</td></tr>
+<tr><td>Firefox Add-ons</td><td>7.428 usuarios diarios, 3,78 con 197 valoraciones, versión 2.2.4 del 6 de agosto de 2022 (datos del 7 de diciembre de 2026)</td><td><a href="{SHOO_FIREFOX}">Disponible desde el 29 de diciembre de 2026 (0.3.0)</a></td></tr>
 <tr><td>Dónde oculta videos</td><td>Inicio, búsqueda y páginas de video</td><td>Resultados de búsqueda y junto al reproductor</td></tr>
 <tr><td>Cómo guarda un canal</td><td>Por su nombre</td><td>Por @handle o ID cuando el video enlaza al canal; junto al reproductor, por nombre</td></tr>
 <tr><td>Palabras en títulos</td><td>Expresiones regulares</td><td>Palabras, comillas y <code>*</code> al inicio o al final</td></tr>
@@ -1257,7 +1260,6 @@ PAGES = [
 
 
 <li>Todavía no promete Inicio ni Suscripciones. Promete los resultados de búsqueda y los videos junto al reproductor.</li>
-<li>No hay versión para Firefox.</li>
 <li>En el feed de Shorts, Shoo <a href="../saltar-shorts-de-un-canal/">salta los videos del canal bloqueado</a> si conoce su @identificador. Un enlace directo se reproduce normalmente.</li>
 <li>Las playlists y los mixes que abres quedan como están.</li>
 </ul>
@@ -1379,9 +1381,9 @@ PAGES = [
 <tbody>
 <tr><td>Preço</td><td>Gratuito</td><td>Gratuito</td></tr>
 <tr><td>Código-fonte</td><td>Aberto, GPL-3.0</td><td>Aberto, GPL-3.0</td></tr>
-<tr><td>Navegadores</td><td>Chrome, Firefox</td><td>Chrome</td></tr>
+<tr><td>Navegadores</td><td>Chrome, Firefox</td><td>Chrome, Firefox</td></tr>
 <tr><td>Chrome Web Store</td><td>100.000 usuários, 3,9 com 832 avaliações, versão 0.4.8 de 9 de fevereiro de 2026 (dados de 25 de novembro de 2026)</td><td>No ar desde {SHOO_LIVE_PT}, ainda sem avaliações</td></tr>
-<tr><td>Firefox Add-ons</td><td>34.527 usuários por dia, 3,87 com 538 avaliações, atualizado em 20 de fevereiro de 2026 (dados de 25 de novembro de 2026)</td><td>Não tem</td></tr>
+<tr><td>Firefox Add-ons</td><td>34.527 usuários por dia, 3,87 com 538 avaliações, atualizado em 20 de fevereiro de 2026 (dados de 25 de novembro de 2026)</td><td><a href="{SHOO_FIREFOX}">No ar desde 29 de dezembro de 2026 (0.3.0)</a></td></tr>
 <tr><td>Canais</td><td>Sim</td><td>Sim</td></tr>
 <tr><td>Palavras no título</td><td>Palavras simples ou expressões regulares</td><td>Palavras, aspas e <code>*</code> no início ou no fim</td></tr>
 <tr><td>Vídeos avulsos</td><td>Sim</td><td>Não</td></tr>
@@ -1418,7 +1420,6 @@ PAGES = [
 <li>Sem expressões regulares completas (só palavras, aspas para palavras inteiras e <code>*</code> no começo ou no fim).</li>
 <li>Sem filtros de duração ou JavaScript.</li>
 <li>Não oculta um vídeo avulso, só um canal ou uma palavra.</li>
-<li>Não existe versão para Firefox.</li>
 <li>No feed de Shorts, o Shoo <a href="../pular-shorts-de-um-canal/">pula vídeos do canal bloqueado</a> quando conhece o @identificador. Links diretos abrem normalmente.</li>
 <li>Playlists e mixes que você abre ficam como estão.</li>
 </ul>
@@ -1447,9 +1448,9 @@ PAGES = [
 <tbody>
 <tr><td>Preço</td><td>Gratuito</td><td>Gratuito</td></tr>
 <tr><td>Código-fonte</td><td>Aberto, BSD-3-Clause</td><td>Aberto, GPL-3.0</td></tr>
-<tr><td>Navegadores</td><td>Chrome; para Firefox há uma versão mais antiga</td><td>Chrome</td></tr>
+<tr><td>Navegadores</td><td>Chrome; para Firefox há uma versão mais antiga</td><td>Chrome, Firefox</td></tr>
 <tr><td>Chrome Web Store</td><td>100.000 usuários, 2,7 com 827 avaliações, versão 3.0.5 de 5 de agosto de 2024 (dados de 7 de dezembro de 2026)</td><td>No ar desde {SHOO_LIVE_PT}, ainda sem avaliações</td></tr>
-<tr><td>Firefox Add-ons</td><td>7.428 usuários por dia, 3,78 com 197 avaliações, versão 2.2.4 de 6 de agosto de 2022 (dados de 7 de dezembro de 2026)</td><td>Não tem</td></tr>
+<tr><td>Firefox Add-ons</td><td>7.428 usuários por dia, 3,78 com 197 avaliações, versão 2.2.4 de 6 de agosto de 2022 (dados de 7 de dezembro de 2026)</td><td><a href="{SHOO_FIREFOX}">No ar desde 29 de dezembro de 2026 (0.3.0)</a></td></tr>
 <tr><td>Onde oculta vídeos</td><td>Início, pesquisa e páginas de vídeo</td><td>Resultados da pesquisa e ao lado do player</td></tr>
 <tr><td>Como guarda um canal</td><td>Pelo nome</td><td>Pelo @handle ou ID quando o vídeo tem link para o canal; ao lado do player, pelo nome</td></tr>
 <tr><td>Palavras no título</td><td>Expressões regulares</td><td>Palavras, aspas e <code>*</code> no início ou no fim</td></tr>
@@ -1487,7 +1488,6 @@ PAGES = [
 
 
 <li>Ainda não promete o Início nem as Inscrições. Promete os resultados da pesquisa e os vídeos ao lado do player.</li>
-<li>Não existe versão para Firefox.</li>
 <li>No feed de Shorts, o Shoo <a href="../pular-shorts-de-um-canal/">pula vídeos do canal bloqueado</a> quando conhece o @identificador. Links diretos abrem normalmente.</li>
 <li>Playlists e mixes que você abre ficam como estão.</li>
 </ul>
@@ -1609,9 +1609,9 @@ PAGES = [
 <tbody>
 <tr><td>Preis</td><td>Kostenlos</td><td>Kostenlos</td></tr>
 <tr><td>Quellcode</td><td>Offen, GPL-3.0</td><td>Offen, GPL-3.0</td></tr>
-<tr><td>Browser</td><td>Chrome, Firefox</td><td>Chrome</td></tr>
+<tr><td>Browser</td><td>Chrome, Firefox</td><td>Chrome, Firefox</td></tr>
 <tr><td>Chrome Web Store</td><td>100.000 Nutzer, 3,9 bei 832 Bewertungen, Version 0.4.8 vom 9. Februar 2026 (Stand: 25. November 2026)</td><td>Seit dem {SHOO_LIVE_DE} im Store, noch keine Bewertungen</td></tr>
-<tr><td>Firefox Add-ons</td><td>34.527 Nutzer pro Tag, 3,87 bei 538 Bewertungen, aktualisiert am 20. Februar 2026 (Stand: 25. November 2026)</td><td>Gibt es dort nicht</td></tr>
+<tr><td>Firefox Add-ons</td><td>34.527 Nutzer pro Tag, 3,87 bei 538 Bewertungen, aktualisiert am 20. Februar 2026 (Stand: 25. November 2026)</td><td><a href="{SHOO_FIREFOX}">Seit dem 29. Dezember 2026 im Store (0.3.0)</a></td></tr>
 <tr><td>Kanäle</td><td>Ja</td><td>Ja</td></tr>
 <tr><td>Titelwörter</td><td>Einfache Wörter oder reguläre Ausdrücke</td><td>Wörter, Anführungszeichen und <code>*</code> am Anfang oder Ende</td></tr>
 <tr><td>Einzelne Videos</td><td>Ja</td><td>Nein</td></tr>
@@ -1648,7 +1648,6 @@ PAGES = [
 <li>Keine vollständigen regulären Ausdrücke (nur Wörter, Anführungszeichen für ganze Wörter und <code>*</code> am Anfang oder Ende).</li>
 <li>Keine Filter für Videolänge oder JavaScript.</li>
 <li>Ein einzelnes Video kann es nicht ausblenden, nur einen Kanal oder ein Wort.</li>
-<li>Eine Firefox-Version gibt es nicht.</li>
 <li>Im Shorts-Feed <a href="../shorts-eines-kanals-ueberspringen/">überspringt Shoo Shorts eines gesperrten Kanals</a>, wenn das @Handle bekannt ist. Direkt geöffnete Shorts laufen wie gewohnt.</li>
 <li>Playlists und Mixe, die du öffnest, bleiben, wie sie sind.</li>
 </ul>
@@ -1677,9 +1676,9 @@ PAGES = [
 <tbody>
 <tr><td>Preis</td><td>Kostenlos</td><td>Kostenlos</td></tr>
 <tr><td>Quellcode</td><td>Offen, BSD-3-Clause</td><td>Offen, GPL-3.0</td></tr>
-<tr><td>Browser</td><td>Chrome; für Firefox gibt es eine ältere Version</td><td>Chrome</td></tr>
+<tr><td>Browser</td><td>Chrome; für Firefox gibt es eine ältere Version</td><td>Chrome, Firefox</td></tr>
 <tr><td>Chrome Web Store</td><td>100.000 Nutzer, 2,7 bei 827 Bewertungen, Version 3.0.5 vom 5. August 2024 (Stand: 7. Dezember 2026)</td><td>Seit dem {SHOO_LIVE_DE} im Store, noch keine Bewertungen</td></tr>
-<tr><td>Firefox Add-ons</td><td>7.428 Nutzer pro Tag, 3,78 bei 197 Bewertungen, Version 2.2.4 vom 6. August 2022 (Stand: 7. Dezember 2026)</td><td>Gibt es dort nicht</td></tr>
+<tr><td>Firefox Add-ons</td><td>7.428 Nutzer pro Tag, 3,78 bei 197 Bewertungen, Version 2.2.4 vom 6. August 2022 (Stand: 7. Dezember 2026)</td><td><a href="{SHOO_FIREFOX}">Seit dem 29. Dezember 2026 im Store (0.3.0)</a></td></tr>
 <tr><td>Wo es Videos ausblendet</td><td>Startseite, Suche und Videoseiten</td><td>Suchergebnisse und neben dem Player</td></tr>
 <tr><td>Wie es sich einen Kanal merkt</td><td>Am Namen</td><td>Am @Handle oder an der ID, wenn das Video auf den Kanal verlinkt; neben dem Player am Namen</td></tr>
 <tr><td>Titelwörter</td><td>Reguläre Ausdrücke</td><td>Wörter, Anführungszeichen und <code>*</code> am Anfang oder Ende</td></tr>
@@ -1717,7 +1716,6 @@ PAGES = [
 
 
 <li>Startseite und Abos verspreche ich noch nicht. Versprochen sind Suchergebnisse und die Videos neben dem Player.</li>
-<li>Eine Firefox-Version gibt es nicht.</li>
 <li>Im Shorts-Feed <a href="../shorts-eines-kanals-ueberspringen/">überspringt Shoo Shorts eines gesperrten Kanals</a>, wenn das @Handle bekannt ist. Direkt geöffnete Shorts laufen wie gewohnt.</li>
 <li>Playlists und Mixe, die du öffnest, bleiben, wie sie sind.</li>
 </ul>
@@ -1985,9 +1983,12 @@ def page_html(p):
     t = TEXT[p["loc"]]
     prod = PRODUCTS[p.get("product", "errand")]
     store = SHOO_STORE if p.get("product") == "shoo" else STORE["chrome"]
+    ff_store = SHOO_FIREFOX if p.get("product") == "shoo" else STORE["firefox"]
     campaign = (LANG_DIR[p["loc"]] + p["slug"]).replace("/", "-")
     tagged = f"{store}?utm_source=errand_site&amp;utm_medium=referral&amp;utm_campaign={campaign}"
     body = p["body"].replace(f'href="{store}"', f'href="{tagged}"')
+    ff_btn = f' <a class="button" href="{ff_store}">{FIREFOX_CTA[p["loc"]]}</a>'
+    body = re.sub(r'(<p class="cta"><a class="button primary[^"]*" href="[^"]+">[^<]+</a>)(</p>)', rf'\1{ff_btn}\2', body)
     up = "../" * p["depth"]
     url = page_url(p["loc"], p["slug"])
     image_locale = p["loc"] if p["loc"] in prod["og"] else "en"
