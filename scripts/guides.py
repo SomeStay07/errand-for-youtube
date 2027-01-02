@@ -216,7 +216,7 @@ def link(p, loc):
     return "../" * p["depth"] + LANG_DIR[loc] + family(p)[loc] + "/"
 
 GUIDE_DATE = "2026-12-16"
-REVIEW_DATE = "2026-12-29"
+REVIEW_DATE = "2027-01-02"
 
 PAGES = [
     {
@@ -479,14 +479,14 @@ PAGES = [
     },
     {
         "slug": "shoo", "loc": "en", "depth": 1, "product": "shoo", "og_type": "website", "modified": REVIEW_DATE,
-        "title": "Free YouTube channel blocker for Chrome: Shoo for YouTube",
+        "title": "Free YouTube channel blocker for Chrome and Firefox: Shoo for YouTube",
         "h1": "Block a YouTube channel in one click",
-        "desc": "Free, open-source Chrome extension: block YouTube channels, title words and comments, skip their Shorts, and import BlockTube or Channel Blocker lists.",
+        "desc": "Free, open-source Chrome and Firefox extension: block YouTube channels, title words and comments, skip their Shorts, and import BlockTube or Channel Blocker lists.",
         "ld": shoo_app("en"),
         "body": f"""
-<p class="lead">Shoo for YouTube is a free, open-source Chrome extension that blocks the YouTube channels and title keywords you pick in search results and next to the player, hides their comments under videos, and skips their Shorts in the Shorts feed. You press "Not interested" or "Don't recommend channel", and the same creator still turns up in search. With Shoo you hover a video or a comment, press ⊘, and their videos and comments leave the page at once.</p>
+<p class="lead">Shoo for YouTube is a free, open-source Chrome and Firefox extension that blocks the YouTube channels and title keywords you pick in search results and next to the player, hides their comments under videos, and skips their Shorts in the Shorts feed. You press "Not interested" or "Don't recommend channel", and the same creator still turns up in search. With Shoo you hover a video or a comment, press ⊘, and their videos and comments leave the page at once.</p>
 <p class="cta"><a class="button primary shoo" href="{SHOO_STORE}">Add to Chrome</a></p>
-<p class="small">Check your version at <code>chrome://extensions</code>. Keyword timers, filtering comments by word and the button inside the Shorts feed require Shoo 0.3.0 or later.</p>
+<p class="small">Check your version at <code>chrome://extensions</code> (Chrome) or <code>about:addons</code> (Firefox). Keyword timers, filtering comments by word and the button inside the Shorts feed require Shoo 0.3.0 or later.</p>
 <p class="small">Free and open source (GPL-3.0), no account needed. Shoo makes no network requests and never rewrites YouTube's data.</p>
 {shot("en", 1, "YouTube search results with Shoo's ⊘ button next to a channel name", lazy=False)}
 
@@ -551,13 +551,13 @@ PAGES = [
 <li>A creator's own channel page still shows their videos: you went there on purpose.</li>
 <li>Next to the player YouTube shows only names. There Shoo may also hide another channel with the same name, and it misses a renamed channel until it sees one of its videos in search.</li>
 <li>It doesn't detect AI videos. YouTube marks them only on the video page, so Shoo has nothing to go on in search. If AI slop is why you're here, hide each slop channel you run into with one click.</li>
-<li>It works on youtube.com in desktop Chrome. Not on a phone, a TV or in the YouTube app.</li>
-<li>It doesn't block ads. Use uBlock Origin Lite for that.</li>
+<li>It works on youtube.com in desktop Chrome and Firefox. Not on a phone, a TV or in the YouTube app.</li>
+<li>It doesn't block ads. Use uBlock Origin (or uBlock Origin Lite in Chrome) for that.</li>
 <li>There's no password. Anyone at this computer can open the list and change it.</li>
 </ul>
 
 <h2>Privacy</h2>
-<p>Your list stays in Chrome on your device. Shoo makes no network requests, and there's no AI in it. "Report a problem" in the menu opens a Google Form you fill in yourself. Its link carries Shoo's version, your browser with its version and language, the page type and where Shoo found a problem. It leaves out your list and page URLs. When you uninstall Shoo, Chrome opens a static feedback page on GitHub Pages with no tracking and nothing about you in its address.</p>
+<p>Your list stays in your browser on your device. Shoo makes no network requests, and there's no AI in it. "Report a problem" in the menu opens a Google Form you fill in yourself. Its link carries Shoo's version, your browser with its version and language, the page type and where Shoo found a problem. It leaves out your list and page URLs. When you uninstall Shoo, your browser opens a static feedback page on GitHub Pages with no tracking and nothing about you in its address.</p>
 <p>Permissions: storage, to keep your list, and access to www.youtube.com, to hide videos and comments, press Next in the Shorts feed, and reload open YouTube tabs when you press the welcome button.</p>
 <p><a href="{SHOO_GH}/blob/main/PRIVACY.md">Privacy policy</a></p>
 """,
@@ -575,12 +575,12 @@ PAGES = [
         "slug": "shoo", "loc": "ru", "depth": 2, "product": "shoo", "og_type": "website", "modified": REVIEW_DATE,
         "title": "Как заблокировать канал на YouTube: расширение Shoo",
         "h1": "Заблокировать канал на YouTube в один клик",
-        "desc": "Бесплатное расширение для Chrome: блокируйте каналы YouTube, слова в названиях и комментарии, пропускайте их Shorts и переносите списки BlockTube и Channel Blocker.",
+        "desc": "Бесплатное расширение для Chrome и Firefox: блокируйте каналы YouTube, слова в названиях и комментарии, пропускайте их Shorts и переносите списки BlockTube и Channel Blocker.",
         "ld": shoo_app("ru"),
         "body": f"""
-<p class="lead">У Shoo для YouTube открытый код. Расширение бесплатно и работает в Chrome. Оно блокирует выбранные каналы YouTube и слова в названиях в поиске и рядом с плеером, скрывает комментарии этих каналов под видео и пропускает их Shorts в ленте Shorts. Вы просите YouTube не рекомендовать канал, но он снова выходит в поиске. С Shoo достаточно навести курсор на видео или комментарий и нажать ⊘. Ролики и комментарии автора сразу уйдут со страницы.</p>
+<p class="lead">У Shoo для YouTube открытый код. Расширение бесплатно и работает в Chrome и Firefox. Оно блокирует выбранные каналы YouTube и слова в названиях в поиске и рядом с плеером, скрывает комментарии этих каналов под видео и пропускает их Shorts в ленте Shorts. Вы просите YouTube не рекомендовать канал, но он снова выходит в поиске. С Shoo достаточно навести курсор на видео или комментарий и нажать ⊘. Ролики и комментарии автора сразу уйдут со страницы.</p>
 <p class="cta"><a class="button primary shoo" href="{SHOO_STORE}">Установить в Chrome</a></p>
-<p class="small">Версию можно проверить на странице <code>chrome://extensions</code>. Таймеры слов, фильтр комментариев по словам и кнопка в ленте Shorts доступны с версии 0.3.0.</p>
+<p class="small">Версию можно проверить на странице <code>chrome://extensions</code> (Chrome) или <code>about:addons</code> (Firefox). Таймеры слов, фильтр комментариев по словам и кнопка в ленте Shorts доступны с версии 0.3.0.</p>
 <p class="small">Бесплатно, открытый код (GPL-3.0), аккаунт не нужен. Shoo не отправляет сетевых запросов и не переписывает данные YouTube.</p>
 {shot("ru", 1, "Поиск YouTube, рядом с именем канала кнопка Shoo ⊘", lazy=False)}
 
@@ -642,13 +642,13 @@ PAGES = [
 <li>На странице самого автора его ролики остаются: туда вы пришли сами.</li>
 <li>Рядом с плеером YouTube показывает только имена. Там Shoo может заодно скрыть тёзку, а сменившего имя автора пропустит, пока не увидит его видео в поиске.</li>
 <li>Ролики, сделанные ИИ, Shoo сам не распознаёт: YouTube помечает их только на странице видео. Каждого такого автора можно скрыть в один клик кнопкой ⊘.</li>
-<li>Работает на youtube.com в Chrome на компьютере. На телефоне, телевизоре и в приложении YouTube нет.</li>
-<li>Рекламу Shoo не блокирует, для этого есть uBlock Origin Lite.</li>
+<li>Работает на youtube.com в Chrome и Firefox на компьютере. На телефоне, телевизоре и в приложении YouTube нет.</li>
+<li>Рекламу Shoo не блокирует, для этого есть uBlock Origin (в Chrome uBlock Origin Lite).</li>
 <li>Пароля нет. Любой за этим компьютером может открыть список и поменять его.</li>
 </ul>
 
 <h2>Приватность</h2>
-<p>Список хранится в Chrome на вашем устройстве. Shoo не отправляет сетевых запросов, ИИ в нём нет. Кнопка "Сообщить о проблеме" открывает форму Google, которую вы заполняете сами: в ссылке передаются версия Shoo, браузер, его версия и язык, тип страницы и место поломки, но не ваш список и не адреса страниц. При удалении Shoo Chrome откроет статическую страницу на GitHub Pages без трекеров и без данных о вас в адресе.</p>
+<p>Список хранится в браузере на вашем устройстве. Shoo не отправляет сетевых запросов, ИИ в нём нет. Кнопка "Сообщить о проблеме" открывает форму Google, которую вы заполняете сами: в ссылке передаются версия Shoo, браузер, его версия и язык, тип страницы и место поломки, но не ваш список и не адреса страниц. При удалении Shoo браузер откроет статическую страницу на GitHub Pages без трекеров и без данных о вас в адресе.</p>
 <p>Разрешения: хранилище (для списка) и доступ к www.youtube.com (чтобы прятать видео и комментарии, нажимать "Далее" в ленте Shorts и по кнопке перезагружать открытые вкладки YouTube).</p>
 <p><a href="{SHOO_GH}/blob/main/PRIVACY.md">Политика конфиденциальности (на английском)</a></p>
 """,
@@ -664,7 +664,7 @@ PAGES = [
     },
     {
         "slug": "blocktube-alternative", "loc": "en", "depth": 1, "product": "shoo", "modified": REVIEW_DATE,
-        "title": "BlockTube alternative for Chrome: Shoo for YouTube",
+        "title": "BlockTube alternative for Chrome and Firefox: Shoo for YouTube",
         "h1": "A BlockTube alternative that imports your list",
         "desc": "Shoo blocks YouTube channels and title keywords and imports your blocktube_backup.json. Free and open source. What moves over, and what doesn't.",
         "ld": blocktube_article("en", "A BlockTube alternative that imports your list"),
@@ -749,7 +749,7 @@ PAGES = [
     },
     {
         "slug": "zamena-blocktube", "loc": "ru", "depth": 2, "product": "shoo", "modified": REVIEW_DATE,
-        "title": "Аналог BlockTube для Chrome: Shoo для YouTube",
+        "title": "Аналог BlockTube для Chrome и Firefox: Shoo для YouTube",
         "h1": "Замена BlockTube, в которую переедет ваш список",
         "desc": "Shoo блокирует каналы YouTube и слова в названиях и принимает файл blocktube_backup.json. Бесплатно, код открыт. Что переносится из BlockTube, а что нет.",
         "ld": blocktube_article("ru", "Замена BlockTube, в которую переедет ваш список"),
@@ -1003,12 +1003,12 @@ PAGES = [
     },
     {
         "slug": "channel-blocker-alternative", "loc": "en", "depth": 1, "product": "shoo", "modified": REVIEW_DATE,
-        "title": "Channel Blocker alternative for Chrome: Shoo for YouTube",
+        "title": "Channel Blocker alternative for Chrome and Firefox: Shoo for YouTube",
         "h1": "A Channel Blocker alternative that reads your .save file",
         "desc": "Shoo for YouTube blocks channels and title words and imports Channel Blocker's .save file. Free and open source. What moves over, and what doesn't.",
         "ld": alternative_article("en", "channel-blocker-alternative", "A Channel Blocker alternative that reads your .save file", CHANNEL_BLOCKER, SHOO_I18N, modified=REVIEW_DATE),
         "body": f"""
-<p class="lead">Shoo for YouTube is a free, open-source Chrome extension that hides the YouTube channels and title words you pick, in search results and next to the player. It reads Channel Blocker's .save file directly, so your channels and plain title words come with you. I make Shoo, and it does less than Channel Blocker on purpose: it doesn't hide comments and doesn't take regular expressions. If Channel Blocker still hides what you need, keep it.</p>
+<p class="lead">Shoo for YouTube is a free, open-source Chrome and Firefox extension that hides the YouTube channels, comments and title words you pick, in search results, next to the player and in the Shorts feed. It reads Channel Blocker's .save file directly, so your channels and plain title words come with you. I make Shoo, and it does less than Channel Blocker on purpose: it doesn't take full regular expressions or block single videos. If Channel Blocker still hides what you need, keep it.</p>
 <p class="cta"><a class="button primary shoo" href="{SHOO_STORE}">Add to Chrome</a></p>
 <p class="small">Free and open source, no account needed. Shoo makes no network requests.</p>
 
@@ -1070,12 +1070,12 @@ PAGES = [
     },
     {
         "slug": "zamena-channel-blocker", "loc": "ru", "depth": 2, "product": "shoo", "modified": REVIEW_DATE,
-        "title": "Аналог Channel Blocker для Chrome: Shoo для YouTube",
+        "title": "Аналог Channel Blocker для Chrome и Firefox: Shoo для YouTube",
         "h1": "Замена Channel Blocker, которая прочитает ваш файл .save",
         "desc": "Shoo для YouTube блокирует каналы и слова в названиях и принимает файл .save из Channel Blocker. Бесплатно, код открыт. Что переносится, а что нет.",
         "ld": alternative_article("ru", "zamena-channel-blocker", "Замена Channel Blocker, которая прочитает ваш файл .save", CHANNEL_BLOCKER, SHOO_I18N, modified=REVIEW_DATE),
         "body": f"""
-<p class="lead">Shoo для YouTube бесплатный, код у него открыт. Это расширение для Chrome прячет видео с выбранных вами каналов YouTube и видео с выбранными словами в названии: в поиске и рядом с плеером. Файл .save из Channel Blocker Shoo читает напрямую, так что каналы и обычные слова из него перейдут в Shoo. Shoo делаю я, и умеет он меньше, чем Channel Blocker: комментарии не прячет, регулярных выражений не понимает. Если Channel Blocker у вас всё ещё прячет то, что нужно, оставайтесь на нём.</p>
+<p class="lead">Shoo для YouTube бесплатный, код у него открыт. Это расширение для Chrome и Firefox прячет видео, комментарии и Shorts выбранных каналов YouTube и видео с выбранными словами в названии. Файл .save из Channel Blocker Shoo читает напрямую, так что каналы и обычные слова из него перейдут в Shoo. Shoo делаю я, и умеет он меньше, чем Channel Blocker: полных регулярных выражений не понимает и отдельные видео не скрывает. Если Channel Blocker у вас всё ещё прячет то, что нужно, оставайтесь на нём.</p>
 <p class="cta"><a class="button primary shoo" href="{SHOO_STORE}">Установить в Chrome</a></p>
 <p class="small">Бесплатно, код открыт, аккаунт не нужен. Shoo ничего не отправляет в сеть.</p>
 
@@ -1137,7 +1137,7 @@ PAGES = [
     },
     {
         "slug": "alternativa-blocktube", "loc": "es", "depth": 2, "product": "shoo", "modified": REVIEW_DATE,
-        "title": "Alternativa a BlockTube para Chrome: Shoo para YouTube",
+        "title": "Alternativa a BlockTube para Chrome y Firefox: Shoo para YouTube",
         "h1": "Una alternativa a BlockTube que importa tu lista",
         "desc": "Shoo bloquea canales de YouTube y palabras en los títulos, e importa tu blocktube_backup.json. Gratis y de código abierto. Qué se importa y qué no.",
         "ld": blocktube_article("es", "Una alternativa a BlockTube que importa tu lista"),
@@ -1204,12 +1204,12 @@ PAGES = [
     },
     {
         "slug": "alternativa-channel-blocker", "loc": "es", "depth": 2, "product": "shoo", "modified": REVIEW_DATE,
-        "title": "Alternativa a Channel Blocker para Chrome: Shoo para YouTube",
+        "title": "Alternativa a Channel Blocker para Chrome y Firefox: Shoo para YouTube",
         "h1": "Una alternativa a Channel Blocker que lee tu archivo .save",
         "desc": "Shoo para YouTube bloquea canales y palabras en títulos e importa el .save de Channel Blocker. Gratis y de código abierto. Qué se importa y qué no.",
         "ld": alternative_article("es", "alternativa-channel-blocker", "Una alternativa a Channel Blocker que lee tu archivo .save", CHANNEL_BLOCKER, SHOO_I18N, modified=REVIEW_DATE),
         "body": f"""
-<p class="lead">Shoo para YouTube es una extensión de Chrome gratuita y de código abierto. Oculta los canales y las palabras de los títulos que elijas, en los resultados de búsqueda y junto al reproductor. Lee directamente el archivo .save de Channel Blocker, así que tus canales y tus palabras simples pasan a Shoo. Shoo lo hago yo, y hace menos que Channel Blocker a propósito: no oculta comentarios ni acepta expresiones regulares. Si Channel Blocker todavía oculta lo que necesitas, quédate con él.</p>
+<p class="lead">Shoo para YouTube es una extensión gratuita y de código abierto para Chrome y Firefox. Oculta los canales, comentarios y palabras de los títulos que elijas, en los resultados de búsqueda, junto al reproductor y en el feed de Shorts. Lee directamente el archivo .save de Channel Blocker, así que tus canales y tus palabras simples pasan a Shoo. Shoo lo hago yo, y hace menos que Channel Blocker a propósito: no acepta expresiones regulares completas ni bloquea videos sueltos. Si Channel Blocker todavía oculta lo que necesitas, quédate con él.</p>
 <p class="cta"><a class="button primary shoo" href="{SHOO_STORE}">Agregar a Chrome</a></p>
 <p class="small">Gratis y de código abierto, sin cuenta. Shoo no hace solicitudes de red.</p>
 
@@ -1259,7 +1259,7 @@ PAGES = [
 <li>Sin expresiones regulares completas (solo palabras, comillas para palabras exactas y <code>*</code> al principio o al final).</li>
 
 
-<li>Todavía no promete Inicio ni Suscripciones. Promete los resultados de búsqueda y los videos junto al reproductor.</li>
+<li>Todavía no promete Inicio ni Suscripciones. Promete los resultados de búsqueda, los videos junto al reproductor, los comentarios bajo videos y el feed de Shorts.</li>
 <li>En el feed de Shorts, Shoo <a href="../saltar-shorts-de-un-canal/">salta los videos del canal bloqueado</a> si conoce su @identificador. Un enlace directo se reproduce normalmente.</li>
 <li>Las playlists y los mixes que abres quedan como están.</li>
 </ul>
@@ -1365,7 +1365,7 @@ PAGES = [
     },
     {
         "slug": "alternativa-blocktube", "loc": "pt-BR", "depth": 2, "product": "shoo", "modified": REVIEW_DATE,
-        "title": "Alternativa ao BlockTube para Chrome: Shoo para YouTube",
+        "title": "Alternativa ao BlockTube para Chrome e Firefox: Shoo para YouTube",
         "h1": "Uma alternativa ao BlockTube que importa sua lista",
         "desc": "O Shoo bloqueia canais do YouTube e palavras nos títulos e importa seu blocktube_backup.json. Gratuito e de código aberto. O que vem junto e o que fica.",
         "ld": blocktube_article("pt-BR", "Uma alternativa ao BlockTube que importa sua lista"),
@@ -1432,12 +1432,12 @@ PAGES = [
     },
     {
         "slug": "alternativa-channel-blocker", "loc": "pt-BR", "depth": 2, "product": "shoo", "modified": REVIEW_DATE,
-        "title": "Alternativa ao Channel Blocker para Chrome: Shoo para YouTube",
+        "title": "Alternativa ao Channel Blocker para Chrome e Firefox: Shoo para YouTube",
         "h1": "Uma alternativa ao Channel Blocker que lê seu arquivo .save",
         "desc": "O Shoo para YouTube bloqueia canais e palavras nos títulos e importa o .save do Channel Blocker. Grátis e de código aberto. O que vem junto e o que fica.",
         "ld": alternative_article("pt-BR", "alternativa-channel-blocker", "Uma alternativa ao Channel Blocker que lê seu arquivo .save", CHANNEL_BLOCKER, SHOO_I18N, modified=REVIEW_DATE),
         "body": f"""
-<p class="lead">O Shoo para YouTube é uma extensão do Chrome gratuita e de código aberto. Ele oculta os canais e as palavras de título que você escolher, nos resultados da pesquisa e ao lado do player. Ele lê direto o arquivo .save do Channel Blocker, então seus canais e suas palavras simples vêm junto. Eu desenvolvo o Shoo, e ele faz menos que o Channel Blocker, de propósito: não oculta comentários nem aceita expressões regulares. Se o Channel Blocker ainda oculta o que você precisa, continue com ele.</p>
+<p class="lead">O Shoo para YouTube é uma extensão gratuita e de código aberto para Chrome e Firefox. Ele oculta os canais, comentários e palavras de título que você escolher, nos resultados da pesquisa, ao lado do player e no feed de Shorts. Ele lê direto o arquivo .save do Channel Blocker, então seus canais e suas palavras simples vêm junto. Eu desenvolvo o Shoo, e ele faz menos que o Channel Blocker, de propósito: não aceita expressões regulares completas nem bloqueia vídeos avulsos. Se o Channel Blocker ainda oculta o que você precisa, continue com ele.</p>
 <p class="cta"><a class="button primary shoo" href="{SHOO_STORE}">Adicionar ao Chrome</a></p>
 <p class="small">Gratuito e de código aberto, sem precisar de conta. O Shoo não faz requisições de rede.</p>
 
@@ -1593,7 +1593,7 @@ PAGES = [
     },
     {
         "slug": "blocktube-alternative", "loc": "de", "depth": 2, "product": "shoo", "modified": REVIEW_DATE,
-        "title": "BlockTube-Alternative für Chrome: Shoo für YouTube",
+        "title": "BlockTube-Alternative für Chrome und Firefox: Shoo für YouTube",
         "h1": "Eine BlockTube-Alternative, die deine Liste übernimmt",
         "desc": "Shoo blockiert YouTube-Kanäle und Wörter in Titeln und importiert deine blocktube_backup.json. Kostenlos und Open Source. Was mitkommt und was nicht.",
         "ld": blocktube_article("de", "Eine BlockTube-Alternative, die deine Liste übernimmt"),
@@ -1660,12 +1660,12 @@ PAGES = [
     },
     {
         "slug": "channel-blocker-alternative", "loc": "de", "depth": 2, "product": "shoo", "modified": REVIEW_DATE,
-        "title": "Alternative zu Channel Blocker für Chrome: Shoo für YouTube",
+        "title": "Alternative zu Channel Blocker für Chrome und Firefox: Shoo für YouTube",
         "h1": "Eine Alternative zu Channel Blocker, die deine .save-Datei liest",
         "desc": "Shoo blockiert YouTube-Kanäle und Wörter in Titeln und importiert die .save-Datei von Channel Blocker. Kostenlos, Open Source. Was mitkommt und was nicht.",
         "ld": alternative_article("de", "channel-blocker-alternative", "Eine Alternative zu Channel Blocker, die deine .save-Datei liest", CHANNEL_BLOCKER, SHOO_I18N, modified=REVIEW_DATE),
         "body": f"""
-<p class="lead">Shoo für YouTube ist eine kostenlose Open-Source-Erweiterung für Chrome. Sie blendet in den Suchergebnissen und neben dem Player die YouTube-Kanäle und Titelwörter aus, die du auswählst. Die .save-Datei von Channel Blocker liest Shoo direkt ein, deine Kanäle und einfachen Titelwörter kommen also mit. Ich entwickle Shoo, und es kann absichtlich weniger als Channel Blocker: Kommentare blendet es nicht aus, reguläre Ausdrücke nimmt es nicht an. Wenn Channel Blocker noch ausblendet, was du brauchst, bleib dabei.</p>
+<p class="lead">Shoo für YouTube ist eine kostenlose Open-Source-Erweiterung für Chrome und Firefox. Sie blendet in den Suchergebnissen, neben dem Player, in Kommentaren und im Shorts-Feed die YouTube-Kanäle und Titelwörter aus, die du auswählst. Die .save-Datei von Channel Blocker liest Shoo direkt ein, deine Kanäle und einfachen Titelwörter kommen also mit. Ich entwickle Shoo, und es kann absichtlich weniger als Channel Blocker: vollständige reguläre Ausdrücke nimmt es nicht an und einzelne Videos blockiert es nicht. Wenn Channel Blocker noch ausblendet, was du brauchst, bleib dabei.</p>
 <p class="cta"><a class="button primary shoo" href="{SHOO_STORE}">Zu Chrome hinzufügen</a></p>
 <p class="small">Kostenlos und Open Source, kein Konto nötig. Shoo stellt keine Netzwerkanfragen.</p>
 
@@ -1715,7 +1715,7 @@ PAGES = [
 <li>Keine vollständigen regulären Ausdrücke (nur Wörter, Anführungszeichen für ganze Wörter und <code>*</code> am Anfang oder Ende).</li>
 
 
-<li>Startseite und Abos verspreche ich noch nicht. Versprochen sind Suchergebnisse und die Videos neben dem Player.</li>
+<li>Startseite und Abos verspreche ich noch nicht. Versprochen sind Suchergebnisse, die Videos neben dem Player, Kommentare unter Videos und der Shorts-Feed.</li>
 <li>Im Shorts-Feed <a href="../shorts-eines-kanals-ueberspringen/">überspringt Shoo Shorts eines gesperrten Kanals</a>, wenn das @Handle bekannt ist. Direkt geöffnete Shorts laufen wie gewohnt.</li>
 <li>Playlists und Mixe, die du öffnest, bleiben, wie sie sind.</li>
 </ul>
@@ -1861,7 +1861,7 @@ PAGES.extend([
         "How to hide YouTube spoilers for 7 or 30 days",
         "Set a timer on a title keyword in Shoo for YouTube. Check which titles match and keep a trusted channel visible.",
         f"""
-<p class="lead">Watching a series a week behind? In <a href="../shoo/">Shoo for YouTube</a> you can hide the series name until you catch up. The timer requires Shoo 0.3.0 or later in desktop Chrome.</p>
+<p class="lead">Watching a series a week behind? In <a href="../shoo/">Shoo for YouTube</a> you can hide the series name until you catch up. The timer requires Shoo 0.3.0 or later in desktop Chrome or Firefox.</p>
 <h2>Set a spoiler filter</h2>
 <ol>
 <li>Open Shoo in the Chrome toolbar and choose <strong>Edit list</strong>.</li>
@@ -1874,7 +1874,7 @@ PAGES.extend([
 <p>The title check ignores channel exceptions. To keep a favorite creator visible, add that channel under <strong>Words don't hide these channels</strong>.</p>
 <h2>What can still give away a result?</h2>
 <p>Shoo reads text. A score shown only in a thumbnail can still get through. Words also leave the Shorts feed alone. To filter discussions under videos, <a href="../hide-youtube-comments-by-keyword/">turn on comment filtering</a>.</p>
-<p>When a rule expires it stops hiding matches. Next time you open the list, you can undo the removal. If the timer is missing, check the installed version at <code>chrome://extensions</code>.</p>
+<p>When a rule expires it stops hiding matches. Next time you open the list, you can undo the removal. If the timer is missing, check the installed version at <code>chrome://extensions</code> (Chrome) or <code>about:addons</code> (Firefox).</p>
 """),
     guide(
         "shoo", "hide-youtube-comments-by-keyword",
@@ -1902,7 +1902,7 @@ PAGES.extend([
         f"""
 <p class="lead">If you still want Shorts from other creators, <a href="../shoo/">Shoo for YouTube</a> can skip the channels you pick. This affects their regular videos in search and beside the player too.</p>
 <h2>Choose the creator</h2>
-<p>In desktop Chrome, open the creator's channel and click <strong>Hide this channel's videos</strong>. In Shoo 0.3.0 or later you can also click ⊘ beside the @handle in the Shorts feed. Use <strong>Undo</strong> if you chose the wrong person.</p>
+<p>In desktop Chrome or Firefox, open the creator's channel and click <strong>Hide this channel's videos</strong>. In Shoo 0.3.0 or later you can also click ⊘ beside the @handle in the Shorts feed. Use <strong>Undo</strong> if you chose the wrong person.</p>
 <p>If you imported a list of names, Shoo may only know the display name. Find the channel on YouTube and click <strong>This is the channel</strong> to save its @handle. Two creators can share a display name.</p>
 {shot("en", 1, "The hide button beside a channel in YouTube search results")}
 <h2>Why did a Short still play?</h2>
@@ -1987,7 +1987,8 @@ def page_html(p):
     campaign = (LANG_DIR[p["loc"]] + p["slug"]).replace("/", "-")
     tagged = f"{store}?utm_source=errand_site&amp;utm_medium=referral&amp;utm_campaign={campaign}"
     body = p["body"].replace(f'href="{store}"', f'href="{tagged}"')
-    ff_btn = f' <a class="button" href="{ff_store}">{FIREFOX_CTA[p["loc"]]}</a>'
+    ff_tagged = f"{ff_store}?utm_source=errand_site&amp;utm_medium=referral&amp;utm_campaign={campaign}"
+    ff_btn = f' <a class="button" href="{ff_tagged}">{FIREFOX_CTA[p["loc"]]}</a>'
     body = re.sub(r'(<p class="cta"><a class="button primary[^"]*" href="[^"]+">[^<]+</a>)(</p>)', rf'\1{ff_btn}\2', body)
     up = "../" * p["depth"]
     url = page_url(p["loc"], p["slug"])
